@@ -10,7 +10,10 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
 - [x] **Cuenta de Google Play Console**: la empresa ya la tiene. (6 de diciembre de 2026)
 - [ ] **Perfil de pagos en Google Play Console**: datos fiscales y cuenta bancaria de la empresa.
       Sin él no se puede cobrar Plus.
-- [ ] **Cuenta de AdMob** a nombre de la empresa (gratis), para los anuncios.
+- [ ] **Cuenta de AdMob** a nombre de la empresa (gratis), para los anuncios. Dentro: añadir la app
+      de Android, crear un bloque **intersticial** y el mensaje de consentimiento europeo
+      (Privacidad y mensajes). De ahí salen dos identificadores públicos, el de la app y el del
+      bloque.
 - [ ] **Cuenta de RevenueCat** (gratis para empezar), que lleva quién tiene Plus. En su panel: un
       *entitlement* llamado `plus` y una oferta con un paquete **mensual**. A la app solo va la
       clave pública de Android (`goog_`), en `.env.local`.
@@ -58,13 +61,20 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
 - [ ] **Ficha de cada tienda**: icono, capturas, descripción, formulario de datos ("Data
       safety" de Google, "Privacy labels" de Apple) y edad (18+). Como sale con cuentas, el
       formulario de datos declara nombre, correo y fecha de nacimiento, y las dos tiendas piden
-      una cuenta de prueba para quien revisa la app.
+      una cuenta de prueba para quien revisa la app. Con anuncios se declara además que la app los
+      lleva y el identificador de publicidad que usa AdMob.
 - [ ] **Subir la app a Pruebas internas de Google Play**, con la pieza de pagos ya dentro: Google la
       pide para poder crear la suscripción.
 - La primera versión pública sale **con anuncios y con Plus** (decidido el 6 de diciembre de 2026),
   así que los dos puntos siguientes van antes de publicar.
-- [ ] **Anuncios (AdMob)** al terminar cada 2 o 3 partidas, con el aviso de consentimiento
-      y el permiso de seguimiento de iPhone.
+- [ ] **Anuncios (AdMob)** al terminar cada partida y la oferta de Plus al cerrarlos, con el aviso
+      de consentimiento y el permiso de seguimiento de iPhone.
+      - [x] Android: anuncio tras cada partida, oferta de Plus al cerrarlo, consentimiento y ninguno
+            con Plus, apagados hasta tener los identificadores. Probados en el emulador con los de prueba de Google.
+            (6 de diciembre de 2026)
+      - [ ] Poner los identificadores de verdad en `.env.local` y en `strings.xml`, y publicar el
+            archivo `app-ads.txt` que da AdMob en la web que figure en la ficha de Google Play.
+      - [ ] iPhone, con su permiso de seguimiento.
 - [ ] **Plus a $1,99 al mes** con 7 días gratis (RevenueCat): sin anuncios + Puente de
       palabras con candado, pantalla de suscripción y "Restaurar compras".
       - [x] Pantalla, candado, compra y restaurar, apagados hasta tener la clave. Probados en el

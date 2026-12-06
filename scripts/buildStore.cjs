@@ -11,6 +11,7 @@
  * proyecto de Android con Capacitor.
  */
 const { spawnSync } = require("child_process");
+const { readFileSync } = require("fs");
 const { loadEnvConfig } = require("@next/env");
 
 // Las mismas variables que va a leer Next (`.env.local` incluido). Sin las dos
@@ -34,6 +35,30 @@ if (!plusKey) {
   process.exit(1);
 } else if (!plusKey.startsWith("goog_")) {
   console.warn("\nLa clave de RevenueCat no es la de Google Play (goog_): NO publicar esta app.\n");
+}
+
+// Y con los anuncios. El bloque viene de las variables y el identificador de la
+// app va en el proyecto de Android: si son de cuentas distintas no sale ninguno.
+const adUnit = process.env.NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL ?? "";
+if (!adUnit) {
+  console.warn("\nFalta NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL: esta app saldrá SIN anuncios.\n");
+} else {
+  const strings = readFileSync("android/app/src/main/res/values/strings.xml", "utf8");
+  const appId = strings.match(/name="admob_app_id"[^>]*>([^<]+)</)?.[1] ?? "";
+  const unitAccount = adUnit.match(/^(ca-app-pub-\d+)\/\d+$/)?.[1];
+  if (!unitAccount || !appId.startsWith(`${unitAccount}~`)) {
+    console.error(
+      "\nEl bloque de anuncios y admob_app_id (strings.xml) no son de la misma cuenta de AdMob," +
+        `\no alguno está mal escrito: ${adUnit} y ${appId}\n`,
+    );
+    process.exit(1);
+  }
+  if (unitAccount === "ca-app-pub-3940256099942544") {
+    console.warn("\nLos anuncios son los de PRUEBA de Google: NO publicar esta app.\n");
+  }
+}
+if (Boolean(plusKey) !== Boolean(adUnit)) {
+  console.warn("\nPlus y anuncios van juntos: esta app lleva solo uno de los dos. NO publicarla.\n");
 }
 
 const result = spawnSync("npx", ["next", "build"], {

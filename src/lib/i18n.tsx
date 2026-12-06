@@ -368,6 +368,11 @@ const messages = {
     plusProfileText: "No ads, and Word Bridge to practice Spanish.",
     plusSee: "See Plus",
     plusDeleteNote: "This does not cancel Plus: cancel it in Google Play.",
+    plusAfterAdTitle: "Rather play without ads?",
+    plusAfterAdTagline: "Try BIntuitive Plus.",
+    plusNoThanks: "No, thanks",
+    plusContinue: "Continue",
+    adsPrivacyOptions: "Ad privacy options",
     tracingTitle: "Tracing",
     tracingIntro: "Follow the dotted path from one picture to the other.",
     tracingHowTo:
@@ -850,6 +855,11 @@ const messages = {
     plusProfileText: "Sin anuncios y con Puente de palabras para practicar inglés.",
     plusSee: "Ver Plus",
     plusDeleteNote: "Esto no cancela Plus: cancélalo en Google Play.",
+    plusAfterAdTitle: "¿Prefieres jugar sin anuncios?",
+    plusAfterAdTagline: "Prueba BIntuitive Plus.",
+    plusNoThanks: "No, gracias",
+    plusContinue: "Continuar",
+    adsPrivacyOptions: "Privacidad de los anuncios",
     tracingTitle: "Trazos",
     tracingIntro: "Sigue el camino punteado de un dibujo al otro.",
     tracingHowTo:

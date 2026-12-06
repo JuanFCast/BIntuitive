@@ -2,9 +2,10 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { LanguageProvider } from "@/lib/i18n";
 import { siteDescription, siteName, siteUrl } from "./siteMetadata";
+import AdsStarter from "@/components/AdsStarter";
 import AppShell from "@/components/AppShell";
 import BackGesture from "@/components/BackGesture";
-import { IS_STORE_BUILD } from "@/lib/buildTarget";
+import { IS_STORE_BUILD, SHOWS_ADS } from "@/lib/buildTarget";
 import TextSizePreference from "@/components/TextSizePreference";
 import "./globals.css";
 
@@ -272,6 +273,7 @@ export default function RootLayout({
         <LanguageProvider>
           <TextSizePreference />
           {IS_STORE_BUILD && <BackGesture />}
+          {SHOWS_ADS && <AdsStarter />}
           <AppShell>{children}</AppShell>
         </LanguageProvider>
       </body>

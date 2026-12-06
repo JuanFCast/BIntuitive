@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { deleteAccount, signOut, useAccount } from "@/lib/account";
+import { openAdPrivacyOptions, useAdPrivacyOptions } from "@/lib/ads";
 import { useBackHandler } from "@/lib/backGesture";
 import { useDocumentTitle } from "@/lib/documentTitle";
 import { useLanguage, type MessageKey } from "@/lib/i18n";
@@ -43,6 +44,7 @@ export default function ProfileClient() {
   const [editing, setEditing] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const editButtonRef = useRef<HTMLButtonElement>(null);
+  const adPrivacyOptions = useAdPrivacyOptions();
 
   useEffect(() => {
     // La primera sesión guardada es anterior a esta pantalla: quien ya jugaba
@@ -172,6 +174,15 @@ export default function ProfileClient() {
           <Link href={TERMS} className="min-h-12 underline underline-offset-2">
             {t("legalTerms")}
           </Link>
+          {adPrivacyOptions && (
+            <button
+              type="button"
+              onClick={() => void openAdPrivacyOptions()}
+              className="flex min-h-12 items-start underline underline-offset-2"
+            >
+              {t("adsPrivacyOptions")}
+            </button>
+          )}
         </nav>
       </Section>
 

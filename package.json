@@ -18,6 +18,7 @@
     "check:levels": "tsc -p tsconfig.levels.json && node -r ./scripts/resolveAlias.cjs .content-check/scripts/checkLevels.js"
   },
   "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
     "@capacitor/android": "8.6.0",
     "@capacitor/core": "8.6.0",
     "@revenuecat/purchases-capacitor": "15.1.0",

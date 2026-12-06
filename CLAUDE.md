@@ -103,7 +103,8 @@ dónde está cada cosa.
   con un correo real.
 - Plan de pruebas: canales privados de las tiendas (Pruebas internas de Google Play y
   TestFlight) para instalar la app real sin que la vea el público, y publicación escalonada.
-- Plan de ingresos, decidido: anuncios **AdMob** al terminar cada 2 o 3 partidas, y **Plus a
+- Plan de ingresos, decidido: un anuncio **AdMob** al terminar cada partida, con la oferta
+  de Plus al cerrarlo (como Duolingo; cambiado el 2026-12-06), y **Plus a
   $1,99 al mes con 7 días gratis** (RevenueCat) que quita los anuncios y abre **Puente de
   palabras**. Privacidad y Términos se actualizan el mismo día que entren. **La primera versión
   pública sale ya con las dos cosas** (decidido el 2026-12-06): poner después el candado a un
@@ -204,7 +205,8 @@ src/lib/
   authForm.ts           Validación de los formularios de cuenta: nombre, edad (18+), contraseña
   supabase.ts           El cliente de Supabase, o null si no hay proyecto configurado
   account.ts            useAccount, signUp, signIn, signOut, contraseña: la cuenta entera
-  buildTarget.ts        IS_STORE_BUILD, SHOWS_ACCOUNTS y SHOWS_PLUS: qué cambia en el build de tienda
+  buildTarget.ts        IS_STORE_BUILD, SHOWS_ACCOUNTS, SHOWS_PLUS y SHOWS_ADS: el build de tienda
+  ads.ts                startAds, prepareAd, isAdReady, showAd: los anuncios enteros
   plus.ts               usePlus, getPlusOffer, buyPlus, restorePlus: BIntuitive Plus entero
   storage.ts, sounds.ts, speech.ts, language.ts
 ```
@@ -577,7 +579,9 @@ src/lib/
   **Capacitor** (`@capacitor/core`, `@capacitor/android` y `@capacitor/cli`, fijados a 8.6.0)
   entró el 2026-11-22 para la app de tienda; cada plugin nativo que se añada después es una
   dependencia más y se decide como tal. La primera es `@revenuecat/purchases-capacitor` (15.1.0,
-  fijada), que entró el 2026-12-06 para cobrar Plus.
+  fijada), que entró el 2026-12-06 para cobrar Plus, y la segunda `@capacitor-community/admob`
+  (8.5.1: la 9 pide Capacitor 9), el mismo día para los anuncios. Esta deja abiertas las versiones
+  de dos librerías de Android, que están fijadas en `android/variables.gradle`.
 - **BIntuitive Plus lo cobra la tienda y lo cuenta RevenueCat.** Todo pasa por `src/lib/plus.ts`;
   nada más importa su paquete. Reglas:
   - **Solo existe donde se puede comprar** (`SHOWS_PLUS`): la app de tienda construida con
@@ -593,6 +597,20 @@ src/lib/
     lo primero pinta el candado y lo segundo es lo que cierra.
   - **No activarlo sin los anuncios ni sin cambiar `legal.ts`**: la pantalla promete "sin anuncios"
     y los Términos dicen hoy que la aplicación es gratis.
+- **Los anuncios salen entre partidas y nunca con Plus.** Todo pasa por `src/lib/ads.ts`. Reglas:
+  - **Solo existen en la app de tienda con `NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL`** (`SHOWS_ADS`).
+    El identificador de la app (el de la virgulilla) va aparte, en `strings.xml`, y hoy es el de
+    prueba de Google; `build:store` no deja construir si los dos son de cuentas distintas.
+  - **Salen en `ResultActions`**, donde terminan todas las partidas: uno por partida terminada y,
+    al cerrarlo, la oferta de Plus (`PlusAfterAd`), que se rechaza con un toque. Lo decidió el dueño
+    del proyecto; no volver a espaciarlos por cuenta propia. Salen **al pulsar** uno de los dos
+    botones, no solos sobre los resultados: un toque sin querer en un anuncio es motivo para que
+    AdMob cierre la cuenta. Abandonar una partida no cuenta.
+  - **Nadie espera por un anuncio**: se carga de antemano y, si no está listo, se sigue jugando.
+  - **El consentimiento va antes de pedir el primero** y lo gestiona Google, al llegar al panal
+    (`AdsStarter`). Donde se preguntó, Perfil ofrece cambiarlo. A quien tiene Plus no se le pregunta.
+  - **Nunca pulsar anuncios de verdad para probar**: se prueba con el bloque de prueba de Google, que
+    está en `.env.example`.
 - **La app de tienda es el build de tienda dentro de Capacitor**, en el mismo repositorio.
   `npm run build:store` (`scripts/buildStore.cjs`) pone `NEXT_PUBLIC_BUILD_TARGET=store`, y con
   esa variable `next.config.ts` exporta estático a `out/`: `output: "export"`, una carpeta por

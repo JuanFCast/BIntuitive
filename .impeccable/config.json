@@ -29,6 +29,15 @@
         ],
         "createdAt": "2026-12-06T22:10:28.861Z",
         "reason": "CLAUDE.md, Paleta: los botones de la marca llevan border-b-8 con active:border-b-4; es un boton, no una tarjeta"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/PlusAfterAd.tsx"
+        ],
+        "createdAt": "2026-12-06T22:49:00.107Z",
+        "reason": "CLAUDE.md, Paleta: los botones de la marca llevan canto inferior grueso que se hunde al pulsar; es el boton secundario, igual que AuthButton, no una tarjeta"
       }
     ]
   }

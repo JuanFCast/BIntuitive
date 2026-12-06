@@ -21,14 +21,14 @@ import { PRIVACY, TERMS } from "@/lib/routes";
  * La pantalla de BIntuitive Plus: qué trae, cuánto cuesta y cómo se deja.
  *
  * La ven dos sitios: `/plus`, desde Perfil, y Puente de palabras cuando está
- * cerrado (`PlusGate`). El precio y los días gratis los dice la tienda y nunca
+ * cerrado (`PlusGate`). Lo de dentro (`PlusContent`) sale además después de un
+ * anuncio (`PlusAfterAd`). El precio y los días gratis los dice la tienda y nunca
  * se escriben aquí: cambian con el país, y quien ya gastó su prueba no puede
  * leer que tiene otra. Google y Apple exigen que antes de pagar se vea cuánto
  * se cobra, cada cuánto, que se renueva sola y cómo se cancela.
  */
 export default function PlusScreen({ backHref }: { backHref: string }) {
   const { t } = useLanguage();
-  const plus = usePlus();
   useDocumentTitle(t("plusName"));
 
   return (
@@ -42,36 +42,65 @@ export default function PlusScreen({ backHref }: { backHref: string }) {
           {t("back")}
         </Link>
 
-        <header className="mt-6 flex flex-col items-center text-center">
-          <BrandMark size={72} priority />
-          <h1 className="mt-3 text-4xl font-extrabold leading-tight">{t("plusName")}</h1>
-          <p className="mt-1 text-lg font-bold leading-snug text-ink/70">{t("plusTagline")}</p>
-        </header>
-
-        <ul className="mt-6 flex flex-col gap-4">
-          <Benefit title={t("plusBenefitAds")} text={t("plusBenefitAdsText")}>
-            <NoAdsIcon />
-          </Benefit>
-          <Benefit title={t("bridgeTitle")} text={t("plusBenefitBridgeText")}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={hexagonImage("bridge")} alt="" draggable={false} className="w-10 select-none" />
-          </Benefit>
-        </ul>
-
-        <div className="mt-6 rounded-3xl border border-ink/10 bg-white p-5 shadow-[0_14px_40px_rgba(74,56,0,0.10)] sm:p-6">
-          {plus.status === "active" ? <Active manageUrl={plus.manageUrl} /> : <Offer />}
+        <div className="mt-6">
+          <PlusContent title={t("plusName")} tagline={t("plusTagline")} />
         </div>
-
-        <nav className="mt-4 flex justify-center gap-4 text-sm font-bold text-ink/70">
-          <Link href={TERMS} className="min-h-12 underline underline-offset-2">
-            {t("legalTerms")}
-          </Link>
-          <Link href={PRIVACY} className="min-h-12 underline underline-offset-2">
-            {t("legalPrivacy")}
-          </Link>
-        </nav>
       </div>
     </main>
+  );
+}
+
+/** Qué trae Plus y la tarjeta de comprarlo, o de que ya se tiene. */
+export function PlusContent({
+  title,
+  tagline,
+  initialOffer,
+}: {
+  title: string;
+  tagline: string;
+  /** El precio, si quien llama ya lo tiene: así no se ve cargar. */
+  initialOffer?: PlusOffer;
+}) {
+  const { t } = useLanguage();
+  const plus = usePlus();
+
+  return (
+    <>
+      <header className="flex flex-col items-center text-center">
+        <BrandMark size={72} priority />
+        <h1 className="mt-3 text-balance break-words text-4xl font-extrabold leading-tight">
+          {title}
+        </h1>
+        <p className="mt-1 text-lg font-bold leading-snug text-ink/70">{tagline}</p>
+      </header>
+
+      <ul className="mt-6 flex flex-col gap-4">
+        <Benefit title={t("plusBenefitAds")} text={t("plusBenefitAdsText")}>
+          <NoAdsIcon />
+        </Benefit>
+        <Benefit title={t("bridgeTitle")} text={t("plusBenefitBridgeText")}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={hexagonImage("bridge")} alt="" draggable={false} className="w-10 select-none" />
+        </Benefit>
+      </ul>
+
+      <div className="mt-6 rounded-3xl border border-ink/10 bg-white p-5 shadow-[0_14px_40px_rgba(74,56,0,0.10)] sm:p-6">
+        {plus.status === "active" ? (
+          <Active manageUrl={plus.manageUrl} />
+        ) : (
+          <Offer initialOffer={initialOffer} />
+        )}
+      </div>
+
+      <nav className="mt-4 flex justify-center gap-4 text-sm font-bold text-ink/70">
+        <Link href={TERMS} className="min-h-12 underline underline-offset-2">
+          {t("legalTerms")}
+        </Link>
+        <Link href={PRIVACY} className="min-h-12 underline underline-offset-2">
+          {t("legalPrivacy")}
+        </Link>
+      </nav>
+    </>
   );
 }
 
@@ -116,10 +145,10 @@ function Benefit({
   );
 }
 
-function Offer() {
+function Offer({ initialOffer }: { initialOffer?: PlusOffer }) {
   const { t } = useLanguage();
   /** `undefined` mientras se pregunta el precio; `null` si no se pudo leer. */
-  const [offer, setOffer] = useState<PlusOffer | null | undefined>(undefined);
+  const [offer, setOffer] = useState<PlusOffer | null | undefined>(initialOffer);
   const [busy, setBusy] = useState<"buy" | "restore" | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
 
@@ -127,7 +156,9 @@ function Offer() {
     setOffer(undefined);
     void getPlusOffer().then(setOffer);
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => {
+    if (!initialOffer) load();
+  }, [initialOffer, load]);
 
   const act = async (kind: "buy" | "restore") => {
     if (busy || (kind === "buy" && !offer)) return;

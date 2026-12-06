@@ -35,3 +35,13 @@ export const REVENUECAT_KEY = process.env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY ?? 
  * forma de abrirlos pagando.
  */
 export const SHOWS_PLUS = IS_STORE_BUILD && REVENUECAT_KEY !== "";
+
+/**
+ * El bloque de anuncios de AdMob, a pantalla completa (`ca-app-pub-…/…`, con
+ * barra). El identificador de la **aplicación**, el de la virgulilla, es otro y
+ * va en `strings.xml` de Android; `build:store` comprueba que casen.
+ */
+export const ADMOB_INTERSTITIAL = process.env.NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL ?? "";
+
+/** Si este build enseña anuncios: solo la app de tienda, y solo con el bloque puesto. */
+export const SHOWS_ADS = IS_STORE_BUILD && ADMOB_INTERSTITIAL !== "";

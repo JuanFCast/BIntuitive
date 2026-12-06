@@ -24,6 +24,15 @@
 
         </activity>
 
+        <!-- El identificador de la app en AdMob. Sin él, la app se cierra al abrir. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="@string/admob_app_id" />
+        <!-- AdMob no mide nada hasta que se le arranca, después del consentimiento. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
+            android:value="true" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
