@@ -36,7 +36,10 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 22 de noviembre de 2026
             `app/capacitor`).
       - [ ] **Instalar Android Studio** en el computador donde se siga (trae Java y el SDK), y
             abrir la app con `npm run app:sync` y `npm run app:android`.
-      - [ ] Icono y pantalla de arranque propios (hoy salen los de Capacitor).
+      - [x] Icono y pantalla de arranque propios, e icono y gráfico destacado de Google Play en
+            `store/play/`. (6 de diciembre de 2026)
+      - [ ] Ver el icono y el arranque en un teléfono o emulador, sobre todo en Android 12 o
+            posterior, donde el arranque lo dibuja el sistema.
       - [ ] Recuperar la contraseña con código de 6 dígitos: desde la app, el enlace del correo
             abriría el navegador y no la app.
       - Apple rechaza las apps que son "una web dentro de una caja" (regla 4.2): los archivos

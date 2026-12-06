@@ -18,5 +18,11 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!--
+          Desde Android 12 el arranque lo dibuja el sistema: el icono de la app
+          sobre este color, sin mirar `splash.png`. Es el crema de
+          `capacitor.config.ts`; sin él sale el fondo por defecto del tema.
+        -->
+        <item name="windowSplashScreenBackground">#F5F4EE</item>
     </style>
 </resources>
