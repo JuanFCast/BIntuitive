@@ -20,7 +20,9 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
 - [ ] **Cuenta de Apple Developer** ($99 al año). A nombre de AUM Creative Specialists
       LLC hace falta un número **D-U-N-S** (gratis, pero tarda días). Empezar ya.
 - [ ] **Que un abogado revise** `/privacy` y `/terms` (texto en `src/data/legal.ts`).
-      Son un punto de partida honesto, no asesoría legal.
+      Son un punto de partida honesto, no asesoría legal. Lo que revisa es el **borrador nuevo**,
+      con anuncios y Plus, que está en un documento aparte con las preguntas para él
+      (6 de diciembre de 2026). No se publica hasta encender las dos cosas.
 - [ ] **Probar el borrado de cuenta** con una cuenta de prueba: Perfil → Cuenta →
       "Borrar mi cuenta", y comprobar que desaparece de Supabase → Authentication → Users.
 - [ ] **Probar la voz del nivel 4 de Puente de palabras** en un teléfono real (en el
@@ -83,6 +85,8 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
             hacer una compra de prueba de verdad.
 - [ ] **Actualizar Privacidad y Términos el mismo día** que entren anuncios o pagos, y mover
       `LEGAL_UPDATED`.
+- [x] **Copia de seguridad de Android**: guarda el progreso, el perfil, los favoritos y los ajustes,
+      y deja fuera la sesión. Probado copiando, reinstalando y recuperando. (6 de diciembre de 2026)
 - [ ] **Pantalla de créditos y licencias** dentro de la app: fuentes (OFL, ver
       `src/app/fonts/README.md`) e iconos (Twemoji, CC BY 4.0).
 

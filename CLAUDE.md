@@ -204,6 +204,7 @@ src/lib/
   backGesture.ts        useBackHandler y nextTrail: el gesto Atrás de Android en la app de tienda
   authForm.ts           Validación de los formularios de cuenta: nombre, edad (18+), contraseña
   supabase.ts           El cliente de Supabase, o null si no hay proyecto configurado
+  sessionStore.ts       Dónde va la sesión en la app de tienda, fuera de la copia de seguridad
   account.ts            useAccount, signUp, signIn, signOut, contraseña: la cuenta entera
   buildTarget.ts        IS_STORE_BUILD, SHOWS_ACCOUNTS, SHOWS_PLUS y SHOWS_ADS: el build de tienda
   ads.ts                startAds, prepareAd, isAdReady, showAd: los anuncios enteros
@@ -647,6 +648,11 @@ src/lib/
   - **La sesión vive en `bintuitive-auth`**, clave propia: `clearProgress()` no la toca y
     cerrar sesión no borra progreso, perfil ni preferencias. El progreso **todavía no viaja con
     la cuenta**; ninguna pantalla debe prometer lo contrario.
+  - **En la app de tienda la sesión va en IndexedDB y no en `localStorage`** (`sessionStore.ts`),
+    para que la copia de seguridad de Android guarde el progreso sin las llaves de la cuenta:
+    copia archivos enteros y `localStorage` es uno solo. Las reglas (`res/xml/backup_rules.xml` y
+    `data_extraction_rules.xml`) incluyen **solo** `localStorage`. Nada secreto se guarda ahí, y lo
+    que deba sobrevivir a un cambio de teléfono, sí.
   - **Solo mayores de 18, dos veces.** `validateBirthdate` lo para en la pantalla; el disparador
     de `supabase/migrations/` lo vuelve a comprobar al crear la fila de `profiles`, porque la
     API de Supabase se puede llamar sin pasar por la pantalla. Un alta por Google no traerá

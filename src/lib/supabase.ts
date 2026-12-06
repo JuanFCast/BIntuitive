@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { sessionStore } from "./sessionStore";
 
 /**
  * El cliente de Supabase, el único sitio donde se crea.
@@ -47,6 +48,10 @@ export function getSupabase(): SupabaseClient | null {
       // vuelven con la sesión en la dirección, y el cliente la recoge solo.
       detectSessionInUrl: true,
       storageKey: AUTH_STORAGE_KEY,
+      // En la app de tienda, fuera de `localStorage`: ver `sessionStore.ts`. Se
+      // mira la variable y no `IS_STORE_BUILD` porque `buildTarget.ts` ya
+      // importa este archivo.
+      ...(process.env.NEXT_PUBLIC_BUILD_TARGET === "store" && { storage: sessionStore }),
     },
   });
 
