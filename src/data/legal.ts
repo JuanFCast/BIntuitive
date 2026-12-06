@@ -17,10 +17,10 @@ import type { Language } from "@/lib/language";
 export const LEGAL_ENTITY = "AUM Creative Specialists LLC";
 
 /** El único buzón de contacto: soporte, privacidad y borrado de cuentas. */
-export const SUPPORT_EMAIL = "support@aumcrsp.com";
+export const SUPPORT_EMAIL = "aumadver@gmail.com";
 
 /** ISO corto. Se enseña con el formato del idioma. */
-export const LEGAL_UPDATED = "2026-11-22";
+export const LEGAL_UPDATED = "2026-12-06";
 
 export type LegalSection = {
   /** Ancla para enlazar a una sección concreta (`/privacy#delete`). */

@@ -62,7 +62,8 @@ dónde está cada cosa.
 - **Supabase**: proyecto `joczvzstbfsdhpgxeihf`, región Ohio, plan Free (se pausa tras 7 días sin
   actividad: pasar a Pro antes de lanzar). Lo que hay aplicado en la base está en
   `supabase/migrations/` (perfiles con permisos y disparador de 18+, y `delete_own_account`), y
-  la plantilla del correo de alta en `supabase/templates/` (se pega a mano en el panel).
+  las plantillas de los correos de alta y de recuperar contraseña en `supabase/templates/` (se
+  pegan a mano en el panel).
   "Email OTP Length" vale **6**, igual que `EMAIL_CODE_LENGTH`.
 - **Correo**: **Resend**, dominio `bintuitive.aumcrsp.com` verificado, remitente
   `no-reply@bintuitive.aumcrsp.com`, conectado a Supabase como SMTP propio.
@@ -83,8 +84,9 @@ dónde está cada cosa.
   lectura salvo que pida un cambio**, y nunca escribir una clave secreta en un formulario.
 - **Recordar los pendientes.** Él pidió que no se olvide nada antes de salir a las tiendas: al
   empezar trabajo de tiendas o de lanzamiento, y siempre que pregunte "¿qué sigue?", leer
-  **`PENDIENTES.md`** y recordarle los 🔴 abiertos, empezando por **crear
-  `support@aumcrsp.com`**. Ninguna versión se envía a una tienda con 🔴 abiertos sin decírselo.
+  **`PENDIENTES.md`** y recordarle los 🔴 abiertos. El contacto ya está resuelto: es
+  `aumadver@gmail.com` y no hay que volver a proponer un `support@`. Ninguna versión se
+  envía a una tienda con 🔴 abiertos sin decírselo.
 
 **Dónde vamos (a 2026-12-06)**
 
@@ -94,8 +96,8 @@ dónde está cada cosa.
   o en un teléfono por USB. iOS va después y necesita un Mac o un servicio en la nube
   (Codemagic) para compilar.
 - **La primera versión de tienda sale con cuentas** (decidido el 2026-12-06). La recuperación de
-  contraseña ya va con código; la plantilla "Reset password" de Supabase se pega **después** de
-  unir la rama a `main`, porque la web publicada aún espera un enlace (ver `PENDIENTES.md`).
+  contraseña con código está publicada en la web, con su plantilla puesta en Supabase y probada
+  con un correo real.
 - Plan de pruebas: canales privados de las tiendas (Pruebas internas de Google Play y
   TestFlight) para instalar la app real sin que la vea el público, y publicación escalonada.
 - Plan de ingresos, decidido: anuncios **AdMob** al terminar cada 2 o 3 partidas, y **Plus a
@@ -119,7 +121,7 @@ borrar la cuenta desde la propia aplicación— está en Perfil → Cuenta → "
 
 **Privacidad y términos** viven en `/privacy` y `/terms`, públicas también en el build de
 tienda, con el texto en `src/data/legal.ts` (responsable: AUM Creative Specialists LLC;
-contacto único: support@aumcrsp.com). Se enlazan desde la portada, el último paso del registro
+contacto único: aumadver@gmail.com). Se enlazan desde la portada, el último paso del registro
 y Perfil, y `/privacy#delete` es la dirección que se da a Google Play para explicar cómo borrar
 la cuenta. **Dicen lo que la aplicación hace hoy**: el día que entren anuncios, suscripción o
 cualquier dato nuevo, se cambian con ese mismo commit y se mueve `LEGAL_UPDATED`.

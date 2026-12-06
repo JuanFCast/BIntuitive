@@ -5,20 +5,15 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
 
 ## 🔴 Te toca a ti (no se puede hacer desde el código)
 
-- [ ] **Crear el buzón `support@aumcrsp.com`**, o un reenvío a tu correo en GoDaddy.
-      Privacidad y Términos ya lo nombran como contacto, y las tiendas lo piden en la
-      ficha. Si nadie lo lee, una petición de borrado de datos se queda sin responder.
-- [ ] **Cuenta de Google Play Console** ($25, una sola vez).
+- [x] **Correo de contacto**: `aumadver@gmail.com`, en Privacidad, Términos y la app. Es
+      también el que se pone en la ficha de las tiendas. (6 de diciembre de 2026)
+- [x] **Cuenta de Google Play Console**: la empresa ya la tiene. (6 de diciembre de 2026)
 - [ ] **Cuenta de Apple Developer** ($99 al año). A nombre de AUM Creative Specialists
       LLC hace falta un número **D-U-N-S** (gratis, pero tarda días). Empezar ya.
 - [ ] **Que un abogado revise** `/privacy` y `/terms` (texto en `src/data/legal.ts`).
       Son un punto de partida honesto, no asesoría legal.
 - [ ] **Probar el borrado de cuenta** con una cuenta de prueba: Perfil → Cuenta →
       "Borrar mi cuenta", y comprobar que desaparece de Supabase → Authentication → Users.
-- [ ] **Pegar la plantilla "Reset password" en Supabase** (Authentication → Emails → Templates),
-      desde `supabase/templates/reset-password.html`, **justo después** de unir `app/capacitor` a
-      `main`. Antes no: la web publicada todavía espera un enlace y quien recupere su contraseña
-      recibiría un código sin sitio donde escribirlo. Luego probarlo con una cuenta de prueba.
 - [ ] **Probar la voz del nivel 4 de Puente de palabras** en un teléfono real (en el
       navegador de pruebas no hay audio).
 - [ ] **Pasar Supabase al plan Pro** ($25/mes) antes de lanzar: el plan gratis pausa el
@@ -44,8 +39,9 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
             `store/play/`. (6 de diciembre de 2026)
       - [ ] Ver el icono y el arranque en un teléfono o emulador, sobre todo en Android 12 o
             posterior, donde el arranque lo dibuja el sistema.
-      - [x] Recuperar la contraseña con código de 6 dígitos, sin salir de la app. Falta pegar la
-            plantilla del correo (arriba, en 🔴). (6 de diciembre de 2026)
+      - [x] Recuperar la contraseña con código de 6 dígitos, sin salir de la app. Publicado en la
+            web, con la plantilla puesta en Supabase y probado con un correo real. (6 de diciembre
+            de 2026)
       - [x] Enseñar las cuentas en el build de tienda: la primera versión sale con ellas.
             (6 de diciembre de 2026)
       - Apple rechaza las apps que son "una web dentro de una caja" (regla 4.2): los archivos
