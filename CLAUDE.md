@@ -105,7 +105,11 @@ dónde está cada cosa.
   TestFlight) para instalar la app real sin que la vea el público, y publicación escalonada.
 - Plan de ingresos, decidido: anuncios **AdMob** al terminar cada 2 o 3 partidas, y **Plus a
   $1,99 al mes con 7 días gratis** (RevenueCat) que quita los anuncios y abre **Puente de
-  palabras**. Privacidad y Términos se actualizan el mismo día que entren.
+  palabras**. Privacidad y Términos se actualizan el mismo día que entren. **La primera versión
+  pública sale ya con las dos cosas** (decidido el 2026-12-06): poner después el candado a un
+  juego que salió gratis sería quitárselo a quien ya lo jugaba. El orden es teléfono real,
+  Pruebas internas con la pieza de pagos dentro (Google la pide para crear la suscripción), Plus
+  y anuncios en modo de prueba, y publicar.
 
 ## Arquitectura
 
@@ -200,7 +204,8 @@ src/lib/
   authForm.ts           Validación de los formularios de cuenta: nombre, edad (18+), contraseña
   supabase.ts           El cliente de Supabase, o null si no hay proyecto configurado
   account.ts            useAccount, signUp, signIn, signOut, contraseña: la cuenta entera
-  buildTarget.ts        IS_STORE_BUILD y SHOWS_ACCOUNTS: qué cambia en el build de tienda
+  buildTarget.ts        IS_STORE_BUILD, SHOWS_ACCOUNTS y SHOWS_PLUS: qué cambia en el build de tienda
+  plus.ts               usePlus, getPlusOffer, buyPlus, restorePlus: BIntuitive Plus entero
   storage.ts, sounds.ts, speech.ts, language.ts
 ```
 
@@ -471,8 +476,8 @@ src/lib/
     (`targetLanguage`), así que sirve a los dos públicos sin un ajuste más. Una ficha que no toca
     se rechaza al momento, por eso **cada frase del banco admite un solo orden** y va sin
     puntuación ni mayúscula inicial —la pone la pantalla—; `validate:content` lo comprueba. Es
-    el juego de **BIntuitive Plus** (`plus: true` en `categories.ts`), pero hoy lo juega todo el
-    mundo: sin pagos en las tiendas no hay forma de comprar Plus, y el candado llega con ellos.
+    el juego de **BIntuitive Plus** (`plus: true` en `categories.ts`): lleva candado donde Plus se
+    vende y lo juega todo el mundo donde no (ver la convención de Plus).
     La voz dice la palabra en el idioma que se practica: `AudioButton` acepta `speechLanguage`
     y `useSpeakAfterSound` recibe ese idioma, no el de la interfaz.
 
@@ -571,7 +576,23 @@ src/lib/
   animación, estado o UI, ni otro SDK de Supabase (`@supabase/ssr` sobra: no hay servidor).
   **Capacitor** (`@capacitor/core`, `@capacitor/android` y `@capacitor/cli`, fijados a 8.6.0)
   entró el 2026-11-22 para la app de tienda; cada plugin nativo que se añada después es una
-  dependencia más y se decide como tal.
+  dependencia más y se decide como tal. La primera es `@revenuecat/purchases-capacitor` (15.1.0,
+  fijada), que entró el 2026-12-06 para cobrar Plus.
+- **BIntuitive Plus lo cobra la tienda y lo cuenta RevenueCat.** Todo pasa por `src/lib/plus.ts`;
+  nada más importa su paquete. Reglas:
+  - **Solo existe donde se puede comprar** (`SHOWS_PLUS`): la app de tienda construida con
+    `NEXT_PUBLIC_REVENUECAT_ANDROID_KEY` (la pública, `goog_`; nunca la `sk_`). En la web y sin la
+    clave no hay `/plus`, ni tarjeta en Perfil, ni candados.
+  - **El precio y los días gratis los dice la tienda**, nunca un texto: cambian con el país y quien
+    ya gastó su prueba no tiene otra. En el panel de RevenueCat el derecho se llama `plus` y la
+    oferta actual lleva un paquete **mensual**; con otros nombres la app no los encuentra.
+  - **No se guarda quién pagó**: RevenueCat recuerda la última respuesta y funciona sin conexión.
+    Tampoco se le dice quién es la persona, así que Plus va con la cuenta de Google Play y no con
+    la de BIntuitive; borrar la cuenta no cancela la suscripción y el diálogo lo avisa.
+  - Un juego de Plus lleva `plus: true` en `categories.ts` **y** su ruta dentro de `<PlusGate>`:
+    lo primero pinta el candado y lo segundo es lo que cierra.
+  - **No activarlo sin los anuncios ni sin cambiar `legal.ts`**: la pantalla promete "sin anuncios"
+    y los Términos dicen hoy que la aplicación es gratis.
 - **La app de tienda es el build de tienda dentro de Capacitor**, en el mismo repositorio.
   `npm run build:store` (`scripts/buildStore.cjs`) pone `NEXT_PUBLIC_BUILD_TARGET=store`, y con
   esa variable `next.config.ts` exporta estático a `out/`: `output: "export"`, una carpeta por

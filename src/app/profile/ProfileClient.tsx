@@ -17,7 +17,8 @@ import {
   today,
   type Profile,
 } from "@/lib/profile";
-import { PRIVACY, SIGN_IN, SIGN_UP, TERMS } from "@/lib/routes";
+import { usePlus } from "@/lib/plus";
+import { PLUS, PRIVACY, SIGN_IN, SIGN_UP, TERMS } from "@/lib/routes";
 import { clearProgress, getProgress, type Progress } from "@/lib/storage";
 
 /**
@@ -139,6 +140,8 @@ export default function ProfileClient() {
           {t("profileSeeProgress")}
         </Link>
       </Section>
+
+      <PlusSection />
 
       <Section title={t("profileAccount")} id="account-heading">
         <AccountCard />
@@ -291,6 +294,30 @@ function ProfileEditor({
   );
 }
 
+/** La puerta a Plus, o a gestionarlo. Donde no se vende, no aparece. */
+function PlusSection() {
+  const { t } = useLanguage();
+  const { status } = usePlus();
+  if (status === "unavailable") return null;
+
+  const active = status === "active";
+  return (
+    <Section title={t("plusName")} id="plus-heading">
+      <div className="rounded-3xl border border-ink/10 bg-white p-4 shadow-sm sm:p-5">
+        <p className="text-base font-semibold leading-snug text-ink/70">
+          {t(active ? "plusActiveText" : "plusProfileText")}
+        </p>
+        <Link
+          href={PLUS}
+          className="mt-3 flex min-h-12 items-center justify-center rounded-2xl border-b-[6px] border-[#9b7600] bg-sun px-4 text-base font-extrabold text-black shadow-sm transition-transform active:scale-95 active:border-b-2"
+        >
+          {t(active ? "plusManage" : "plusSee")}
+        </Link>
+      </div>
+    </Section>
+  );
+}
+
 /**
  * La tarjeta de la cuenta, en sus tres estados.
  *
@@ -302,6 +329,8 @@ function ProfileEditor({
 function AccountCard() {
   const { t } = useLanguage();
   const account = useAccount();
+  // La suscripción es de la tienda: borrar la cuenta no la cancela.
+  const hasPlus = usePlus().status === "active";
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<MessageKey | null>(null);
@@ -371,7 +400,11 @@ function AccountCard() {
           open={confirmDelete}
           ariaLabel={t("deleteDialogAria")}
           title={t("deleteDialogTitle")}
-          description={t("deleteDialogMessage")}
+          description={
+            hasPlus
+              ? `${t("deleteDialogMessage")} ${t("plusDeleteNote")}`
+              : t("deleteDialogMessage")
+          }
           confirmLabel={t("deleteDialogConfirm")}
           cancelLabel={t("cancel")}
           destructive

@@ -8,6 +8,12 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
 - [x] **Correo de contacto**: `aumadver@gmail.com`, en Privacidad, Términos y la app. Es
       también el que se pone en la ficha de las tiendas. (6 de diciembre de 2026)
 - [x] **Cuenta de Google Play Console**: la empresa ya la tiene. (6 de diciembre de 2026)
+- [ ] **Perfil de pagos en Google Play Console**: datos fiscales y cuenta bancaria de la empresa.
+      Sin él no se puede cobrar Plus.
+- [ ] **Cuenta de AdMob** a nombre de la empresa (gratis), para los anuncios.
+- [ ] **Cuenta de RevenueCat** (gratis para empezar), que lleva quién tiene Plus. En su panel: un
+      *entitlement* llamado `plus` y una oferta con un paquete **mensual**. A la app solo va la
+      clave pública de Android (`goog_`), en `.env.local`.
 - [ ] **Cuenta de Apple Developer** ($99 al año). A nombre de AUM Creative Specialists
       LLC hace falta un número **D-U-N-S** (gratis, pero tarda días). Empezar ya.
 - [ ] **Que un abogado revise** `/privacy` y `/terms` (texto en `src/data/legal.ts`).
@@ -53,10 +59,18 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
       safety" de Google, "Privacy labels" de Apple) y edad (18+). Como sale con cuentas, el
       formulario de datos declara nombre, correo y fecha de nacimiento, y las dos tiendas piden
       una cuenta de prueba para quien revisa la app.
+- [ ] **Subir la app a Pruebas internas de Google Play**, con la pieza de pagos ya dentro: Google la
+      pide para poder crear la suscripción.
+- La primera versión pública sale **con anuncios y con Plus** (decidido el 6 de diciembre de 2026),
+  así que los dos puntos siguientes van antes de publicar.
 - [ ] **Anuncios (AdMob)** al terminar cada 2 o 3 partidas, con el aviso de consentimiento
       y el permiso de seguimiento de iPhone.
 - [ ] **Plus a $1,99 al mes** con 7 días gratis (RevenueCat): sin anuncios + Puente de
       palabras con candado, pantalla de suscripción y "Restaurar compras".
+      - [x] Pantalla, candado, compra y restaurar, apagados hasta tener la clave. Probados en el
+            emulador con respuestas simuladas. (6 de diciembre de 2026)
+      - [ ] Crear la suscripción en Google Play Console, conectarla con RevenueCat, poner la clave y
+            hacer una compra de prueba de verdad.
 - [ ] **Actualizar Privacidad y Términos el mismo día** que entren anuncios o pagos, y mover
       `LEGAL_UPDATED`.
 - [ ] **Pantalla de créditos y licencias** dentro de la app: fuentes (OFL, ver

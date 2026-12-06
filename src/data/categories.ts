@@ -25,9 +25,9 @@ export type GameHexagon = {
   description: string;
   href: string;
   /**
-   * Es de BIntuitive Plus. Hoy es solo una marca: sin pagos en las tiendas
-   * no hay forma de comprar Plus, así que el juego se puede jugar igual. El
-   * candado y la suscripción llegan con la fase de pagos.
+   * Es de BIntuitive Plus. Donde Plus se vende (`SHOWS_PLUS`) la ficha lleva
+   * candado y la ruta va dentro de `PlusGate`; en los demás sitios se juega
+   * igual que cualquiera.
    */
   plus?: boolean;
 };

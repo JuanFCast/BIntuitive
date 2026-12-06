@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-11-01T02:58:53.161Z",
         "reason": "CLAUDE.md: el boton de la casa es border-b-8 + active:scale-95 + active:border-b-4; el canto inferior da grosor y se hunde al pulsar, no es un acento que pelee con el redondeo"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/PlusScreen.tsx"
+        ],
+        "createdAt": "2026-12-06T22:10:28.861Z",
+        "reason": "CLAUDE.md, Paleta: los botones de la marca llevan border-b-8 con active:border-b-4; es un boton, no una tarjeta"
       }
     ]
   }

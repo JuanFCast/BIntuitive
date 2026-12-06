@@ -78,6 +78,10 @@ Capacitor, with everything bundled inside the app so it works offline.
 3. `npm run app:android` opens the project in Android Studio; press ▶ to run it on an
    emulator or on a phone connected by USB with developer mode on.
 
+BIntuitive Plus (the monthly subscription, through Google Play and RevenueCat) is only in store
+builds made with `NEXT_PUBLIC_REVENUECAT_ANDROID_KEY`, the public `goog_` key. Without it there is
+no Plus screen and nothing is locked.
+
 The web build does not change: without `NEXT_PUBLIC_BUILD_TARGET=store` it keeps its server and
 its redirects.
 

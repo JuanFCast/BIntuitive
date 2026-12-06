@@ -24,6 +24,18 @@ if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_A
   );
 }
 
+// Igual con Plus: sin la clave, la app sale con todo abierto y sin cobrar. Y con
+// la de la tienda de pruebas (`test_`) no se puede publicar: no cobra de verdad.
+const plusKey = process.env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY ?? "";
+if (!plusKey) {
+  console.warn("\nFalta NEXT_PUBLIC_REVENUECAT_ANDROID_KEY: esta app saldrá SIN Plus.\n");
+} else if (plusKey.startsWith("sk_")) {
+  console.error("\nEsa clave de RevenueCat es la SECRETA (sk_). Va la pública, goog_.\n");
+  process.exit(1);
+} else if (!plusKey.startsWith("goog_")) {
+  console.warn("\nLa clave de RevenueCat no es la de Google Play (goog_): NO publicar esta app.\n");
+}
+
 const result = spawnSync("npx", ["next", "build"], {
   stdio: "inherit",
   shell: true,

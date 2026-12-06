@@ -20,6 +20,8 @@ export const EXPLORE = "/explore";
 export const LEGACY_EXPLORE = "/hexagons";
 export const PROGRESS = "/progress";
 export const PROFILE = "/profile";
+/** BIntuitive Plus. Solo existe donde se vende: ver `SHOWS_PLUS`. */
+export const PLUS = "/plus";
 export const SIGN_IN = "/signin";
 export const SIGN_UP = "/signup";
 export const FORGOT_PASSWORD = "/forgot-password";

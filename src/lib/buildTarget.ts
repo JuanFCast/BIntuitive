@@ -22,3 +22,16 @@ export const IS_STORE_BUILD = process.env.NEXT_PUBLIC_BUILD_TARGET === "store";
  * tienda sin las variables se queda en modo invitado y sus rutas dan 404.
  */
 export const SHOWS_ACCOUNTS = !IS_STORE_BUILD || IS_SUPABASE_CONFIGURED;
+
+/**
+ * La clave pública de RevenueCat para Android (empieza por `goog_`). Va dentro
+ * de la aplicación, como las de Supabase; la secreta (`sk_`) no entra nunca.
+ */
+export const REVENUECAT_KEY = process.env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY ?? "";
+
+/**
+ * Si este build vende BIntuitive Plus: solo la app de tienda, y solo con la
+ * clave puesta. Sin ella no hay pantalla de Plus ni candados, porque no habría
+ * forma de abrirlos pagando.
+ */
+export const SHOWS_PLUS = IS_STORE_BUILD && REVENUECAT_KEY !== "";
