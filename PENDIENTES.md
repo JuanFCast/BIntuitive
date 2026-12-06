@@ -65,6 +65,10 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
       formulario de datos declara nombre, correo y fecha de nacimiento, y las dos tiendas piden
       una cuenta de prueba para quien revisa la app. Con anuncios se declara además que la app los
       lleva y el identificador de publicidad que usa AdMob.
+      - [x] Google Play: textos, capturas y respuestas de los formularios en `store/play/FICHA.md`.
+            (6 de diciembre de 2026)
+      - [ ] Copiarlo todo en Google Play Console y crear la cuenta de prueba para quien revisa.
+      - [ ] App Store.
 - [ ] **Subir la app a Pruebas internas de Google Play**, con la pieza de pagos ya dentro: Google la
       pide para poder crear la suscripción.
 - La primera versión pública sale **con anuncios y con Plus** (decidido el 6 de diciembre de 2026),
@@ -91,6 +95,9 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
       `src/app/fonts/README.md`) e iconos (Twemoji, CC BY 4.0).
 
 ## ⚪ Producto (no bloquea, pero las tiendas comparan contenido y edad)
+
+Google puede rechazar una app declarada para mayores de 18 si le parece infantil, así que el primer punto
+puede pasar a ser obligatorio en la revisión.
 
 - [ ] Revisar el contenido para el público adulto: las claves de grado (`pre-k` a
       `grade-3`, en `src/lib/grade.ts`) y las lecciones de contar y de colores.

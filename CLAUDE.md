@@ -103,6 +103,10 @@ dónde está cada cosa.
   con un correo real.
 - Plan de pruebas: canales privados de las tiendas (Pruebas internas de Google Play y
   TestFlight) para instalar la app real sin que la vea el público, y publicación escalonada.
+- La ficha de Google Play está escrita en **`store/play/FICHA.md`**: textos, capturas y respuestas
+  de los formularios. Describe la app con anuncios y Plus encendidos; al cambiar qué hace la app o
+  qué datos usa, se cambia también ahí. Ni capturas ni textos pueden parecer infantiles: Google
+  rechaza por eso una app declarada para mayores de 18.
 - Plan de ingresos, decidido: un anuncio **AdMob** al terminar cada partida, con la oferta
   de Plus al cerrarlo (como Duolingo; cambiado el 2026-12-06), y **Plus a
   $1,99 al mes con 7 días gratis** (RevenueCat) que quita los anuncios y abre **Puente de
