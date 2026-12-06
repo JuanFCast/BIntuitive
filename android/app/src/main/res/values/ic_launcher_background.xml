@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      La capa de fondo del icono adaptativo: el amarillo de la placa del logo,
+      medido en `src/app/icon.png`. Capacitor dejaba aquí un blanco, que sobre
+      el fondo blanco de muchos lanzadores hacía desaparecer la placa y dejaba
+      la B flotando. El dibujo va en `mipmap-*/ic_launcher_foreground.png`.
+    -->
+    <color name="ic_launcher_background">#FBBC04</color>
+</resources>

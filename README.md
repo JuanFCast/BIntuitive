@@ -14,9 +14,9 @@ BIntuitive is a touch-friendly educational game for adults. Players listen to or
 
 - **English-first bilingual experience:** English is the default language and Spanish is available from the `EN/ES` switch on every screen.
 - **Fully localized gameplay:** interface text, categories, instructions, hints, answers, accessibility labels, and speech all follow the selected language.
-- **A public welcome page:** the site root introduces BIntuitive and offers three doors — continue as a guest, sign in, or create an account. Playing as a guest needs nothing, so it stays the big button; once signed in, it greets you by name. Store builds (`NEXT_PUBLIC_BUILD_TARGET=store`) still hide both account doors, and their routes return 404.
+- **A public welcome page:** the site root introduces BIntuitive and offers three doors — continue as a guest, sign in, or create an account. Playing as a guest needs nothing, so it stays the big button; once signed in, it greets you by name. Store builds (`NEXT_PUBLIC_BUILD_TARGET=store`) show the same doors, unless they are built without the Supabase variables: then they are guest-only and the account routes return 404.
 - **Account deletion and legal pages:** a signed-in player can delete their account for good from Profile → Account, which removes their name, date of birth, email and password. The Privacy Policy (`/privacy`) and Terms of Use (`/terms`) are linked from the welcome page, the last sign-up step and Profile, in English and Spanish; `/privacy#delete` explains how to delete an account.
-- **Accounts with Supabase:** sign-up is a four-step conversation — name, date of birth, email, password — with the BIntuitive bee asking one question at a time, honeycomb progress cells, a password-strength meter and no "repeat password" box. BIntuitive is for adults: anyone under 18 is stopped on screen and again by the database. Email confirmation, sign-in, password recovery and sign-out are all wired. Without a configured Supabase project the app still works fully as a guest, and the forms say accounts are not available yet.
+- **Accounts with Supabase:** sign-up is a four-step conversation — name, date of birth, email, password — with the BIntuitive bee asking one question at a time, honeycomb progress cells, a password-strength meter and no "repeat password" box. BIntuitive is for adults: anyone under 18 is stopped on screen and again by the database. Email confirmation and password recovery both use a 6-digit code typed in the app, so nobody is sent out to a browser; sign-in and sign-out are wired too. Without a configured Supabase project the app still works fully as a guest, and the forms say accounts are not available yet.
 - **The honeycomb as the single hub:** every hexagon (lessons and games alike) is discovered and opened from the honeycomb, which lives at `/explore` and is where every house button, exit and "back to the start" inside the app leads. There is no separate games section.
 - **11 learning hexagons:** Places, Numbers, Colors, Visual Agility, Type Rush, Word Scramble, Word Search, Memory, Tracing, Coloring, and Word Bridge.
 - **Word Bridge (BIntuitive Plus):** practice the other language — Spanish when the app is in English, English when it is in Spanish. Levels 1 to 3 match words with their translation (with pictures, then without, adding verbs and adjectives); level 4 plays the word out loud and you choose what it means; level 5 builds whole sentences tile by tile, with two tiles that do not belong. It is marked as a Plus game, but everyone can play it until in-app subscriptions exist.
@@ -35,7 +35,7 @@ BIntuitive is a touch-friendly educational game for adults. Players listen to or
 - **BIntuitive identity:** a black-and-yellow B mark with a graduation cap is used throughout the product, app icon, and navigation.
 - **Activity icons:** every honeycomb tile, game introduction and the welcome page use one flat icon per activity, kept in `public/art/hexagons/`.
 - **Social sharing:** Open Graph and Twitter cards use the official BIntuitive brand mark, with favicon and Apple touch icon support.
-- **Local profile:** a name, an avatar and the date you started, saved on the device — no working sign-in yet, no email, no password. The profile screen shows them next to your stars and lessons.
+- **Local profile:** a name, an avatar and the date you started, saved on the device, with or without an account. The profile screen shows them next to your stars and lessons.
 - **Favourites and two views of Explore:** the honeycomb can be swapped for a list that shows each activity's description, and the choice is remembered. Activities are starred from the list — the honeycomb shows which ones are favourites but keeps its tap targets big and single-purpose — and a filter narrows Explore to them.
 - **Local progress:** total stars, recent sessions, per-category levels, every game's chosen and unlocked level with its best marks, language preference, mute preference, favourites, and the Explore view are stored in `localStorage`, each under its own key.
 - **Exit confirmation:** leaving a lesson or a game in progress asks first, so a stray tap cannot throw away the session. The introduction and the results screens leave straight away.
@@ -65,6 +65,20 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### Android app (Capacitor)
+
+The store app is the same code: the store build exported as static files and wrapped by
+Capacitor, with everything bundled inside the app so it works offline.
+
+1. Install [Android Studio](https://developer.android.com/studio) (it brings Java and the
+   Android SDK).
+2. `npm run app:sync` builds the store version (`out/`) and copies it into `android/`.
+3. `npm run app:android` opens the project in Android Studio; press ▶ to run it on an
+   emulator or on a phone connected by USB with developer mode on.
+
+The web build does not change: without `NEXT_PUBLIC_BUILD_TARGET=store` it keeps its server and
+its redirects.
+
 ### Accounts (Supabase)
 
 The app runs without any configuration, as a guest. To turn accounts on:
@@ -73,7 +87,8 @@ The app runs without any configuration, as a guest. To turn accounts on:
 2. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **anon / publishable key** from *Project Settings → API*. Both are public by design. Never put the `service_role` or `secret` key in the app.
 3. Run `supabase/migrations/20261115000000_profiles.sql` once in the project's *SQL Editor*. It creates the `profiles` table with row-level security, and the trigger that fills it on sign-up and rejects anyone under 18.
 4. In *Authentication → URL Configuration*, set the Site URL to the production domain and add `http://localhost:3000/**` and the production domain with `/**` to the redirect URLs.
-5. Restart `npm run dev`. The same two variables must be set wherever the app is built for production.
+5. In *Authentication → Emails → Templates*, paste `supabase/templates/confirm-signup.html` into **Confirm signup** and `supabase/templates/reset-password.html` into **Reset password** (the subject is in each file's header), and set *Email OTP Length* to 6.
+6. Restart `npm run dev`. The same two variables must be set wherever the app is built for production.
 
 To test on an iPad or phone connected to the same Wi-Fi network, start the development server and open `http://<computer-ip>:3000` in the device browser.
 
@@ -116,7 +131,7 @@ src/
     page.tsx            # The public welcome page
     LandingClient.tsx   # Identity, and the three doors into the app
     signin/, signup/, forgot-password/   # Accounts: sign in, four-step sign-up, recovery
-    reset-password/     # Choose a new password from the email link
+    reset-password/     # Choose a new password after typing the email code
     auth/callback/      # Where the sign-up confirmation link lands
     explore/            # The honeycomb that lists every hexagon
     HomeClient.tsx      # The honeycomb itself

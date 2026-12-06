@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import AppHeader from "./AppHeader";
 import BottomNavigation from "./BottomNavigation";
-import { APP_FRAME_ROUTES } from "@/lib/routes";
+import { APP_FRAME_ROUTES, normalizePath } from "@/lib/routes";
 
 // El marco de la aplicación: el panal, su dirección anterior —que sigue
 // sirviendo la misma pantalla— y las otras dos pestañas.
@@ -15,7 +15,7 @@ import { APP_FRAME_ROUTES } from "@/lib/routes";
 const primaryRoutes = new Set<string>(APP_FRAME_ROUTES);
 
 export default function AppShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = normalizePath(usePathname());
   const isPrimaryRoute = primaryRoutes.has(pathname);
 
   if (!isPrimaryRoute) return children;

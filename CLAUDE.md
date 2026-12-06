@@ -40,6 +40,68 @@ BIntuitive— y lo generado (`.next/`, `.content-check/`). ESLint es la única d
 desarrollo que no es Next, React o Tailwind; para lo que se envía al navegador, la única excepción
 a "sin dependencias nuevas" es `@supabase/supabase-js` (ver la convención).
 
+## Infraestructura, forma de trabajar y dónde vamos
+
+Esta sección existe para poder seguir desde cualquier computador: lo que sigue no está en el
+código y antes vivía solo en la memoria local de una sesión. **No lleva ninguna clave**; dice
+dónde está cada cosa.
+
+**Dónde vive cada pieza**
+
+- **Producción de la web**: AWS Amplify, cuenta `aumdevel` (se entra por SSO), región
+  **us-east-2 (Ohio)**, app **BeeSmart** (id `d1ve0ak285ek0m`). Construye sola cada push a
+  `main` y lo publica en `bintuitive.aumcrsp.com` (y `beesmart.aumcrsp.com`) en unos 2 minutos.
+  Sus variables de entorno son las dos `NEXT_PUBLIC_SUPABASE_*`; **solo entran en un build que
+  empieza después de guardarlas**. En Virginia (us-east-1) hay otra app, **aumcrsp**, que es la
+  web `www.aumcrsp.com` y no tiene nada que ver con BIntuitive: no confundirlas.
+- **Vercel no se usa.** El proyecto `beesmart` se desconectó del repositorio el 2026-11-22;
+  nunca mandar a nadie a configurar algo ahí.
+- **DNS**: en **GoDaddy** (`aumcrsp.com`), no en AWS. Ahí están `bintuitive` y `beesmart`
+  (CNAME a CloudFront de Amplify) y los tres de Resend (`resend._domainkey.bintuitive`,
+  `send.bintuitive`, `rsend.bintuitive`). El DMARC del dominio raíz ya cubre al subdominio.
+- **Supabase**: proyecto `joczvzstbfsdhpgxeihf`, región Ohio, plan Free (se pausa tras 7 días sin
+  actividad: pasar a Pro antes de lanzar). Lo que hay aplicado en la base está en
+  `supabase/migrations/` (perfiles con permisos y disparador de 18+, y `delete_own_account`), y
+  la plantilla del correo de alta en `supabase/templates/` (se pega a mano en el panel).
+  "Email OTP Length" vale **6**, igual que `EMAIL_CODE_LENGTH`.
+- **Correo**: **Resend**, dominio `bintuitive.aumcrsp.com` verificado, remitente
+  `no-reply@bintuitive.aumcrsp.com`, conectado a Supabase como SMTP propio.
+- **Variables locales**: `.env.local` no está en git a propósito. En un computador nuevo se
+  copia `.env.example` y se rellenan la URL y la clave pública (anon/publishable) desde Supabase
+  → Project Settings → API. Nunca la `service_role` ni la `secret`.
+
+**Forma de trabajar con el dueño del proyecto**
+
+- La conversación es **en español**; el código, los comentarios y CLAUDE.md también, y el README
+  en inglés.
+- **Commit y push solo cuando lo pide.** Los commits van a nombre de **JuanFCast**
+  (`83439579+JuanFCast@users.noreply.github.com`); en un computador nuevo hay que configurarlo
+  con `git config --global` antes del primer commit.
+- **Todo lo que llega a `main` se publica solo.** Los cambios grandes van en una rama y se unen
+  con un pull request cuando están probados.
+- Con su permiso se usa su Chrome para los paneles (Supabase, AWS, GoDaddy, Resend): **solo
+  lectura salvo que pida un cambio**, y nunca escribir una clave secreta en un formulario.
+- **Recordar los pendientes.** Él pidió que no se olvide nada antes de salir a las tiendas: al
+  empezar trabajo de tiendas o de lanzamiento, y siempre que pregunte "¿qué sigue?", leer
+  **`PENDIENTES.md`** y recordarle los 🔴 abiertos, empezando por **crear
+  `support@aumcrsp.com`**. Ninguna versión se envía a una tienda con 🔴 abiertos sin decírselo.
+
+**Dónde vamos (a 2026-12-06)**
+
+- Rama de trabajo: **`app/capacitor`** (la app de Android con Capacitor; ver la convención de la
+  app de tienda). Siguiente paso: **instalar Android Studio** en el computador donde se vaya a
+  seguir, `npm install`, `npm run app:sync` y `npm run app:android` para abrirla en un emulador
+  o en un teléfono por USB. iOS va después y necesita un Mac o un servicio en la nube
+  (Codemagic) para compilar.
+- **La primera versión de tienda sale con cuentas** (decidido el 2026-12-06). La recuperación de
+  contraseña ya va con código; la plantilla "Reset password" de Supabase se pega **después** de
+  unir la rama a `main`, porque la web publicada aún espera un enlace (ver `PENDIENTES.md`).
+- Plan de pruebas: canales privados de las tiendas (Pruebas internas de Google Play y
+  TestFlight) para instalar la app real sin que la vea el público, y publicación escalonada.
+- Plan de ingresos, decidido: anuncios **AdMob** al terminar cada 2 o 3 partidas, y **Plus a
+  $1,99 al mes con 7 días gratis** (RevenueCat) que quita los anuncios y abre **Puente de
+  palabras**. Privacidad y Términos se actualizan el mismo día que entren.
+
 ## Arquitectura
 
 **La raíz (`/`) es la portada pública.** Presenta BIntuitive y ofrece tres puertas: iniciar
@@ -48,11 +110,12 @@ cuando el proyecto está configurado (`.env.local`); sin configurar, los formula
 dicen que las cuentas aún no están, sin fingir ningún envío. La de invitado no pide nada y por
 eso sigue siendo la grande y la primera; las dos de cuenta van debajo, agrupadas bajo "Tu
 cuenta". Con sesión abierta, la grande saluda por el nombre y las de cuenta se cambian por
-cerrar sesión. El build de tienda (`NEXT_PUBLIC_BUILD_TARGET=store`, en
-`src/lib/buildTarget.ts`) todavía no las enseña y sus rutas dan 404. Lo que Apple exigía para
-enseñarlas —poder borrar la cuenta desde la propia aplicación— ya existe (Perfil → Cuenta →
-"Borrar mi cuenta", con `delete_own_account` en la base); falta decidirlo al preparar la
-primera versión de tienda.
+cerrar sesión. El build de tienda (`NEXT_PUBLIC_BUILD_TARGET=store`) las enseña igual, con una
+diferencia (`SHOWS_ACCOUNTS`, en `src/lib/buildTarget.ts`): si se construye sin las variables de
+Supabase no aparecen y sus rutas dan 404, porque una función que no funciona es motivo de rechazo
+en las tiendas; `build:store` avisa cuando faltan. Lo que Apple exige para enseñarlas —poder
+borrar la cuenta desde la propia aplicación— está en Perfil → Cuenta → "Borrar mi cuenta", con
+`delete_own_account` en la base.
 
 **Privacidad y términos** viven en `/privacy` y `/terms`, públicas también en el build de
 tienda, con el texto en `src/data/legal.ts` (responsable: AUM Creative Specialists LLC;
@@ -88,7 +151,7 @@ src/app/
   page.tsx              Portada pública (renderiza LandingClient)
   LandingClient.tsx     Identidad, y las tres puertas: sesión, cuenta e invitado
   signin/, signup/, forgot-password/   Cuentas: entrar, registro en cuatro pasos, recuperar
-  reset-password/       Elegir contraseña nueva al volver del enlace del correo
+  reset-password/       Elegir contraseña nueva tras acertar el código del correo
   auth/callback/        Adonde vuelve el enlace de confirmación del alta
   explore/page.tsx      El panal: pantalla de entrada de la aplicación
   HomeClient.tsx        El panal con todos los Hexagon
@@ -131,7 +194,7 @@ src/lib/
   authForm.ts           Validación de los formularios de cuenta: nombre, edad (18+), contraseña
   supabase.ts           El cliente de Supabase, o null si no hay proyecto configurado
   account.ts            useAccount, signUp, signIn, signOut, contraseña: la cuenta entera
-  buildTarget.ts        IS_STORE_BUILD: qué cambia entre la web y el build de tienda
+  buildTarget.ts        IS_STORE_BUILD y SHOWS_ACCOUNTS: qué cambia en el build de tienda
   storage.ts, sounds.ts, speech.ts, language.ts
 ```
 
@@ -500,6 +563,23 @@ src/lib/
 - **Sin dependencias nuevas**: el proyecto depende de Next/React y de `@supabase/supabase-js`, que
   entró el 2026-11-15 con las cuentas y va fijado a una versión exacta. Nada de librerías de
   animación, estado o UI, ni otro SDK de Supabase (`@supabase/ssr` sobra: no hay servidor).
+  **Capacitor** (`@capacitor/core`, `@capacitor/android` y `@capacitor/cli`, fijados a 8.6.0)
+  entró el 2026-11-22 para la app de tienda; cada plugin nativo que se añada después es una
+  dependencia más y se decide como tal.
+- **La app de tienda es el build de tienda dentro de Capacitor**, en el mismo repositorio.
+  `npm run build:store` (`scripts/buildStore.cjs`) pone `NEXT_PUBLIC_BUILD_TARGET=store`, y con
+  esa variable `next.config.ts` exporta estático a `out/`: `output: "export"`, una carpeta por
+  ruta (`trailingSlash`), imágenes sin optimizar y **sin redirects**. La web, sin la variable,
+  no cambia: sigue con servidor y con todos sus redirects. `npm run app:sync` construye y copia
+  `out/` al proyecto `android/`; `npm run app:android` lo abre en Android Studio. Los archivos
+  viajan dentro de la app y no se carga la web de internet: así se juega sin conexión y Apple
+  no la rechaza por ser "una web empaquetada" (regla 4.2). `appId` es
+  `com.aumcrsp.bintuitive` (`capacitor.config.ts`) y no se puede cambiar tras publicar. Todo
+  lo que se añada a la app tiene que exportarse estático: nada de route handlers ni server
+  actions, y una ruta de metadatos nueva lleva `export const dynamic = "force-static"` como
+  `manifest.ts`. Y por `trailingSlash`, allí `usePathname()` devuelve `/explore/`: toda
+  comparación con una dirección de `routes.ts` pasa por `normalizePath`. Sin eso la app de tienda
+  salía sin cabecera ni barra inferior, y en la web no se notaba.
 - **Cuentas con Supabase, desde el navegador**. Todo pasa por `src/lib/account.ts`; nada más
   importa el cliente para la cuenta, así que añadir Google es una función más ahí. Reglas:
   - **Sin las dos variables la aplicación funciona entera como invitado.**
@@ -527,6 +607,11 @@ src/lib/
     sola al llegar a la sexta cifra. La plantilla "Confirm signup" de Supabase usa `{{ .Token }}`
     y "Email OTP Length" tiene que valer `EMAIL_CODE_LENGTH` (6). `/auth/callback` se queda para
     los correos con enlace ya enviados y como bienvenida tras acertar el código.
+  - **Recuperar la contraseña va igual, con la misma pantalla** (`EmailCodeScreen` con
+    `purpose="recovery"`, `verifyRecoveryCode`): correo, código y contraseña nueva en
+    `/reset-password`, sin salir de la aplicación. Su plantilla es "Reset password"
+    (`supabase/templates/reset-password.html`). Lo que distingue los dos usos está en la tabla
+    `PURPOSE`; no hacer una segunda pantalla de código.
   - **Los errores se traducen por `code`, nunca por el mensaje** (`describe` en `account.ts`),
     y "recuperar contraseña" contesta igual exista o no la cuenta.
   - **`/auth/callback` y `/reset-password` no van en la lista de `IOS_CHROME_VIEWPORT_RECOVERY`**

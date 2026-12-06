@@ -13,11 +13,12 @@ import { updatePassword, useAccount } from "@/lib/account";
 import { EXPLORE, FORGOT_PASSWORD } from "@/lib/routes";
 
 /**
- * Elegir una contraseña nueva, al volver del enlace del correo.
+ * Elegir una contraseña nueva, después de acertar el código del correo.
  *
- * El enlace trae una sesión de recuperación en la dirección y el cliente de
+ * El código ya dejó la sesión abierta (`verifyRecoveryCode`). Quien llegue por
+ * un correo antiguo con enlace la trae en la dirección, y el cliente de
  * Supabase la recoge solo al cargar. Mientras la lee, la pantalla espera; si
- * no hay sesión, el enlace caducó o ya se usó, y lo único útil es pedir otro.
+ * no hay sesión, lo único útil es pedir un código.
  */
 export default function ResetPasswordClient() {
   const { t } = useLanguage();
@@ -73,10 +74,10 @@ export default function ResetPasswordClient() {
     return (
       <AuthShell
         title={t("resetTitle")}
-        subtitle={t("resetInvalidLink")}
+        subtitle={t("resetNoSession")}
         comingSoon={account.status === "unavailable"}
       >
-        <PrimaryLink href={FORGOT_PASSWORD}>{t("authRequestNewLink")}</PrimaryLink>
+        <PrimaryLink href={FORGOT_PASSWORD}>{t("authSendCode")}</PrimaryLink>
       </AuthShell>
     );
   }
