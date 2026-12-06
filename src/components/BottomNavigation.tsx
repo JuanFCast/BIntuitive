@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HEXAGON_WIDTH_RATIO, hexagonPoints } from "@/lib/hexagon";
 import { useLanguage } from "@/lib/i18n";
-import { EXPLORE, LEGACY_EXPLORE } from "@/lib/routes";
+import { EXPLORE, LEGACY_EXPLORE, normalizePath } from "@/lib/routes";
 
 type IconProps = {
   active: boolean;
@@ -28,7 +28,7 @@ const navItems = [
 ] as const;
 
 export default function BottomNavigation() {
-  const pathname = usePathname();
+  const pathname = normalizePath(usePathname());
   const { t } = useLanguage();
 
   return (

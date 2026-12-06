@@ -43,3 +43,15 @@ export const APP_FRAME_ROUTES = [
   PROGRESS,
   PROFILE,
 ] as const;
+
+/**
+ * La dirección actual escrita como las de este archivo, sin la barra final.
+ *
+ * El build de tienda exporta una carpeta por ruta (`trailingSlash`), así que
+ * allí `usePathname()` devuelve `/explore/` y no `/explore`. Comparar sin pasar
+ * por aquí dejó la app de tienda sin cabecera ni barra inferior, y en la web no
+ * se notaba.
+ */
+export function normalizePath(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+}
