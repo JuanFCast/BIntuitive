@@ -6,6 +6,7 @@ import AuthAlert from "@/components/AuthAlert";
 import AuthButton from "@/components/AuthButton";
 import AuthField from "@/components/AuthField";
 import AuthShell from "@/components/AuthShell";
+import EmailCodeScreen from "@/components/EmailCodeScreen";
 import { useLanguage, type MessageKey } from "@/lib/i18n";
 import { validateEmail, type FieldError } from "@/lib/authForm";
 import { sendPasswordReset } from "@/lib/account";
@@ -13,8 +14,9 @@ import { IS_SUPABASE_CONFIGURED } from "@/lib/supabase";
 import { SIGN_IN } from "@/lib/routes";
 
 /**
- * Recuperar la contraseña: se pide el correo y Supabase envía un enlace que
- * vuelve a `/reset-password`.
+ * Recuperar la contraseña: se pide el correo, Supabase envía un código de seis
+ * cifras que se escribe aquí mismo (`EmailCodeScreen`), y al acertar se elige
+ * la contraseña nueva en `/reset-password`.
  *
  * Al enviar se dice lo mismo exista o no la cuenta ("si hay una cuenta con
  * ese correo…"): contestar "ese correo no existe" le contaría a cualquiera
@@ -53,35 +55,15 @@ export default function ForgotPasswordClient() {
     else setServerError(result.error);
   };
 
-  const backToSignIn = (
-    <Link
-      href={SIGN_IN}
-      className="mt-3 flex min-h-14 w-full items-center justify-center break-words rounded-2xl border-2 border-ink/15 bg-white px-5 py-3 text-lg font-extrabold leading-snug text-ink transition-transform active:scale-95"
-    >
-      {t("authBackToSignIn")}
-    </Link>
-  );
-
   if (sentTo) {
     return (
-      <AuthShell
+      <EmailCodeScreen
+        purpose="recovery"
+        email={sentTo}
         title={t("forgotDoneTitle")}
-        subtitle={t("signUpDoneSpam")}
-        stepKey="sent"
-      >
-        <div className="text-center" role="status">
-          <div className="animate-pop relative mx-auto flex h-24 w-24 items-center justify-center">
-            <span aria-hidden="true" className="hex-cell absolute inset-0 bg-sunsoft" />
-            <span aria-hidden="true" className="relative text-5xl">
-              🔑
-            </span>
-          </div>
-          <p className="mx-auto mt-4 max-w-sm break-words text-lg font-semibold leading-snug text-ink/80">
-            {t("forgotDoneText", { email: sentTo })}
-          </p>
-        </div>
-        {backToSignIn}
-      </AuthShell>
+        justSent
+        onBack={() => setSentTo(null)}
+      />
     );
   }
 
@@ -104,10 +86,15 @@ export default function ForgotPasswordClient() {
         <AuthAlert error={serverError} />
 
         <AuthButton busy={busy} busyLabel={t("authSending")}>
-          {t("authSendInstructions")}
+          {t("authSendCode")}
         </AuthButton>
 
-        {backToSignIn}
+        <Link
+          href={SIGN_IN}
+          className="mt-3 flex min-h-14 w-full items-center justify-center break-words rounded-2xl border-2 border-ink/15 bg-white px-5 py-3 text-lg font-extrabold leading-snug text-ink transition-transform active:scale-95"
+        >
+          {t("authBackToSignIn")}
+        </Link>
       </form>
     </AuthShell>
   );

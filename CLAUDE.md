@@ -86,13 +86,16 @@ dónde está cada cosa.
   **`PENDIENTES.md`** y recordarle los 🔴 abiertos, empezando por **crear
   `support@aumcrsp.com`**. Ninguna versión se envía a una tienda con 🔴 abiertos sin decírselo.
 
-**Dónde vamos (a 2026-11-22)**
+**Dónde vamos (a 2026-12-06)**
 
 - Rama de trabajo: **`app/capacitor`** (la app de Android con Capacitor; ver la convención de la
   app de tienda). Siguiente paso: **instalar Android Studio** en el computador donde se vaya a
   seguir, `npm install`, `npm run app:sync` y `npm run app:android` para abrirla en un emulador
   o en un teléfono por USB. iOS va después y necesita un Mac o un servicio en la nube
   (Codemagic) para compilar.
+- **La primera versión de tienda sale con cuentas** (decidido el 2026-12-06). La recuperación de
+  contraseña ya va con código; la plantilla "Reset password" de Supabase se pega **después** de
+  unir la rama a `main`, porque la web publicada aún espera un enlace (ver `PENDIENTES.md`).
 - Plan de pruebas: canales privados de las tiendas (Pruebas internas de Google Play y
   TestFlight) para instalar la app real sin que la vea el público, y publicación escalonada.
 - Plan de ingresos, decidido: anuncios **AdMob** al terminar cada 2 o 3 partidas, y **Plus a
@@ -107,11 +110,12 @@ cuando el proyecto está configurado (`.env.local`); sin configurar, los formula
 dicen que las cuentas aún no están, sin fingir ningún envío. La de invitado no pide nada y por
 eso sigue siendo la grande y la primera; las dos de cuenta van debajo, agrupadas bajo "Tu
 cuenta". Con sesión abierta, la grande saluda por el nombre y las de cuenta se cambian por
-cerrar sesión. El build de tienda (`NEXT_PUBLIC_BUILD_TARGET=store`, en
-`src/lib/buildTarget.ts`) todavía no las enseña y sus rutas dan 404. Lo que Apple exigía para
-enseñarlas —poder borrar la cuenta desde la propia aplicación— ya existe (Perfil → Cuenta →
-"Borrar mi cuenta", con `delete_own_account` en la base); falta decidirlo al preparar la
-primera versión de tienda.
+cerrar sesión. El build de tienda (`NEXT_PUBLIC_BUILD_TARGET=store`) las enseña igual, con una
+diferencia (`SHOWS_ACCOUNTS`, en `src/lib/buildTarget.ts`): si se construye sin las variables de
+Supabase no aparecen y sus rutas dan 404, porque una función que no funciona es motivo de rechazo
+en las tiendas; `build:store` avisa cuando faltan. Lo que Apple exige para enseñarlas —poder
+borrar la cuenta desde la propia aplicación— está en Perfil → Cuenta → "Borrar mi cuenta", con
+`delete_own_account` en la base.
 
 **Privacidad y términos** viven en `/privacy` y `/terms`, públicas también en el build de
 tienda, con el texto en `src/data/legal.ts` (responsable: AUM Creative Specialists LLC;
@@ -147,7 +151,7 @@ src/app/
   page.tsx              Portada pública (renderiza LandingClient)
   LandingClient.tsx     Identidad, y las tres puertas: sesión, cuenta e invitado
   signin/, signup/, forgot-password/   Cuentas: entrar, registro en cuatro pasos, recuperar
-  reset-password/       Elegir contraseña nueva al volver del enlace del correo
+  reset-password/       Elegir contraseña nueva tras acertar el código del correo
   auth/callback/        Adonde vuelve el enlace de confirmación del alta
   explore/page.tsx      El panal: pantalla de entrada de la aplicación
   HomeClient.tsx        El panal con todos los Hexagon
@@ -190,7 +194,7 @@ src/lib/
   authForm.ts           Validación de los formularios de cuenta: nombre, edad (18+), contraseña
   supabase.ts           El cliente de Supabase, o null si no hay proyecto configurado
   account.ts            useAccount, signUp, signIn, signOut, contraseña: la cuenta entera
-  buildTarget.ts        IS_STORE_BUILD: qué cambia entre la web y el build de tienda
+  buildTarget.ts        IS_STORE_BUILD y SHOWS_ACCOUNTS: qué cambia en el build de tienda
   storage.ts, sounds.ts, speech.ts, language.ts
 ```
 
@@ -573,7 +577,9 @@ src/lib/
   `com.aumcrsp.bintuitive` (`capacitor.config.ts`) y no se puede cambiar tras publicar. Todo
   lo que se añada a la app tiene que exportarse estático: nada de route handlers ni server
   actions, y una ruta de metadatos nueva lleva `export const dynamic = "force-static"` como
-  `manifest.ts`.
+  `manifest.ts`. Y por `trailingSlash`, allí `usePathname()` devuelve `/explore/`: toda
+  comparación con una dirección de `routes.ts` pasa por `normalizePath`. Sin eso la app de tienda
+  salía sin cabecera ni barra inferior, y en la web no se notaba.
 - **Cuentas con Supabase, desde el navegador**. Todo pasa por `src/lib/account.ts`; nada más
   importa el cliente para la cuenta, así que añadir Google es una función más ahí. Reglas:
   - **Sin las dos variables la aplicación funciona entera como invitado.**
@@ -601,6 +607,11 @@ src/lib/
     sola al llegar a la sexta cifra. La plantilla "Confirm signup" de Supabase usa `{{ .Token }}`
     y "Email OTP Length" tiene que valer `EMAIL_CODE_LENGTH` (6). `/auth/callback` se queda para
     los correos con enlace ya enviados y como bienvenida tras acertar el código.
+  - **Recuperar la contraseña va igual, con la misma pantalla** (`EmailCodeScreen` con
+    `purpose="recovery"`, `verifyRecoveryCode`): correo, código y contraseña nueva en
+    `/reset-password`, sin salir de la aplicación. Su plantilla es "Reset password"
+    (`supabase/templates/reset-password.html`). Lo que distingue los dos usos está en la tabla
+    `PURPOSE`; no hacer una segunda pantalla de código.
   - **Los errores se traducen por `code`, nunca por el mensaje** (`describe` en `account.ts`),
     y "recuperar contraseña" contesta igual exista o no la cuenta.
   - **`/auth/callback` y `/reset-password` no van en la lista de `IOS_CHROME_VIEWPORT_RECOVERY`**

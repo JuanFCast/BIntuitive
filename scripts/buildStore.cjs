@@ -11,6 +11,18 @@
  * proyecto de Android con Capacitor.
  */
 const { spawnSync } = require("child_process");
+const { loadEnvConfig } = require("@next/env");
+
+// Las mismas variables que va a leer Next (`.env.local` incluido). Sin las dos
+// de Supabase el build sale bien pero sin cuentas, y eso no se nota hasta
+// abrir la app: `.env.local` no viaja con git y en un computador nuevo falta.
+loadEnvConfig(process.cwd());
+if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+  console.warn(
+    "\nFaltan NEXT_PUBLIC_SUPABASE_URL o NEXT_PUBLIC_SUPABASE_ANON_KEY:" +
+      "\nesta app de tienda saldrá SIN cuentas, solo como invitado (ver .env.example).\n",
+  );
+}
 
 const result = spawnSync("npx", ["next", "build"], {
   stdio: "inherit",

@@ -14,13 +14,59 @@ import {
   validateEmailCode,
   type FieldError,
 } from "@/lib/authForm";
-import { resendConfirmation, verifyEmailCode } from "@/lib/account";
-import { AUTH_CALLBACK, EXPLORE } from "@/lib/routes";
+import {
+  resendConfirmation,
+  sendPasswordReset,
+  verifyEmailCode,
+  verifyRecoveryCode,
+  type AccountResult,
+} from "@/lib/account";
+import { AUTH_CALLBACK, EXPLORE, RESET_PASSWORD, SIGN_IN } from "@/lib/routes";
 
 /** Lo que tarda en dejar volver a pedir el correo: Supabase limita los envíos. */
 const RESEND_COOLDOWN_SECONDS = 60;
 
+type Purpose = "signup" | "recovery";
+
+/**
+ * Lo único que cambia entre activar la cuenta y recuperar la contraseña: qué
+ * se dice, a quién se le pregunta por el código y adónde se va al acertar.
+ */
+const PURPOSE: Record<
+  Purpose,
+  {
+    emoji: string;
+    text: MessageKey;
+    submit: MessageKey;
+    verify: (email: string, code: string) => Promise<AccountResult>;
+    resend: (email: string) => Promise<AccountResult>;
+    next: string;
+    exit: { href: string; label: MessageKey };
+  }
+> = {
+  signup: {
+    emoji: "✉️",
+    text: "signUpDoneText",
+    submit: "authVerify",
+    verify: verifyEmailCode,
+    resend: resendConfirmation,
+    next: AUTH_CALLBACK,
+    exit: { href: EXPLORE, label: "authPlayMeanwhile" },
+  },
+  recovery: {
+    emoji: "🔑",
+    text: "forgotDoneText",
+    submit: "authContinue",
+    verify: verifyRecoveryCode,
+    resend: sendPasswordReset,
+    next: RESET_PASSWORD,
+    exit: { href: SIGN_IN, label: "authBackToSignIn" },
+  },
+};
+
 type EmailCodeScreenProps = {
+  /** Para qué es el código. Por defecto, activar la cuenta. */
+  purpose?: Purpose;
   email: string;
   title: string;
   /**
@@ -29,28 +75,32 @@ type EmailCodeScreenProps = {
    * botón de pedirlo está disponible desde el principio.
    */
   justSent: boolean;
-  /** Volver a la pantalla anterior (iniciar sesión). Sin él, vuelve a la portada. */
+  /** Volver a la pantalla anterior. Sin él, vuelve a la portada. */
   onBack?: () => void;
 };
 
 /**
- * Activar la cuenta con el código de seis cifras que llega por correo.
+ * Escribir el código de seis cifras que llega por correo, para activar la
+ * cuenta o para recuperar la contraseña (`PURPOSE`).
  *
  * Una sola casilla y no seis: con `autoComplete="one-time-code"` el teclado
  * del teléfono ofrece el código leído del correo con un toque, y seis casillas
  * separadas rompen ese atajo y el pegado. Al llegar a la sexta cifra se envía
  * solo, sin tener que buscar el botón.
  *
- * Al acertar hay sesión abierta, y se pasa a la bienvenida de
- * `/auth/callback`, que es la misma que recibe a quien llega por un enlace.
+ * Al acertar hay sesión abierta, y se pasa a la misma pantalla que recibe a
+ * quien llega por un enlace: la bienvenida de `/auth/callback` o elegir la
+ * contraseña nueva en `/reset-password`.
  */
 export default function EmailCodeScreen({
+  purpose = "signup",
   email,
   title,
   justSent,
   onBack,
 }: EmailCodeScreenProps) {
   const { t } = useLanguage();
+  const flow = PURPOSE[purpose];
   const router = useRouter();
   const id = useId();
   const [code, setCode] = useState("");
@@ -75,11 +125,11 @@ export default function EmailCodeScreen({
     if (error) return;
 
     setBusy(true);
-    const result = await verifyEmailCode(email, cleanEmailCode(value));
+    const result = await flow.verify(email, cleanEmailCode(value));
     setBusy(false);
 
     if (result.ok) {
-      router.push(AUTH_CALLBACK);
+      router.push(flow.next);
     } else {
       setServerError(result.error);
     }
@@ -96,7 +146,7 @@ export default function EmailCodeScreen({
     setSending(true);
     setServerError(null);
     setResent(false);
-    const result = await resendConfirmation(email);
+    const result = await flow.resend(email);
     setSending(false);
     if (result.ok) {
       setResent(true);
@@ -119,11 +169,11 @@ export default function EmailCodeScreen({
           <div className="animate-pop relative mx-auto flex h-20 w-20 items-center justify-center">
             <span aria-hidden="true" className="hex-cell absolute inset-0 bg-sunsoft" />
             <span aria-hidden="true" className="relative text-4xl">
-              ✉️
+              {flow.emoji}
             </span>
           </div>
           <p className="mx-auto mt-3 max-w-sm break-words text-lg font-semibold leading-snug text-ink/80">
-            {t("signUpDoneText", { email })}
+            {t(flow.text, { email })}
           </p>
         </div>
 
@@ -156,7 +206,7 @@ export default function EmailCodeScreen({
         )}
 
         <AuthButton busy={busy} busyLabel={t("authVerifying")}>
-          {t("authVerify")}
+          {t(flow.submit)}
         </AuthButton>
 
         <AuthButton
@@ -171,10 +221,10 @@ export default function EmailCodeScreen({
         </AuthButton>
 
         <Link
-          href={EXPLORE}
+          href={flow.exit.href}
           className="mt-4 block text-center text-base font-bold text-ink/70 underline"
         >
-          {t("authPlayMeanwhile")}
+          {t(flow.exit.label)}
         </Link>
       </form>
     </AuthShell>

@@ -5,7 +5,7 @@ import BrandMark from "@/components/BrandMark";
 import LanguageSwitch from "@/components/LanguageSwitch";
 import { hexagonImage } from "@/data/categories";
 import { signOut, useAccount } from "@/lib/account";
-import { IS_STORE_BUILD } from "@/lib/buildTarget";
+import { SHOWS_ACCOUNTS } from "@/lib/buildTarget";
 import { useLanguage } from "@/lib/i18n";
 import { IS_SUPABASE_CONFIGURED } from "@/lib/supabase";
 import { EXPLORE, PRIVACY, SIGN_IN, SIGN_UP, TERMS } from "@/lib/routes";
@@ -23,8 +23,8 @@ import { EXPLORE, PRIVACY, SIGN_IN, SIGN_UP, TERMS } from "@/lib/routes";
  * jugar sin pedir nada. Con una sesión abierta las dos de cuenta sobran: la
  * grande saluda por el nombre y debajo queda cerrar la sesión. Sin proyecto
  * de Supabase configurado, el aviso de que las cuentas llegarán después sigue
- * junto a los botones. En el build de tienda las dos de cuenta no aparecen
- * (ver `buildTarget.ts`).
+ * junto a los botones; en un build de tienda sin configurar, las dos de cuenta
+ * no aparecen (ver `SHOWS_ACCOUNTS` en `buildTarget.ts`).
  *
  * El panal de la izquierda es decorativo y se anuncia como una imagen sola:
  * repetir hexágono por hexágono no le diría nada a quien escucha la pantalla.
@@ -81,7 +81,7 @@ export default function LandingClient() {
                 </button>
               )}
 
-              {!IS_STORE_BUILD && !signedIn && (
+              {SHOWS_ACCOUNTS && !signedIn && (
                 <>
                   <div
                     className="my-5 flex items-center gap-3"

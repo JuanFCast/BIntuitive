@@ -252,9 +252,13 @@ export async function signIn(email: string, password: string): Promise<AccountRe
 }
 
 /**
- * Envía el enlace para cambiar la contraseña. Supabase contesta igual exista
+ * Envía el código para cambiar la contraseña. Supabase contesta igual exista
  * o no la cuenta, y la pantalla también: decir "ese correo no existe" le
  * contaría a cualquiera quién está registrado.
+ *
+ * El `redirectTo` se queda para los correos con enlace: los que se enviaron
+ * antes de pasar al código y los que salgan mientras la plantilla del panel
+ * siga siendo la antigua.
  */
 export async function sendPasswordReset(email: string): Promise<AccountResult> {
   const supabase = getSupabase();
@@ -267,7 +271,26 @@ export async function sendPasswordReset(email: string): Promise<AccountResult> {
   return error ? { ok: false, error: describe(error) } : { ok: true };
 }
 
-/** Cambia la contraseña de la sesión abierta (la que trae el enlace del correo). */
+/**
+ * Comprueba el código de "olvidé mi contraseña" y abre la sesión con la que
+ * después se guarda la nueva (`updatePassword`). Es un código y no un enlace
+ * por lo mismo que el del alta: desde la aplicación de tienda, un enlace
+ * abriría el navegador y la sesión se quedaría allí.
+ */
+export async function verifyRecoveryCode(email: string, code: string): Promise<AccountResult> {
+  const supabase = getSupabase();
+  if (!supabase) return unavailable();
+
+  const { error } = await supabase.auth.verifyOtp({
+    email: email.trim(),
+    token: code.trim(),
+    type: "recovery",
+  });
+
+  return error ? { ok: false, error: describe(error) } : { ok: true };
+}
+
+/** Cambia la contraseña de la sesión abierta (la que abre el código del correo). */
 export async function updatePassword(password: string): Promise<AccountResult> {
   const supabase = getSupabase();
   if (!supabase) return unavailable();

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { deleteAccount, signOut, useAccount } from "@/lib/account";
-import { IS_STORE_BUILD } from "@/lib/buildTarget";
 import { useDocumentTitle } from "@/lib/documentTitle";
 import { useLanguage, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/language";
@@ -381,7 +380,7 @@ function AccountCard() {
     );
   }
 
-  if (account.status === "unavailable" || IS_STORE_BUILD) {
+  if (account.status === "unavailable") {
     return (
       <div className={card}>
         <p className="flex items-center gap-2 text-lg font-extrabold">
