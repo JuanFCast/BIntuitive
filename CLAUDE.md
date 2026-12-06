@@ -91,10 +91,13 @@ dónde está cada cosa.
 **Dónde vamos (a 2026-12-06)**
 
 - Rama de trabajo: **`app/capacitor`** (la app de Android con Capacitor; ver la convención de la
-  app de tienda). Siguiente paso: **instalar Android Studio** en el computador donde se vaya a
-  seguir, `npm install`, `npm run app:sync` y `npm run app:android` para abrirla en un emulador
-  o en un teléfono por USB. iOS va después y necesita un Mac o un servicio en la nube
-  (Codemagic) para compilar.
+  app de tienda). Ya compila y está probada en el emulador; el siguiente paso es verla en un
+  teléfono real por USB. En un computador nuevo hacen falta Android Studio **y Java 21 aparte**
+  (Temurin, descomprimido en `~/.jdks`): el Java 25 que trae Android Studio es demasiado nuevo
+  para Gradle 8.14 y Capacitor 8 pide el 21. Se compila desde `android/` con `JAVA_HOME` en ese
+  Java 21, `ANDROID_HOME` en el SDK y `gradlew assembleDebug`. El emulador se abre con
+  `-gpu host`: dibujando por software la app tarda 6 segundos en cargar y parece un fallo suyo.
+  iOS va después y necesita un Mac o un servicio en la nube (Codemagic) para compilar.
 - **La primera versión de tienda sale con cuentas** (decidido el 2026-12-06). La recuperación de
   contraseña con código está publicada en la web, con su plantilla puesta en Supabase y probada
   con un correo real.
@@ -193,6 +196,7 @@ src/lib/
   preferences.ts        useMuted / useTextSize: lectura reactiva de las preferencias
   profile.ts            Nombre, avatar y fecha de inicio de quien juega en este dispositivo
   routes.ts             Las direcciones de la aplicación, escritas una sola vez
+  backGesture.ts        useBackHandler y nextTrail: el gesto Atrás de Android en la app de tienda
   authForm.ts           Validación de los formularios de cuenta: nombre, edad (18+), contraseña
   supabase.ts           El cliente de Supabase, o null si no hay proyecto configurado
   account.ts            useAccount, signUp, signIn, signOut, contraseña: la cuenta entera
@@ -582,6 +586,18 @@ src/lib/
   `manifest.ts`. Y por `trailingSlash`, allí `usePathname()` devuelve `/explore/`: toda
   comparación con una dirección de `routes.ts` pasa por `normalizePath`. Sin eso la app de tienda
   salía sin cabecera ni barra inferior, y en la web no se notaba.
+- **El gesto Atrás de Android lo contesta la página** (`backGesture.ts`, `BackGesture` y
+  `MainActivity.java`; sin plugin). Primero lo que esté abierto encima, que se apunta con
+  `useBackHandler`: los paneles con `useFocusTrap` ya lo traen, una partida pregunta si se quiere
+  salir y el registro vuelve al paso anterior. **Algo nuevo que se abra encima de una pantalla
+  tiene que apuntarse**, o Atrás se llevará la pantalla entera. Si no hay nada abierto se vuelve a
+  la pantalla anterior con `nextTrail`, que no es el historial del navegador: salir de un juego
+  navega al panal, y con el historial Atrás volvería a entrar en él. Desde la portada, la app
+  pasa a segundo plano.
+- **En la app de tienda el hueco de las barras del sistema lo deja Capacitor**, fuera de la página:
+  por eso ese build usa `viewport-fit=auto` y la web `cover`. Con `cover`, las pantallas sin
+  `AppShell` quedaban debajo de la hora y la batería. Los iconos de esas barras van siempre en
+  oscuro (`SystemBars.style`), porque la aplicación es clara también en modo noche.
 - **Cuentas con Supabase, desde el navegador**. Todo pasa por `src/lib/account.ts`; nada más
   importa el cliente para la cuenta, así que añadir Google es una función más ahí. Reglas:
   - **Sin las dos variables la aplicación funciona entera como invitado.**

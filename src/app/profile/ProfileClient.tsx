@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { deleteAccount, signOut, useAccount } from "@/lib/account";
+import { useBackHandler } from "@/lib/backGesture";
 import { useDocumentTitle } from "@/lib/documentTitle";
 import { useLanguage, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/language";
@@ -62,6 +63,7 @@ export default function ProfileClient() {
     setEditing(false);
     requestAnimationFrame(() => editButtonRef.current?.focus());
   };
+  useBackHandler(editing, closeEditor);
 
   if (!profile || !progress) {
     return (

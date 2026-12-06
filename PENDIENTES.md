@@ -33,12 +33,14 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
       que la web siga funcionando igual.
       - [x] Build de tienda estático, Capacitor 8.6.0 y proyecto `android/` (rama
             `app/capacitor`).
-      - [ ] **Instalar Android Studio** en el computador donde se siga (trae Java y el SDK), y
-            abrir la app con `npm run app:sync` y `npm run app:android`.
+      - [x] Instalar Android Studio y Java 21, compilar la app y abrirla en el emulador.
+            (6 de diciembre de 2026)
       - [x] Icono y pantalla de arranque propios, e icono y gráfico destacado de Google Play en
             `store/play/`. (6 de diciembre de 2026)
-      - [ ] Ver el icono y el arranque en un teléfono o emulador, sobre todo en Android 12 o
-            posterior, donde el arranque lo dibuja el sistema.
+      - [x] Ver el icono y el arranque en el emulador (Android 17). (6 de diciembre de 2026)
+      - [x] El gesto Atrás ya no cierra la app: cierra lo que esté abierto, pregunta en una partida
+            y vuelve a la pantalla anterior. (6 de diciembre de 2026)
+      - [ ] **Probarla en un teléfono real** por USB: velocidad, sonido, voz y pintar con el dedo.
       - [x] Recuperar la contraseña con código de 6 dígitos, sin salir de la app. Publicado en la
             web, con la plantilla puesta en Supabase y probado con un correo real. (6 de diciembre
             de 2026)

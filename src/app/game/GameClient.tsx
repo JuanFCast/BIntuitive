@@ -15,6 +15,7 @@ import {
   shuffle,
 } from "@/lib/gameEngine";
 import { getLevelForCategory, saveSession } from "@/lib/storage";
+import { useBackHandler } from "@/lib/backGesture";
 import { useGameTimers } from "@/lib/gameTimers";
 import { cancelSpeech } from "@/lib/speech";
 import {
@@ -58,6 +59,8 @@ export default function GameClient() {
   const [wrongIds, setWrongIds] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<FeedbackType>(null);
   const [exitOpen, setExitOpen] = useState(false);
+  // El gesto Atrás de Android pregunta igual que la casa.
+  useBackHandler(phase === "playing", () => setExitOpen(true));
 
   // La dificultad de estas categorías se mueve sola y no se enseña en ningún
   // sitio: el encabezado de la lección lleva estrellas y progreso, no nivel.

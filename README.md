@@ -70,8 +70,10 @@ Open [http://localhost:3000](http://localhost:3000).
 The store app is the same code: the store build exported as static files and wrapped by
 Capacitor, with everything bundled inside the app so it works offline.
 
-1. Install [Android Studio](https://developer.android.com/studio) (it brings Java and the
-   Android SDK).
+1. Install [Android Studio](https://developer.android.com/studio) (it brings the Android SDK) and
+   a JDK 21, such as [Temurin](https://adoptium.net/temurin/releases/?version=21). The Java bundled
+   with recent Android Studio versions is too new for this Gradle: choose the JDK 21 in
+   *Settings → Build Tools → Gradle → Gradle JDK*.
 2. `npm run app:sync` builds the store version (`out/`) and copies it into `android/`.
 3. `npm run app:android` opens the project in Android Studio; press ▶ to run it on an
    emulator or on a phone connected by USB with developer mode on.

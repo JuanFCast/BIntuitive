@@ -13,6 +13,11 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!--
+          Lo que se ve detrás de la barra de estado y de la de gestos: el mismo
+          crema de la aplicación, también con el teléfono en modo noche.
+        -->
+        <item name="android:windowBackground">@color/cream</item>
     </style>
 
 
@@ -23,6 +28,6 @@
           sobre este color, sin mirar `splash.png`. Es el crema de
           `capacitor.config.ts`; sin él sale el fondo por defecto del tema.
         -->
-        <item name="windowSplashScreenBackground">#F5F4EE</item>
+        <item name="windowSplashScreenBackground">@color/cream</item>
     </style>
 </resources>

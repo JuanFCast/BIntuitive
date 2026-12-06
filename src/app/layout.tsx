@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { LanguageProvider } from "@/lib/i18n";
 import { siteDescription, siteName, siteUrl } from "./siteMetadata";
 import AppShell from "@/components/AppShell";
+import BackGesture from "@/components/BackGesture";
+import { IS_STORE_BUILD } from "@/lib/buildTarget";
 import TextSizePreference from "@/components/TextSizePreference";
 import "./globals.css";
 
@@ -248,7 +250,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  viewportFit: "cover",
+  // En la app de tienda el hueco de la barra de estado y de la de gestos lo deja
+  // Capacitor fuera de la página, y solo lo hace si esta no pide `cover`. Con
+  // `cover`, las pantallas sin `AppShell` quedaban debajo de la hora y la batería.
+  viewportFit: IS_STORE_BUILD ? "auto" : "cover",
   themeColor: "#ffc400",
 };
 
@@ -266,6 +271,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <LanguageProvider>
           <TextSizePreference />
+          {IS_STORE_BUILD && <BackGesture />}
           <AppShell>{children}</AppShell>
         </LanguageProvider>
       </body>

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import BrandMark from "./BrandMark";
 import ComingSoonNotice from "./ComingSoonNotice";
 import LanguageSwitch from "./LanguageSwitch";
+import { useBackHandler } from "@/lib/backGesture";
 import { useLanguage } from "@/lib/i18n";
 import { LANDING } from "@/lib/routes";
 
@@ -55,6 +56,9 @@ export default function AuthShell({
   stepKey,
 }: AuthShellProps) {
   const { t } = useLanguage();
+  // El gesto Atrás de Android hace lo mismo que el botón de volver.
+  useBackHandler(Boolean(onBack), () => onBack?.());
+
   const backClass =
     "flex min-h-12 items-center gap-2 rounded-full border-2 border-ink/15 bg-white px-4 text-base font-extrabold text-ink shadow-sm transition-transform active:scale-95";
 

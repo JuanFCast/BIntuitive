@@ -98,13 +98,13 @@ export default function LandingClient() {
                   <div className="mt-3 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                     <Link
                       href={SIGN_IN}
-                      className="flex min-h-12 w-full items-center justify-center break-words rounded-2xl border-2 border-b-[6px] border-ink/15 bg-white px-4 py-2 text-lg font-extrabold leading-snug text-ink transition-transform active:scale-95 active:border-b-2"
+                      className="flex min-h-12 w-full items-center justify-center break-words rounded-2xl border-2 border-b-[6px] text-center border-ink/15 bg-white px-4 py-2 text-lg font-extrabold leading-snug text-ink transition-transform active:scale-95 active:border-b-2"
                     >
                       {t("signIn")}
                     </Link>
                     <Link
                       href={SIGN_UP}
-                      className="flex min-h-12 w-full items-center justify-center break-words rounded-2xl border-2 border-b-[6px] border-ink/15 bg-white px-4 py-2 text-lg font-extrabold leading-snug text-ink transition-transform active:scale-95 active:border-b-2"
+                      className="flex min-h-12 w-full items-center justify-center break-words rounded-2xl border-2 border-b-[6px] text-center border-ink/15 bg-white px-4 py-2 text-lg font-extrabold leading-snug text-ink transition-transform active:scale-95 active:border-b-2"
                     >
                       {t("createAccount")}
                     </Link>

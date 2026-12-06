@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { useBackHandler } from "./backGesture";
 
 /** Lo que puede recibir foco dentro de un panel. */
 const FOCUSABLE =
@@ -23,6 +24,9 @@ export function useFocusTrap(
   panelRef: RefObject<HTMLElement | null>,
   onEscape: () => void,
 ): void {
+  // El gesto Atrás de Android hace aquí lo mismo que Escape.
+  useBackHandler(open, onEscape);
+
   // La salida se lee de una ref para que el manejador no se vuelva a suscribir
   // cada vez que el componente padre crea una función nueva.
   const onEscapeRef = useRef(onEscape);
