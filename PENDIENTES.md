@@ -19,10 +19,11 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       tiene que aprobarla.
       - [x] Añadir la app de Android y crear el bloque intersticial "Fin de partida". (8 de diciembre
             de 2026)
-      - [ ] **Crear y publicar el mensaje de consentimiento europeo** (Privacy & messaging). Sin él no
-            sale **ningún** anuncio: comprobado en el emulador, Google contesta con un error y
-            la app sigue sin anuncios.
-      - [ ] Datos de cobro, como organización.
+      - [x] Mensaje de privacidad de Estados Unidos, "BIntuitive US" (Privacy & messaging → US state
+            regulations), en inglés y español. **No borrarlo**: sin ningún mensaje publicado no sale
+            ningún anuncio. El europeo solo hace falta si algún día se publica en Europa. (8 de
+            diciembre de 2026)
+      - [x] Datos de cobro: AdMob los da por completos. (8 de diciembre de 2026)
       - [ ] Enlazar la app con su ficha de Google Play cuando esté publicada, para que la revisen.
 - [ ] **Cuenta de RevenueCat** (gratis para empezar), que lleva quién tiene Plus. En su panel: un
       *entitlement* llamado `plus` y una oferta con un paquete **mensual**. A la app solo va la
@@ -89,8 +90,9 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
             con Plus, apagados hasta tener los identificadores. Probados en el emulador con los de prueba de Google.
             (6 de diciembre de 2026)
       - [x] Poner el identificador de la app en `strings.xml`. (8 de diciembre de 2026)
-      - [ ] Con el mensaje de consentimiento creado, volver a probar en el emulador con el bloque de
-            prueba de Google.
+      - [x] Probado en el emulador con el identificador real y el bloque de prueba de Google: sale el
+            anuncio al terminar, y el mensaje de privacidad simulando Estados Unidos. (8 de diciembre
+            de 2026)
       - [ ] Al publicar, poner el bloque de verdad en `.env.local` (está en `.env.example`): eso
             enciende los anuncios.
       - [ ] Publicar el archivo `app-ads.txt` que da AdMob en la web que figure en la ficha de Google

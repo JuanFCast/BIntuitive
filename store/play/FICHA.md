@@ -241,7 +241,7 @@ app lo busca con esos nombres.
       compara con estos formularios.
 - [ ] Comprobar que `app-ads.txt` responde en https://bintuitive.aumcrsp.com/app-ads.txt.
 - [ ] Crear y activar la cuenta de prueba para quien revisa.
-- [ ] Decidir en qué países sale.
+- [x] Decidir en qué países sale: solo Estados Unidos (8 de diciembre de 2026).
 - [ ] Repasar los 🔴 de `PENDIENTES.md`.
 
 ## Reglas consultadas
