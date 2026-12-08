@@ -1,5 +1,15 @@
 apply plugin: 'com.android.application'
 
+// La clave con la que se firma lo que se sube a Google Play vive fuera del
+// repositorio, en ~/.bintuitive (la crea scripts/createUploadKey.cjs). Sin ella
+// todo compila igual, pero la versión de publicación sale sin firmar.
+def signingDir = System.getenv('BINTUITIVE_SIGNING_DIR') ?: "${System.getProperty('user.home')}/.bintuitive"
+def signingFile = new File(signingDir, 'signing.properties')
+def signing = new Properties()
+if (signingFile.exists()) {
+    signingFile.withInputStream { signing.load(it) }
+}
+
 android {
     namespace = "com.aumcrsp.bintuitive"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,8 +26,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (signingFile.exists()) {
+            upload {
+                storeFile = file(signing['storeFile'])
+                storePassword = signing['password']
+                keyAlias = signing['keyAlias']
+                keyPassword = signing['password']
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName('upload')
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
