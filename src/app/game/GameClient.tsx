@@ -369,7 +369,7 @@ export default function GameClient() {
 
 /**
  * Qué explica cada categoría. Es una tabla de datos por `slug`: ni `GameShell`
- * ni `GameIntro` ni `GameHelp` saben que existen Lugares, Números o Colores.
+ * ni `GameIntro` ni `GameHelp` saben que existen Viajes, Cálculo mental o Tonos.
  * Los ejemplos son estáticos y no salen del banco de preguntas; solo enseñan
  * la mecánica que el banco ya usa.
  */
@@ -399,12 +399,7 @@ function PlacesExample() {
 
   return (
     <ExampleRow ariaLabel={t("placesExampleAria")} answer={t("placesExampleWord")}>
-      {/*
-        El dibujo de la lección, no un emoji parecido: el ejemplo tiene que
-        enseñar exactamente lo que va a salir después.
-      */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/art/places/playa.png" alt="" aria-hidden="true" className="h-9 w-9" />
+      <span className="px-1 text-lg font-extrabold text-ink">Sahara</span>
     </ExampleRow>
   );
 }
@@ -413,8 +408,8 @@ function NumbersExample() {
   const { t } = useLanguage();
 
   return (
-    <ExampleRow ariaLabel={t("numbersExampleAria")} answer="3">
-      <span className="text-2xl tracking-tight">🍎🍎🍎</span>
+    <ExampleRow ariaLabel={t("numbersExampleAria")} answer="25">
+      <span className="px-1 text-lg font-extrabold tabular-nums text-ink">10% × 250</span>
     </ExampleRow>
   );
 }
@@ -425,13 +420,11 @@ function ColorsExample() {
   return (
     <ExampleRow ariaLabel={t("colorsExampleAria")} answer={t("colorsExampleWord")}>
       {/*
-        El mismo cuadrado azul de la lección, y no el `sky` de la marca:
-        aquel es un celeste pastel y el de las preguntas es un azul fuerte.
-        Enseñar "azul" con uno y preguntarlo con el otro son dos azules
-        distintos para quien está aprendiendo cuál es cuál.
+        El mismo archivo de la lección, y no un token de la marca parecido:
+        enseñar un turquesa y preguntar otro son dos turquesas distintos.
       */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/art/colors/cuadrado-azul.svg" alt="" aria-hidden="true" className="h-8 w-8" />
+      <img src="/art/colors/tono-turquesa.svg" alt="" aria-hidden="true" className="h-10 w-10" />
     </ExampleRow>
   );
 }

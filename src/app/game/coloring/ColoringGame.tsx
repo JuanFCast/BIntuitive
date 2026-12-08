@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import AudioButton from "@/components/AudioButton";
 import BrandMark from "@/components/BrandMark";
 import GameShell from "@/components/GameShell";
 import LevelPicker from "@/components/LevelPicker";
@@ -21,6 +20,8 @@ import {
   coloringRegionCells,
   coloringRegionIsFull,
   coloringRegionSamples,
+  coloringSpaceNear,
+  coloringSpaces,
   coloringRunsPath,
   coloringSessionStars,
   coloringStrokeCovers,
@@ -45,7 +46,6 @@ import {
   playTapSound,
   playWrongSound,
 } from "@/lib/sounds";
-import { useSpeakAfterSound } from "@/lib/speakAfterSound";
 import {
   getProgress,
   getUnassignedGameProgress,
@@ -125,7 +125,7 @@ function loadPictureShapes(picture: ColoringPicture): Promise<PictureZones> {
       const { runs, problems } = coloringRegionCells(
         ink,
         COLORING_GRID,
-        picture.regions,
+        coloringSpaces(picture),
       );
       // No rompe la partida —la zona afectada simplemente no se puede
       // pintar—, pero quien cambió la imagen tiene que enterarse.
@@ -208,8 +208,6 @@ export default function ColoringGame() {
   const [shapes, setShapes] = useState<string[] | null>(null);
   const [selected, setSelected] = useState<ColorId | null>(null);
   const [brush, setBrush] = useState<ColoringBrushId>(COLORING_DEFAULT_BRUSH);
-  /** En los escalones hablados, qué zona toca ahora. */
-  const [step, setStep] = useState(0);
   const [wrongRegion, setWrongRegion] = useState<string | null>(null);
   /** Decisiones tomadas —zona y color—, que es lo que mide la precisión. */
   const [attempts, setAttempts] = useState(0);
@@ -225,8 +223,6 @@ export default function ColoringGame() {
   const [sessionStars, setSessionStars] = useState<Stars>(0);
   const [openedLevel, setOpenedLevel] = useState<ColoringLevel | null>(null);
   const timers = useGameTimers();
-  const { speakAfterSound, cancel: cancelSpeaking } =
-    useSpeakAfterSound(language);
 
   const boardRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -261,8 +257,6 @@ export default function ColoringGame() {
   const measureRef = useRef<CanvasRenderingContext2D | null>(null);
 
   const round = rounds[roundIndex];
-  const currentTask: ColoringTask | undefined =
-    round && round.mode === "spoken" ? round.tasks[step] : undefined;
 
   // Lo guardado se lee al montar y no al pulsar Comenzar: el selector tiene
   // que enseñar los candados antes de que nadie elija nada.
@@ -369,7 +363,9 @@ export default function ColoringGame() {
     scaleToPicture(ctx, canvas);
     ctx.save();
     ctx.clip(path);
-    strokeBrush(ctx, { ...stroke, points: [from, to] });
+    // El primer toque es un punto, no un tramo: un trazo de longitud cero no se
+    // dibuja, y un espacio pequeño se daría por pintado quedándose en blanco.
+    strokeBrush(ctx, { ...stroke, points: from === to ? [from] : [from, to] });
     ctx.restore();
   };
 
@@ -462,12 +458,11 @@ export default function ColoringGame() {
       if (open) {
         releaseStroke();
         timers.freeze();
-        cancelSpeaking();
       } else {
         timers.resume();
       }
     },
-    [timers, cancelSpeaking],
+    [timers],
   );
 
   const pointFromClient = (clientX: number, clientY: number) => {
@@ -555,9 +550,7 @@ export default function ColoringGame() {
       setAttempts((current) => current + 1);
     }
 
-    const isTheRegionAsked =
-      round?.mode === "key" || task.id === currentTask?.id;
-    return isTheRegionAsked && colorId === task.colorId;
+    return colorId === task.colorId;
   };
 
   const rejectRegion = (task: ColoringTask) => {
@@ -572,14 +565,25 @@ export default function ColoringGame() {
     const point = pointFromClient(event.clientX, event.clientY);
     if (!point) return;
 
-    const index = regionAt(point);
+    // Con un color elegido manda lo que se quiso tocar: si hay un espacio de ese
+    // color al alcance del dedo, es ese, aunque el toque cayera en la línea.
+    const meant = selected
+      ? coloringSpaceNear(
+          point,
+          samplesRef.current,
+          (space) =>
+            round.tasks[space].colorId === selected &&
+            !filledRef.current.has(space),
+        )
+      : null;
+    const index = meant ?? regionAt(point);
     if (index < 0) return;
 
     const task = round.tasks[index];
     if (filled[task.id]) return;
 
     // Sin color elegido no hay nada que pintar; se dice en vez de no hacer
-    // nada, que es lo que deja al niño frotando la pantalla sin entender.
+    // nada, que es lo que deja a quien juega frotando la pantalla sin entender.
     if (!selected) {
       setNeedsColor(true);
       playTapSound();
@@ -690,33 +694,15 @@ export default function ColoringGame() {
     const nextPainted = painted + 1;
     setFilled(nextFilled);
     setPainted(nextPainted);
-    setLocked(true);
     playCorrectSound();
 
-    const done = Object.keys(nextFilled).length >= round.tasks.length;
-
+    // Entre un espacio y el siguiente no se espera: son muchos, y una pausa en
+    // cada uno cortaría el ritmo. Solo al terminar la lámina, para verla entera.
+    if (Object.keys(nextFilled).length < round.tasks.length) return;
+    setLocked(true);
     timers.later(() => {
       setLocked(false);
-      if (done) {
-        finishRound(nextPainted);
-        return;
-      }
-      if (round.mode === "spoken") {
-        const nextStep = step + 1;
-        setStep(nextStep);
-        // La siguiente consigna se dice sola, pero solo porque viene detrás
-        // de un acierto, que es un gesto: en iOS la voz no arranca de otra
-        // forma. `useSpeakAfterSound` ya espera al sonido de acierto.
-        const next = round.tasks[nextStep];
-        if (next) {
-          speakAfterSound(
-            t("coloringSpokenInstruction", {
-              region: next.label[language],
-              color: COLORING_COLORS[next.colorId].label[language],
-            }),
-          );
-        }
-      }
+      finishRound(nextPainted);
     }, COLORING_DONE_MS);
   };
 
@@ -724,7 +710,6 @@ export default function ColoringGame() {
 
   const startGame = () => {
     timers.clear();
-    cancelSpeaking();
     releaseStroke();
     const startingLevel = selectedLevel;
     const session = buildColoringSession(startingLevel);
@@ -738,7 +723,6 @@ export default function ColoringGame() {
     setFilled({});
     setSelected(null);
     setBrush(COLORING_DEFAULT_BRUSH);
-    setStep(0);
     setWrongRegion(null);
     setAttempts(0);
     setPainted(0);
@@ -768,7 +752,6 @@ export default function ColoringGame() {
       setRoundIndex(roundIndex + 1);
       setFilled({});
       setSelected(null);
-      setStep(0);
       setNeedsColor(false);
       playCelebrationSound();
       return;
@@ -807,7 +790,6 @@ export default function ColoringGame() {
    */
   const backToIntro = () => {
     timers.clear();
-    cancelSpeaking();
     releaseStroke();
     setLockedHint(null);
     setPhase("intro");
@@ -825,14 +807,6 @@ export default function ColoringGame() {
   };
 
   const accuracy = coloringAccuracy(attempts, painted);
-
-  /** Lo que se pide ahora, escrito; en los escalones hablados también se dice. */
-  const spokenPrompt = currentTask
-    ? t("coloringSpokenInstruction", {
-        region: currentTask.label[language],
-        color: COLORING_COLORS[currentTask.colorId].label[language],
-      })
-    : "";
 
   return (
     <GameShell
@@ -868,21 +842,9 @@ export default function ColoringGame() {
             })}
           </p>
 
-          {/*
-            Una sola línea de consigna, y ocupa sitio fijo tenga una u otra
-            forma: si cambiara de alto entre escalones, el dibujo saltaría.
-          */}
-          <div className="flex min-h-16 w-full items-center justify-center gap-3">
-            <h1 className="text-base font-extrabold leading-snug text-ink sm:text-2xl">
-              {round.mode === "spoken" ? spokenPrompt : t("coloringKeyInstruction")}
-            </h1>
-            {round.mode === "spoken" && spokenPrompt && (
-              <AudioButton
-                text={spokenPrompt}
-                label={t("coloringListenAria")}
-              />
-            )}
-          </div>
+          <h1 className="text-base font-extrabold leading-snug text-ink sm:text-2xl">
+            {t("coloringKeyInstruction")}
+          </h1>
 
           {/*
             El dibujo son tres capas sobre el mismo cuadrado. Abajo el lienzo,
@@ -935,7 +897,10 @@ export default function ColoringGame() {
                               region: task.label[language],
                               color: COLORING_COLORS[paint].label[language],
                             })
-                          : task.label[language]
+                          : t("coloringRegionAria", {
+                              region: task.label[language],
+                              key: task.key,
+                            })
                       }
                       aria-disabled={paint ? true : undefined}
                       onKeyDown={(event) => {
@@ -969,8 +934,7 @@ export default function ColoringGame() {
                       encima del color sobraría, y sobre un morado oscuro ni se
                       leería.
                     */}
-                    {round.mode === "key" &&
-                      !paint &&
+                    {!paint &&
                       task.labelAt.map((point) => (
                         <text
                           key={`${point.x},${point.y}`}
@@ -979,7 +943,7 @@ export default function ColoringGame() {
                           textAnchor="middle"
                           dominantBaseline="central"
                           className="pointer-events-none select-none fill-ink/70 font-extrabold"
-                          style={{ fontSize: "7px" }}
+                          style={{ fontSize: point.small ? "3.2px" : "4.6px" }}
                           aria-hidden="true"
                         >
                           {task.key}
@@ -991,11 +955,7 @@ export default function ColoringGame() {
             </svg>
           </div>
 
-          {/*
-            La paleta. En los escalones numerados cada ficha lleva su número,
-            que es la mitad de la mecánica; en los hablados no, porque ahí el
-            color se pide por su nombre.
-          */}
+          {/* La paleta. Cada ficha lleva su número, que es la mitad de la mecánica. */}
           <div
             className="flex w-full flex-wrap items-center justify-center gap-2 sm:gap-3"
             role="group"
@@ -1009,37 +969,33 @@ export default function ColoringGame() {
                   type="button"
                   onClick={() => pickColor(colorId)}
                   aria-pressed={chosen}
-                  aria-label={
-                    round.mode === "key"
-                      ? t("coloringSwatchKeyAria", {
-                          key: index + 1,
-                          color: COLORING_COLORS[colorId].label[language],
-                        })
-                      : COLORING_COLORS[colorId].label[language]
-                  }
+                  aria-label={t("coloringSwatchKeyAria", {
+                    key: index + 1,
+                    color: COLORING_COLORS[colorId].label[language],
+                  })}
                   /*
                    * 48 px en móvil: con seis colores —el nivel 5— seis
                    * fichas de 56 no caben en 375 px y la última se iba sola
                    * a una segunda fila. 48 sigue por encima del objetivo
                    * táctil mínimo y las seis entran en una línea.
                    */
-                  className={`flex h-12 w-12 items-center justify-center rounded-2xl border-4 text-lg font-extrabold text-white transition-transform active:scale-95 sm:h-16 sm:w-16 md:h-20 md:w-20 md:text-2xl ${
+                  className={`flex h-12 w-12 items-center justify-center rounded-2xl border-4 text-lg font-extrabold transition-transform active:scale-95 sm:h-16 sm:w-16 md:h-20 md:w-20 md:text-2xl ${
                     chosen
                       ? "border-ink shadow-lg ring-4 ring-sun"
                       : "border-ink/20 shadow-sm"
                   }`}
                   style={{ backgroundColor: COLORING_COLORS[colorId].hex }}
                 >
-                  {round.mode === "key" ? (
-                    <span
-                      aria-hidden="true"
-                      className="[text-shadow:0_1px_3px_rgba(0,0,0,0.55)]"
-                    >
-                      {index + 1}
-                    </span>
-                  ) : (
-                    <span aria-hidden="true">{chosen ? "✓" : ""}</span>
-                  )}
+                  <span
+                    aria-hidden="true"
+                    className={
+                      COLORING_COLORS[colorId].light
+                        ? "text-ink"
+                        : "text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.55)]"
+                    }
+                  >
+                    {index + 1}
+                  </span>
                 </button>
               );
             })}
@@ -1179,47 +1135,43 @@ function ColoringExample() {
       aria-label={t("coloringExampleAria")}
     >
       <svg viewBox="0 0 100 100" className="h-12 w-12" aria-hidden="true">
-        <path
-          d="M50 10 L92 44 L8 44 Z"
-          fill="#ffffff"
-          stroke={OUTLINE}
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
+        <rect x="6" y="6" width="88" height="88" rx="8" fill="#ffffff" />
         {/*
           Las pasadas del pincel, a la vista: es lo que distingue este juego
-          de tocar la zona. Van dentro del techo sin recortarlas —tres rectas
-          cortas caben de sobra—, porque un `clipPath` necesita un id y la
-          ayuda vuelve a enseñar este mismo ejemplo encima de la partida.
+          de tocar la zona. Van dentro del cielo sin recortarlas, porque un
+          `clipPath` necesita un id y la ayuda vuelve a enseñar este mismo
+          ejemplo encima de la partida.
         */}
         <path
-          d="M28 40 H72 M33 30.5 H67 M44 21 H56"
+          d="M14 17 H86 M14 27 H86 M14 37 H50"
           fill="none"
-          stroke={COLORING_COLORS.rojo.hex}
-          strokeWidth="7"
+          stroke={COLORING_COLORS.celeste.hex}
+          strokeWidth="9"
           strokeLinecap="round"
         />
         <path
-          d="M50 10 L92 44 L8 44 Z"
+          d="M6 62 C28 40 46 46 60 56 S84 68 94 54"
           fill="none"
           stroke={OUTLINE}
-          strokeWidth="3"
-          strokeLinejoin="round"
+          strokeWidth="4"
         />
-        <path
-          d="M16 44 H84 V92 H16 Z"
-          fill="#ffffff"
+        <rect
+          x="6"
+          y="6"
+          width="88"
+          height="88"
+          rx="8"
+          fill="none"
           stroke={OUTLINE}
-          strokeWidth="3"
-          strokeLinejoin="round"
+          strokeWidth="4"
         />
         <text
           x="50"
-          y="68"
+          y="76"
           textAnchor="middle"
           dominantBaseline="central"
           className="fill-ink/70 font-extrabold"
-          style={{ fontSize: "22px" }}
+          style={{ fontSize: "24px" }}
         >
           2
         </text>

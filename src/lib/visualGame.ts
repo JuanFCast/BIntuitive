@@ -136,7 +136,7 @@ export const VISUAL_SYMBOLS: VisualSymbol[] = [
   { id: "bike", emoji: "🚲", label: { en: "Bicycle", es: "Bicicleta" } },
   { id: "rocket", emoji: "🚀", label: { en: "Rocket", es: "Cohete" } },
   { id: "ball", emoji: "⚽", label: { en: "Ball", es: "Balón" } },
-  { id: "balloon", emoji: "🎈", label: { en: "Balloon", es: "Globo" } },
+  { id: "coffee", emoji: "☕", label: { en: "Coffee", es: "Café" } },
   { id: "gift", emoji: "🎁", label: { en: "Gift", es: "Regalo" } },
   { id: "key", emoji: "🔑", label: { en: "Key", es: "Llave" } },
   { id: "bell", emoji: "🔔", label: { en: "Bell", es: "Campana" } },

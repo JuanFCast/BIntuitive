@@ -18,18 +18,18 @@ BIntuitive is a touch-friendly educational game for adults. Players listen to or
 - **Account deletion and legal pages:** a signed-in player can delete their account for good from Profile → Account, which removes their name, date of birth, email and password. The Privacy Policy (`/privacy`) and Terms of Use (`/terms`) are linked from the welcome page, the last sign-up step and Profile, in English and Spanish; `/privacy#delete` explains how to delete an account.
 - **Accounts with Supabase:** sign-up is a four-step conversation — name, date of birth, email, password — with the BIntuitive bee asking one question at a time, honeycomb progress cells, a password-strength meter and no "repeat password" box. BIntuitive is for adults: anyone under 18 is stopped on screen and again by the database. Email confirmation and password recovery both use a 6-digit code typed in the app, so nobody is sent out to a browser; sign-in and sign-out are wired too. Without a configured Supabase project the app still works fully as a guest, and the forms say accounts are not available yet.
 - **The honeycomb as the single hub:** every hexagon (lessons and games alike) is discovered and opened from the honeycomb, which lives at `/explore` and is where every house button, exit and "back to the start" inside the app leads. There is no separate games section.
-- **11 learning hexagons:** Places, Numbers, Colors, Visual Agility, Type Rush, Word Scramble, Word Search, Memory, Tracing, Coloring, and Word Bridge.
+- **11 activities:** Travel, Mental Math, Shades, Visual Agility, Type Rush, Word Scramble, Word Search, Memory, Steady Hand, Coloring, and Word Bridge.
 - **Word Bridge (BIntuitive Plus):** practice the other language — Spanish when the app is in English, English when it is in Spanish. Levels 1 to 3 match words with their translation (with pictures, then without, adding verbs and adjectives); level 4 plays the word out loud and you choose what it means; level 5 builds whole sentences tile by tile, with two tiles that do not belong. It is the Plus game: locked in store builds that sell BIntuitive Plus, and open to everyone anywhere else.
 - **5-round sessions:** players receive two attempts per question and a helpful hint after the first incorrect answer.
-- **Gentle adaptive difficulty in the question lessons:** the level increases after two consecutive first-try answers and decreases after a missed question, moving from 2 to 3 to 4 options. The seven standalone games work the other way round — see below.
+- **Gentle adaptive difficulty in the question lessons:** the level increases after two consecutive first-try answers and decreases after a missed question, with 3 options on the first level and 4 from the second. The seven standalone games work the other way round — see below.
 - **Difficulty is chosen, not assigned:** every standalone game opens on a five-step level picker, the chosen step stays fixed for the whole session, and two stars out of three unlock the next one. What a step changes is the mechanic, never just the size: Visual Agility goes from 4 to 12 symbols and then rotates and rescales them, Word Scramble adds letters that do not belong to the word and finally hides the picture, Word Search fills the same grid with more words and stops naming them in the list, and Type Rush starts with single lowercase words before adding capitals and punctuation.
 - **Visual Agility:** a local, touch-first matching challenge where two cards share exactly one symbol and mistakes add a one-second penalty. Cards carry 4 to 12 symbols depending on the level, laid out straight on the first step and rotated and rescaled from the fourth.
 - **Type Rush:** a typing challenge with live speed, accuracy, progress, and mistake feedback in English or Spanish. The first steps are single lowercase words for players still hunting for the keys; capitals and punctuation only arrive at level 4.
 - **Word Scramble:** a 10-word spelling challenge where players tap large letter tiles in order to build a word, with a picture clue, spoken word, and undo and clear controls. Two decoy letters join the tray at level 4 and three at level 5, where the picture is hidden and only the clue is left.
 - **Word Search:** a three-puzzle session where players trace hidden words with a finger across a generated letter grid, with words running across, down, diagonally, and backwards as the level rises. The grid never grows past ten columns: the last two steps add more words and stop naming them in the list, which only says what each one is and how many letters it has.
-- **Tracing:** five levels of dotted paths — straight, diagonal, curved, zigzag and long — traced with a finger or a mouse through pointer events. A visible tolerance lane decides how well the path was followed, stars reward the accuracy, and the word of the picture is spoken and shown with its translation.
+- **Steady Hand:** five levels of dotted paths — straight, diagonal, curved, zigzag and long — traced with a finger or a mouse through pointer events. A visible tolerance lane decides how well the path was followed, stars reward the accuracy, and the word of the picture is spoken and shown with its translation.
 - **Memory:** a vertical board of twelve cards where six pairs hide behind the honeycomb, tries and time are counted, and each pair is read out loud in the chosen language.
-- **Coloring:** twelve colouring-book pages painted with a finger or an Apple Pencil, in one of three brush sizes. Each area asks for a colour it really has — green leaves, a brown trunk, a blue sea, a rainbow in its order — and the areas come from the picture itself. The paint only takes inside the area being coloured, so going over the lines never spoils the drawing, and an area fills itself in once it is well covered. The first two levels say which area to paint and what colour; from level 3 on every area carries a number and the palette says which colour each number is.
+- **Coloring:** eleven paint-by-number pages with a stained-glass look, from about 25 areas on the first level to about 60 on the last, painted with a finger or a stylus in up to three brush sizes. Each group of areas gets a colour that makes sense for it, so the same page comes out different every time. The areas are read from the picture itself, the paint only takes inside the area being coloured, and the player paints every bit of it: nothing fills itself in.
 - **Bilingual speech:** the Web Speech API automatically selects an English or Spanish voice when available, with a button to repeat each instruction.
 - **Positive feedback:** encouraging messages, animations, confetti, and no punitive language.
 - **BIntuitive identity:** a black-and-yellow B mark with a graduation cap is used throughout the product, app icon, and navigation.
@@ -154,7 +154,7 @@ src/
       word-scramble/    #   Word Scramble
       word-search/      #   Word Search
       memory/           #   Memory
-      tracing/          #   Tracing
+      tracing/          #   Steady Hand
       coloring/         #   Coloring
       word-bridge/      #   Word Bridge (BIntuitive Plus)
   components/           # Brand mark, hexagon cards, answers, feedback, results...
@@ -199,14 +199,14 @@ When adding a question:
 
 1. Add the Spanish source question and options to `src/data/questions.ts` using the `Question` type.
 2. Point each option at its drawing with `imageSrc`, filename and extension included
-   (`public/art/places/` and `public/art/colors/`). Only the thirty geometric swatches are
-   hand-written SVG, because the vector is what guarantees the exact colour being taught; the
-   fourteen Colors objects and the eleven places are 384 px PNG illustrations. Numbers keep
-   emoji, because counting apples does not depend on how a phone draws them.
-3. Leave `label` out whenever the label would be the answer — the numeral under a group to count,
-   the colour name under a colour swatch. Keep it where the name teaches vocabulary instead.
+   (`public/art/places/` and `public/art/colors/`). The swatches are hand-written SVG, because the
+   vector is what guarantees the exact shade being asked about; the five landscapes are 384 px PNG
+   illustrations. Text answers have no drawing, only a `label`.
+3. Leave `label` out whenever the label would be the answer, such as the name under a colour
+   swatch. Use three options on level 1 and four on levels 2 and 3.
 4. Add the matching English instruction and hint to `englishQuestions` in `src/data/localization.ts`.
 5. Add English option labels and accessibility descriptions to `englishOptions` when the option ID is new.
+   Figures, prices and times need none: they read the same in both languages.
    Do not add a label there if the Spanish option has none.
 6. Run `npm run validate:content`, then `npm run build` to verify the content and types.
 
@@ -248,11 +248,11 @@ away.
 
 Each hexagon type runs its own session length, defined in one place per game.
 
-### Question lessons (Places, Numbers, Colors)
+### Question lessons (Travel, Mental Math, Shades)
 
 `ROUNDS_PER_SESSION` in `src/lib/gameEngine.ts`.
 
-- Each session contains 5 unique questions, drawn from 20 per category (60 in all).
+- Each session contains 5 unique questions, drawn from 24 per category (72 in all).
 - Each question allows up to 2 attempts.
 - Correct first attempts contribute to the difficulty streak.
 - Two consecutive first-try answers increase the category level, up to level 3.

@@ -46,8 +46,8 @@ Activities
 • Type Rush: type a passage against the clock and watch your speed and accuracy.
 • Visual Agility: two cards share only one symbol. Find it.
 • Memory: turn over the cards and match every pair.
-• Tracing and Coloring: follow a path or paint a picture with your finger, at your own pace.
-• Places, Numbers and Colors: quick lessons of five questions, handy if you are starting out in English or Spanish.
+• Steady Hand and Coloring: follow a path without leaving the line, or unwind with a paint-by-number picture.
+• Travel, Mental Math and Shades: quick rounds of five questions about the world, everyday math and color.
 
 How it works
 
@@ -95,8 +95,8 @@ Actividades
 • Type Rush: escribe un texto contra el reloj y mira tu velocidad y tu precisión.
 • Agilidad visual: dos cartas comparten un solo símbolo. Encuéntralo.
 • Parejas: da la vuelta a las cartas y junta cada pareja.
-• Trazos y Colorear: sigue un camino o pinta un dibujo con el dedo, a tu ritmo.
-• Lugares, Números y Colores: lecciones rápidas de cinco preguntas, útiles si estás empezando con el inglés o el español.
+• Pulso y Colorear: sigue un camino sin salirte de la línea, o desconecta pintando un dibujo por números.
+• Viajes, Cálculo mental y Tonos: rondas rápidas de cinco preguntas sobre el mundo, las cuentas de cada día y el color.
 
 Cómo funciona
 
@@ -131,8 +131,11 @@ Preguntas o ideas: aumadver@gmail.com
 Las de tableta valen para los apartados de 7 y de 10 pulgadas. El orden es el del número de cada archivo.
 Son pantallas reales de la app con un progreso de ejemplo.
 
-**No añadir capturas de Colorear, Trazos, Números ni Colores**, ni dibujos de personajes. Google rechaza
-las apps para adultos cuya ficha parece infantil (ver el punto 6).
+**Hay que rehacerlas antes de subirlas**: el panal y el progreso enseñan todavía los nombres anteriores al
+8 de diciembre de 2026 (Lugares, Números, Colores, Trazos). Conviene añadir
+una de Colorear con una lámina a medio pintar (el koi o la ciudad).
+
+**Sin dibujos de personajes**: Google rechaza las apps para adultos cuya ficha parece infantil (ver el punto 6).
 
 Texto alternativo (máximo 140), para quien usa lector de pantalla:
 
@@ -193,8 +196,8 @@ sale del teléfono hacia nosotros.
 | Funciones financieras | Ninguna |
 
 **Riesgo a vigilar.** Google revisa si la app parece hecha para niños, diga lo que diga el formulario. Las
-capturas evitan lo más infantil, pero dentro siguen Colorear, contar manzanas y nombrar colores. Si la
-rechazan por eso, hay que adaptar ese contenido, no cambiar el público: declarar menores obliga a otras
+lecciones, las pistas y la portada se reescribieron para adultos el 8 de diciembre de 2026, y las láminas de Colorear son
+nuevas. Si aun así la rechazan por eso, hay que adaptar ese contenido, no cambiar el público: declarar menores obliga a otras
 normas, también para los anuncios.
 
 **Acceso a la app (para quien la revisa).** Elegir que una parte está restringida. La cuenta de prueba se

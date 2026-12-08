@@ -45,23 +45,23 @@ export const categories: Category[] = [
   {
     id: "lugares",
     slug: "places",
-    name: "Lugares",
+    name: "Viajes",
     image: "/art/hexagons/lugares.png",
-    description: "Playas, montañas y más",
+    description: "Países, capitales y paisajes",
   },
   {
     id: "numeros",
     slug: "numbers",
-    name: "Números",
-    image: "/art/hexagons/numeros.png",
-    description: "Contar y comparar",
+    name: "Cálculo mental",
+    image: "/art/hexagons/calculo-mental.svg",
+    description: "Porcentajes, cambio y series",
   },
   {
     id: "colores",
     slug: "colors",
-    name: "Colores",
+    name: "Tonos",
     image: "/art/hexagons/colores.png",
-    description: "Rojo, azul, amarillo...",
+    description: "Turquesa, vino, lavanda...",
   },
 ];
 
@@ -103,9 +103,9 @@ export const gameHexagons: GameHexagon[] = [
   },
   {
     id: "tracing",
-    name: "Trazos",
+    name: "Pulso",
     image: "/art/hexagons/trazos.png",
-    description: "Sigue el camino punteado con el dedo.",
+    description: "Sigue el camino sin salirte de la línea.",
     href: "/game/tracing",
   },
   {

@@ -4,11 +4,10 @@
  * Es el tercer juego con la escala de dificultad compartida, así que
  * comprueba lo mismo que Parejas —el escalón jugado, el desbloqueo que solo
  * sube, la mejor valoración que no baja y una sesión contada una vez— y
- * además lo suyo: que cada zona reciba un color de los suyos, los de la
- * realidad, sin repetir el de la zona anterior si tiene otro; que la paleta
- * tenga las fichas de su escalón y no más de las que caben; que las zonas se
- * saquen bien de la tinta de una imagen; y que el modo cambie de hablado a
- * numerado donde se dijo.
+ * además lo suyo: que cada zona reciba un color de los suyos y distinto del de
+ * las demás; que la paleta tenga las fichas de su escalón y no más de las que
+ * caben; que los espacios se saquen bien de la tinta de una imagen; y que los
+ * dibujos crezcan con el escalón.
  *
  * Ejecuta el `storage.ts` de verdad contra un `localStorage` fingido, igual
  * que los otros tres. Se lanza con `npm run check:coloring`.
@@ -32,6 +31,8 @@ import {
   coloringRegionIsFull,
   coloringRegionSamples,
   coloringSessionStars,
+  coloringSpaceNear,
+  coloringSpaces,
   coloringStrokeCovers,
   COLORING_BRUSHES,
   COLORING_COLORS,
@@ -97,11 +98,16 @@ const LEVELS = [1, 2, 3, 4, 5] as const;
 
 console.log("\nLa tabla de escalones es la acordada");
 {
-  const modes = LEVELS.map((level) => COLORING_LEVELS[level].mode);
+  const spaces = LEVELS.map((level) =>
+    picturesForLevel(level).map((picture) => coloringSpaces(picture).length),
+  );
   check(
-    "hablado en 1 y 2, numerado del 3 al 5",
-    modes.join(",") === "spoken,spoken,key,key,key",
-    modes.join(","),
+    "cada escalón trae dibujos con más espacios que el anterior",
+    spaces.every(
+      (counts, index) =>
+        index === 0 || Math.min(...counts) >= Math.max(...spaces[index - 1]),
+    ),
+    JSON.stringify(spaces),
   );
   const sizes = LEVELS.map((level) => COLORING_LEVELS[level].paletteSize);
   check(
@@ -129,24 +135,20 @@ console.log("\nLa tabla de escalones es la acordada");
  * justo lo que se practica.
  */
 const COHERENT_COLORS: Record<string, readonly ColorId[]> = {
-  "arbol/copa": ["verde"],
+  "arbol/hojas": ["verde"],
   "arbol/tronco": ["cafe"],
-  "flor/tallo": ["verde"],
-  "flor/hoja": ["verde"],
-  "barco/mar": ["azul"],
-  "cohete/ventana": ["azul"],
-  "camion/ventana": ["azul"],
-  "casa-grande/ventanas": ["azul"],
-  "mariposa/cuerpo": ["cafe"],
-  "tren/via": ["cafe"],
-  // Una rueda es oscura. La paleta no tiene negro —taparía el contorno—, así
-  // que el café es lo que queda; el tren admite rojo porque uno de juguete sí
-  // las lleva pintadas, un camión no.
-  "tren/ruedas": ["cafe", "rojo"],
-  "camion/ruedas": ["cafe"],
-  "castillo/puerta": ["cafe"],
-  "arcoiris/suelo": ["verde"],
-  "castillo/suelo": ["verde"],
+  "arbol/rio": ["azul", "turquesa"],
+  "monstera/hojas": ["verde"],
+  "lago/bosque": ["verde"],
+  "lago/agua": ["celeste", "turquesa"],
+  "velero/mar-oscuro": ["azul"],
+  "faro/mar": ["azul", "turquesa"],
+  "faro/luz": ["amarillo"],
+  "cactus/cactus": ["verde"],
+  "ciudad/noche": ["azul", "morado"],
+  "ciudad/luna": ["amarillo"],
+  "koi/agua": ["azul", "turquesa"],
+  "koi/hojas": ["verde"],
 };
 
 console.log("\nLas zonas con un color evidente solo admiten ese color");
@@ -169,24 +171,6 @@ console.log("\nLas zonas con un color evidente solo admiten ese color");
       region.colors.join(","),
     );
   }
-}
-
-console.log("\nEl arcoíris sale en orden de arcoíris");
-{
-  const rainbow = COLORING_PICTURES.find((picture) => picture.id === "arcoiris");
-  const bands = (rainbow?.regions ?? []).filter((region) =>
-    region.id.startsWith("banda"),
-  );
-  check(
-    "cada banda tiene un solo color, que no se elige",
-    bands.every((region) => region.colors.length === 1),
-  );
-  check(
-    "y van de fuera hacia dentro como el arcoíris de verdad",
-    bands.map((region) => region.colors[0]).join(",") ===
-      ["rojo", "naranja", "amarillo", "verde"].join(","),
-    bands.map((region) => region.colors[0]).join(","),
-  );
 }
 
 console.log("\nCada escalón tiene láminas para una sesión entera");
@@ -214,13 +198,20 @@ for (const level of LEVELS) {
       ),
     );
     check(
-      `${picture.id}: ninguna zona repite el color de la anterior si tiene otro`,
+      `${picture.id}: dos zonas nunca salen del mismo color`,
+      rounds.every(
+        (round) =>
+          new Set(round.tasks.map((task) => task.colorId)).size === picture.regions.length,
+      ),
+    );
+    check(
+      `${picture.id}: los espacios de una zona van todos iguales`,
       rounds.every((round) =>
-        round.tasks.every(
-          (task, index) =>
-            index === 0 ||
-            task.colors.every((colorId) => colorId === round.tasks[index - 1].colorId) ||
-            task.colorId !== round.tasks[index - 1].colorId,
+        round.tasks.every((task) =>
+          round.tasks.every(
+            (other) =>
+              other.regionIndex !== task.regionIndex || other.colorId === task.colorId,
+          ),
         ),
       ),
     );
@@ -240,8 +231,13 @@ for (const level of LEVELS) {
       ),
     );
     check(
-      `${picture.id}: todas las zonas tienen tarea`,
-      rounds.every((round) => round.tasks.length === picture.regions.length),
+      `${picture.id}: cada espacio se pinta por su cuenta`,
+      rounds.every(
+        (round) =>
+          round.tasks.length ===
+            picture.regions.reduce((sum, region) => sum + region.labelAt.length, 0) &&
+          new Set(round.tasks.map((task) => task.id)).size === round.tasks.length,
+      ),
     );
   }
 }
@@ -302,6 +298,16 @@ console.log("\nLas zonas salen de la tinta");
     { labelAt: [cellAt(7, 4)] },
   ]);
   check("dos zonas en el mismo espacio se avisan", shared.problems.length > 0);
+}
+
+console.log("\nEl dedo acierta en los espacios estrechos");
+{
+  const spaces = [[{ x: 10, y: 10 }], [{ x: 14, y: 10 }]];
+  const all = () => true;
+  check("un toque en la línea va al espacio de al lado", coloringSpaceNear({ x: 11.5, y: 10 }, spaces, all) === 0);
+  check("y entre dos, al más cercano", coloringSpaceNear({ x: 12.6, y: 10 }, spaces, all) === 1);
+  check("solo cuentan los que se buscan", coloringSpaceNear({ x: 11.5, y: 10 }, spaces, (index) => index === 1) === 1);
+  check("lejos de todos no hay ninguno", coloringSpaceNear({ x: 50, y: 50 }, spaces, all) === null);
 }
 
 console.log("\nLa sesión");

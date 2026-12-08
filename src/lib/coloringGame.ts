@@ -2,45 +2,29 @@ import type { Difficulty, Stars } from "./difficulty";
 import type { Language } from "./language";
 
 /**
- * Colorear: lógica pura del décimo hexágono.
+ * Colorear: lógica pura del juego de pintar por números.
  *
- * El juego pide pintar zonas de un dibujo, y lo pide de dos maneras según el
- * escalón. En el 1 y el 2 lo dice en voz alta —"pinta el techo de rojo"— y va
- * zona por zona: no hace falta reconocer cifras, así que sirve desde los tres
- * años y lo que se practica es el nombre del color. Del 3 al 5 cada zona lleva
- * un número y la paleta dice qué color es cada número, así que hay que
- * emparejar cifra y color y se puede pintar en el orden que se quiera. Es el
- * mismo juego creciendo con el niño, y es lo que hace que los cinco escalones
- * sean cinco cosas distintas y no el mismo ejercicio con más piezas.
+ * Cada espacio del dibujo lleva un número, la paleta dice qué color es cada
+ * número y se pinta en el orden que se quiera. Lo que crece con el escalón es el
+ * dibujo: más espacios, más pequeños y con más colores.
  *
- * Los dibujos son páginas de colorear de verdad: tinta negra sobre fondo
- * transparente, en `public/art/coloring/`. Antes eran geometría escrita a mano
- * —un árbol era un óvalo sobre un rectángulo— y no se reconocían. Las zonas
- * no se escriben: salen de la propia imagen, porque cada espacio cerrado por
- * la tinta es una zona (`coloringRegionCells`). La lámina solo dice qué zona
- * es cuál, con un punto dentro de cada pedazo.
+ * Los dibujos son láminas para adultos con aire de vitral: tinta negra sobre
+ * fondo transparente, en `public/art/coloring/`. Los espacios no se escriben:
+ * salen de la propia imagen, porque cada hueco cerrado por la tinta es uno
+ * (`coloringRegionCells`). La lámina solo dice cuáles van juntos —las hojas, el
+ * cielo, las olas—, con un punto dentro de cada uno.
  *
  * **Se pinta pasando el dedo o el Apple Pencil, con el grosor que se elija.**
- * No es adorno: un toque que rellenaba la zona entera convertía colorear en
- * señalar, que es lo que ya hacen las lecciones de preguntas. Arrastrando, la
- * mano trabaja —el mismo gesto que Trazos, sin la exigencia de seguir un
- * camino— y elegir el grosor es la primera decisión de herramienta que toma
- * quien juega. La pintura solo agarra **dentro** de la zona, así que salirse
- * no estropea el dibujo: eso es lo que permite dárselo a un niño de tres años
- * con el dedo. Y la zona la pinta entera la mano: no se rellena sola al
- * acercarse al final, porque ese último trozo es justo la parte que se siente
- * como terminar algo.
+ * Un toque que rellenara el espacio convertiría colorear en señalar. La pintura
+ * solo agarra **dentro** del espacio, así que salirse no estropea el dibujo, y
+ * lo pinta entero la mano: no se rellena solo al acercarse al final, porque ese
+ * último trozo es justo la parte que se siente como terminar algo.
  *
- * **Los colores que se piden son los de la realidad.** Cada zona dice qué
- * colores tiene sentido pedirle —las hojas, verdes; el tronco, café; el mar,
- * azul; el arcoíris, en su orden— y se elige entre ellos al empezar cada
- * ronda. Pedir "pinta las hojas de amarillo" o un tronco azul no enseña nada:
- * el color se aprende junto con lo que lleva ese color. Lo que de verdad
- * puede ser de cualquier color —una pared, una vela, un pez— sigue variando,
- * y por eso la misma casa sale distinta cada vez y el banco puede ser
- * pequeño sin que el juego se agote. Lo que en la realidad va igual —las dos
- * alas de arriba de una mariposa, las ventanas de una casa— es una sola zona
- * con varios pedazos, para que nunca se pidan de dos colores.
+ * **Los colores que se piden son coherentes.** Cada zona dice cuáles tiene
+ * sentido pedirle —las hojas, verdes; el mar, azul o turquesa— y se elige entre
+ * ellos al empezar cada ronda, así que la misma lámina sale distinta cada vez.
+ * Una zona son varios espacios y todos llevan el mismo color, pero cada espacio
+ * se termina por su cuenta y su número desaparece al pintarlo.
  */
 
 export const COLORING_MAX_LEVEL = 5;
@@ -50,15 +34,6 @@ export const COLORING_PICTURES_PER_SESSION = 2;
 
 export type ColoringLevel = 1 | 2 | 3 | 4 | 5;
 
-/**
- * Cómo se pide la zona que toca pintar.
- *
- * `spoken` la nombra, una cada vez y en orden; `key` numera todas las zonas y
- * deja elegir. No es solo presentación: en `spoken` el juego lleva el turno y
- * en `key` lo lleva el niño.
- */
-export type ColoringMode = "spoken" | "key";
-
 export type ColorId =
   | "rojo"
   | "azul"
@@ -67,15 +42,19 @@ export type ColorId =
   | "naranja"
   | "morado"
   | "rosado"
-  | "cafe";
+  | "cafe"
+  | "celeste"
+  | "turquesa"
+  | "beige"
+  | "terracota"
+  | "lavanda";
 
 /**
  * Los colores que se enseñan, no los de la marca.
  *
- * Son los mismos valores que usan los dibujos de la categoría Colores en
- * `public/art/colors/`: si aquí se cambia un tono, allí hay que cambiarlo
- * también, porque un niño que aprende "azul" en una pantalla tiene que ver
- * ese mismo azul en la otra. La paleta pastel de la interfaz (`sky`, `coral`)
+ * Son los mismos valores que usan los dibujos de Tonos en `public/art/colors/`:
+ * si aquí se cambia uno, allí también, para que el turquesa de una pantalla sea
+ * el de la otra. La paleta pastel de la interfaz (`sky`, `coral`)
  * no sirve para esto: `sky` es un celeste y `coral` un salmón.
  *
  * Ninguno es blanco ni negro a propósito: sobre el papel blanco del dibujo,
@@ -83,78 +62,71 @@ export type ColorId =
  */
 export const COLORING_COLORS: Record<
   ColorId,
-  { hex: string; label: Record<Language, string> }
+  {
+    hex: string;
+    label: Record<Language, string>;
+    /** Claro: su número en la paleta va en tinta y no en blanco. */
+    light?: true;
+  }
 > = {
   rojo: { hex: "#e23b2e", label: { en: "red", es: "rojo" } },
   azul: { hex: "#1f6fd0", label: { en: "blue", es: "azul" } },
-  amarillo: { hex: "#f5c518", label: { en: "yellow", es: "amarillo" } },
+  amarillo: { hex: "#f5c518", label: { en: "yellow", es: "amarillo" }, light: true },
   verde: { hex: "#3ea757", label: { en: "green", es: "verde" } },
   naranja: { hex: "#f07c1f", label: { en: "orange", es: "naranja" } },
   morado: { hex: "#8e44c8", label: { en: "purple", es: "morado" } },
-  rosado: { hex: "#f58ab8", label: { en: "pink", es: "rosado" } },
+  rosado: { hex: "#f58ab8", label: { en: "pink", es: "rosado" }, light: true },
   cafe: { hex: "#8b5a2b", label: { en: "brown", es: "café" } },
+  celeste: { hex: "#8ecdf5", label: { en: "sky blue", es: "celeste" }, light: true },
+  turquesa: { hex: "#2ec4b6", label: { en: "turquoise", es: "turquesa" }, light: true },
+  beige: { hex: "#e6d3b1", label: { en: "beige", es: "beige" }, light: true },
+  terracota: { hex: "#c1603a", label: { en: "terracotta", es: "terracota" } },
+  lavanda: { hex: "#b9a3e3", label: { en: "lavender", es: "lavanda" }, light: true },
 };
 
 /**
- * Qué cambia en cada escalón: cómo se pide la zona y cuántas fichas tiene la
- * paleta.
+ * Qué cambia en cada escalón, además del dibujo: cuántas fichas tiene la paleta
+ * y con qué pinceles se pinta.
  *
- * Cuántas zonas tiene el dibujo lo dice el dibujo, no el escalón: por eso cada
- * lámina declara a qué nivel pertenece y el banco crece por ahí.
+ * Cuántos espacios hay lo dice el dibujo, y cada lámina declara a qué nivel
+ * pertenece. `paletteSize` es el mínimo: si la lámina usa menos colores, los que
+ * faltan se completan con otros que no pinta nadie.
  *
- * Qué colores se usan lo dice lo que se pinta (ver `ColoringRegion.colors`),
- * así que el escalón no elige colores: elige cuántas fichas hay que mirar.
- * `paletteSize` es el mínimo, y si la lámina usa menos colores, los que faltan
- * se completan con otros que no pinta ninguna zona. Un árbol necesita verde y
- * café, y con solo esas dos fichas no habría nada que decidir.
+ * Del 4 en adelante el pincel grueso desaparece: con él dos pasadas tapaban casi
+ * cualquier espacio.
  *
- * La mano también pide más al subir, pero sin castigar nunca salirse: la
- * pintura sigue recortada a la zona en todos los escalones. Lo que cambia es
- * que del 4 en adelante el pincel grueso desaparece: con él dos pasadas
- * tapaban casi cualquier zona y el escalón alto se terminaba tan deprisa como
- * el primero. El 1 y el 2 se quedan con los tres pinceles, porque son los del
- * niño de tres años con el dedo.
- *
- * `coverageToFill` **ya no es un escalón**: es 1 en los cinco, porque la zona
- * se pinta entera a mano y no se rellena sola. Sigue por nivel y no como una
- * constante suelta para que ablandar los escalones de abajo, si alguna vez
- * hiciera falta, sea cambiar un número de esta tabla.
+ * `coverageToFill` es 1 en los cinco, porque se pinta entero a mano. Sigue por
+ * nivel para que ablandar los de abajo, si hiciera falta, sea cambiar un número.
  */
 export const COLORING_LEVELS: Record<
   ColoringLevel,
   {
-    mode: ColoringMode;
     paletteSize: number;
     brushes: readonly ColoringBrushId[];
     coverageToFill: number;
   }
 > = {
   1: {
-    mode: "spoken",
-    paletteSize: 3,
+    paletteSize: 5,
     brushes: ["fino", "medio", "grueso"],
     coverageToFill: 1,
   },
   2: {
-    mode: "spoken",
-    paletteSize: 4,
+    paletteSize: 5,
     brushes: ["fino", "medio", "grueso"],
     coverageToFill: 1,
   },
   3: {
-    mode: "key",
-    paletteSize: 4,
+    paletteSize: 5,
     brushes: ["fino", "medio", "grueso"],
     coverageToFill: 1,
   },
   4: {
-    mode: "key",
-    paletteSize: 5,
+    paletteSize: 6,
     brushes: ["fino", "medio"],
     coverageToFill: 1,
   },
   5: {
-    mode: "key",
     paletteSize: 6,
     brushes: ["fino", "medio"],
     coverageToFill: 1,
@@ -175,8 +147,8 @@ export type ColoringBrushId = "fino" | "medio" | "grueso";
 /**
  * Los tres grosores, con su radio en el lienzo de 100 × 100 del dibujo.
  *
- * Tres y no un deslizador continuo: un deslizador es un gesto fino —justo el
- * que un niño de tres años todavía no tiene— y además no se puede nombrar en
+ * Tres y no un deslizador continuo: un deslizador es un gesto fino —y con
+ * el dedo cuesta parar en un valor— y además no se puede nombrar en
  * voz alta ni leer con un lector de pantalla. Tres botones sí.
  *
  * Los radios están elegidos contra las zonas de verdad, no al azar: una franja
@@ -224,17 +196,11 @@ export type ColoringPoint = { x: number; y: number };
  *
  * El paso es lo que decide **qué hueco se nota**: un trozo sin pintar más fino
  * que el paso puede quedar entre dos puntos de medida y colarse como pintado.
- * Con paso 2 se colaba una franja de 2 —unos 7 px en un móvil— y la zona se
- * daba por hecha con el papel a la vista; antes eso no se veía porque al llegar
- * al umbral el juego rellenaba la zona entera y tapaba lo que faltaba. Sin ese
- * relleno, el paso tiene que ser fino: con 1 lo que puede quedar sin pintar es
- * un hilo que el contorno ya tapa.
- *
- * Más fino no sería mejor: medir por debajo de la celda de la rejilla de zonas
- * (100/`COLORING_GRID`, unas cuatro décimas) es medir ruido de la escalera del
- * borde.
+ * Con 1 se colaba una raya blanca de unos 4 px en los espacios estrechos, así
+ * que es la celda de la rejilla de zonas (100/`COLORING_GRID`): se mide todo el
+ * papel que se ve. Más fino mediría la escalera del borde, no pintura.
  */
-export const COLORING_SAMPLE_STEP = 1;
+export const COLORING_SAMPLE_STEP = 0.4;
 
 /**
  * Lo que tiene que moverse el dedo para que cuente como tramo nuevo, en el
@@ -382,27 +348,22 @@ export function coloringAttemptKey(regionId: string, colorId: ColorId): string {
   return `${regionId}:${colorId}`;
 }
 
+/** El punto de un espacio. `small`: es estrecho y su número va más pequeño. */
+export type ColoringLabel = ColoringPoint & { small?: true };
+
 /**
- * Una zona del dibujo: cómo se llama, dónde está y qué colores puede llevar.
- *
- * El nombre no es decoración: en los escalones hablados es lo que se dice en
- * voz alta, y en todos es el nombre accesible del botón. Una zona sin nombre
- * no se podría ni pedir ni leer.
+ * Una zona del dibujo: los espacios que van del mismo color, cómo se llaman y
+ * qué colores pueden llevar. El nombre es lo que dice un lector de pantalla.
  */
 export type ColoringRegion = {
   id: string;
   label: Record<Language, string>;
   /**
-   * Un punto dentro de cada pedazo de la zona, en el lienzo de 100 × 100.
-   *
-   * Hace dos cosas. Dice qué espacio cerrado de la imagen es esta zona —el
-   * espacio que contiene el punto, y todos los que lo contengan si la zona
-   * tiene varios pedazos, como los pétalos o las ruedas— y es donde se pinta
-   * su número en los escalones numerados. Por eso va en el punto más hondo de
-   * cada pedazo, el más lejos de las líneas, y no en el centro de su caja:
-   * en una banda del arcoíris el centro cae en el hueco del arco.
+   * Un punto dentro de cada espacio de la zona, en el lienzo de 100 × 100. Dice
+   * qué hueco cerrado de la imagen es y dónde se pinta su número, así que va en
+   * el punto más lejos de las líneas, no en el centro de su caja.
    */
-  labelAt: ColoringPoint[];
+  labelAt: ColoringLabel[];
   /**
    * Los colores que puede llevar, los que tiene en la realidad.
    *
@@ -429,11 +390,9 @@ export type ColoringPicture = {
   /** La tinta de la página, cuadrada y con el fondo transparente. */
   image: string;
   /**
-   * En el orden en que se piden en los escalones hablados. Cada zona prefiere
-   * un color que todavía no lleve ninguna otra, así que en la práctica las
-   * vecinas nunca salen iguales; y una zona nunca repite el color de la
-   * anterior salvo que la realidad lo pida (el tallo y la hoja, verdes los
-   * dos).
+   * Como mucho `COLORING_MAX_SWATCHES`. Cada zona prefiere un color que no lleve
+   * ninguna otra, y las listas están escritas para que siempre quede uno libre:
+   * dos zonas nunca salen iguales (`check:coloring`).
    */
   regions: ColoringRegion[];
 };
@@ -587,480 +546,968 @@ export function coloringRunsPath(runs: readonly ColoringRun[], size: number): st
 const art = (id: string) => `/art/coloring/${id}.png`;
 
 export const COLORING_PICTURES: ColoringPicture[] = [
-  // ─── Nivel 1: tres zonas ──────────────────────────────────
+  // ─── Nivel 1: unos 25 espacios ───
   {
-    id: "casa",
+    id: "taza",
     level: 1,
-    name: { en: "House", es: "Casa" },
-    image: art("casa"),
+    name: { en: "Coffee by the window", es: "Café junto a la ventana" },
+    image: art("taza"),
     regions: [
       {
-        id: "techo",
-        label: { en: "the roof", es: "el techo" },
-        labelAt: [{ x: 49.8, y: 26.4 }],
-        colors: ["rojo", "cafe", "naranja"],
+        id: "cortina",
+        label: { en: "the curtain", es: "la cortina" },
+        labelAt: [
+          { x: 11.5, y: 12.7 },
+          { x: 25.6, y: 13.5 },
+          { x: 8, y: 71.3 },
+          { x: 16.2, y: 72.5 },
+        ],
+        colors: ["rojo", "terracota", "morado"],
+      },
+      {
+        id: "cielo",
+        label: { en: "the sky", es: "el cielo" },
+        labelAt: [
+          { x: 43.2, y: 15 },
+          { x: 66.2, y: 12.7 },
+          { x: 49.4, y: 28.7 },
+          { x: 36.5, y: 39.6 },
+          { x: 51.4, y: 36.1, small: true },
+          { x: 64.3, y: 40.4 },
+        ],
+        colors: ["celeste"],
+      },
+      {
+        id: "colinas",
+        label: { en: "the hills", es: "las colinas" },
+        labelAt: [
+          { x: 83.8, y: 51.8 },
+          { x: 23.6, y: 52.1 },
+          { x: 71.3, y: 67.4 },
+        ],
+        colors: ["verde"],
+      },
+      {
+        id: "vapor",
+        label: { en: "the cloud and the steam", es: "la nube y el vapor" },
+        labelAt: [
+          { x: 86.5, y: 19.3 },
+          { x: 47.9, y: 40 },
+        ],
+        colors: ["beige", "lavanda", "rosado"],
+      },
+      {
+        id: "madera",
+        label: { en: "the wood and the coffee", es: "la madera y el café" },
+        labelAt: [
+          { x: 55.7, y: 23.2 },
+          { x: 76.8, y: 31.4 },
+          { x: 8.4, y: 49.8 },
+          { x: 48.6, y: 59.6 },
+          { x: 83.4, y: 86.9 },
+        ],
+        colors: ["cafe"],
+      },
+      {
+        id: "taza",
+        label: { en: "the cup", es: "la taza" },
+        labelAt: [
+          { x: 34.2, y: 56.4 },
+          { x: 63.1, y: 56.4 },
+          { x: 77.1, y: 61.5 },
+          { x: 52.9, y: 73.6 },
+          { x: 32.6, y: 83.4 },
+        ],
+        colors: ["amarillo", "azul", "naranja", "turquesa"],
+      },
+    ],
+  },
+  {
+    id: "monstera",
+    level: 1,
+    name: { en: "Monstera", es: "Monstera" },
+    image: art("monstera"),
+    regions: [
+      {
+        id: "hojas",
+        label: { en: "the leaves", es: "las hojas" },
+        labelAt: [
+          { x: 37.7, y: 33.4 },
+          { x: 56.8, y: 18.9 },
+          { x: 25.6, y: 40 },
+          { x: 71.7, y: 42 },
+          { x: 34.6, y: 47.9 },
+          { x: 48.2, y: 55.3, small: true },
+          { x: 70.5, y: 54.1 },
+          { x: 46.7, y: 65, small: true },
+          { x: 51, y: 65, small: true },
+        ],
+        colors: ["verde"],
       },
       {
         id: "pared",
         label: { en: "the wall", es: "la pared" },
-        labelAt: [{ x: 25.6, y: 61.5 }],
-        colors: ["amarillo", "azul", "rosado", "verde"],
+        labelAt: [
+          { x: 20.1, y: 27.5 },
+          { x: 85.4, y: 31.1 },
+          { x: 65.4, y: 22.9 },
+          { x: 44.7, y: 47.9 },
+        ],
+        colors: ["beige", "celeste"],
       },
       {
-        id: "puerta",
-        label: { en: "the door", es: "la puerta" },
-        labelAt: [{ x: 49.8, y: 72.9 }],
-        colors: ["cafe", "rojo", "azul"],
+        id: "esquinas",
+        label: { en: "the background curves", es: "las curvas del fondo" },
+        labelAt: [
+          { x: 14.3, y: 14.3 },
+          { x: 80.3, y: 13.9 },
+          { x: 19.7, y: 81.4 },
+          { x: 72.9, y: 83 },
+        ],
+        colors: ["lavanda", "rosado", "amarillo"],
+      },
+      {
+        id: "maceta",
+        label: { en: "the pot", es: "la maceta" },
+        labelAt: [
+          { x: 44.3, y: 73.2 },
+          { x: 42.8, y: 90 },
+        ],
+        colors: ["terracota", "naranja", "azul"],
+      },
+      {
+        id: "franja",
+        label: { en: "the stripe on the pot", es: "la franja de la maceta" },
+        labelAt: [
+          { x: 58.4, y: 80.3 },
+        ],
+        colors: ["turquesa", "rojo", "morado"],
+      },
+      {
+        id: "mesa",
+        label: { en: "the soil and the table", es: "la tierra y la mesa" },
+        labelAt: [
+          { x: 41.6, y: 65.8 },
+          { x: 55.3, y: 65.8 },
+          { x: 27.5, y: 91.6 },
+          { x: 67.4, y: 91.6 },
+        ],
+        colors: ["cafe"],
+      },
+    ],
+  },
+  // ─── Nivel 2: unos 27 ───
+  {
+    id: "velero",
+    level: 2,
+    name: { en: "Sailboat at sunset", es: "Velero al atardecer" },
+    image: art("velero"),
+    regions: [
+      {
+        id: "cielo",
+        label: { en: "the sky", es: "el cielo" },
+        labelAt: [
+          { x: 29.9, y: 12.7 },
+          { x: 71.7, y: 13.9 },
+          { x: 80.7, y: 37.7 },
+          { x: 17, y: 39.3 },
+          { x: 91.6, y: 52.1 },
+        ],
+        colors: ["rosado", "lavanda"],
+      },
+      {
+        id: "rayos",
+        label: { en: "the sun rays", es: "los rayos de sol" },
+        labelAt: [
+          { x: 51.8, y: 15.4 },
+          { x: 87.7, y: 10 },
+          { x: 40.8, y: 43.6, small: true },
+          { x: 88.9, y: 43.6 },
+          { x: 31.8, y: 60.7 },
+          { x: 47.5, y: 60.4, small: true },
+        ],
+        colors: ["amarillo"],
+      },
+      {
+        id: "velas",
+        label: { en: "the sails and the clouds", es: "las velas y las nubes" },
+        labelAt: [
+          { x: 16.2, y: 22.1 },
+          { x: 87.7, y: 24.8 },
+          { x: 29.9, y: 48.6 },
+          { x: 48.6, y: 51.4 },
+          { x: 10.7, y: 49.8 },
+        ],
+        colors: ["beige"],
+      },
+      {
+        id: "sol",
+        label: { en: "the sun and the hull", es: "el sol y el casco" },
+        labelAt: [
+          { x: 70.1, y: 47.9 },
+          { x: 52.1, y: 67.4 },
+        ],
+        colors: ["naranja", "rojo", "terracota"],
+      },
+      {
+        id: "mar-claro",
+        label: { en: "the light waves", es: "las olas claras" },
+        labelAt: [
+          { x: 69.7, y: 60.7 },
+          { x: 10, y: 61.5 },
+          { x: 15.8, y: 83 },
+          { x: 85, y: 81.1 },
+          { x: 33.4, y: 90 },
+        ],
+        colors: ["turquesa", "celeste"],
+      },
+      {
+        id: "mar-oscuro",
+        label: { en: "the dark waves", es: "las olas oscuras" },
+        labelAt: [
+          { x: 70.5, y: 72.5 },
+          { x: 8.8, y: 73.6 },
+          { x: 56.1, y: 88.5 },
+        ],
+        colors: ["azul"],
+      },
+    ],
+  },
+  {
+    id: "lago",
+    level: 2,
+    name: { en: "Mountain lake", es: "Lago de montaña" },
+    image: art("lago"),
+    regions: [
+      {
+        id: "cielo",
+        label: { en: "the sky", es: "el cielo" },
+        labelAt: [
+          { x: 43.2, y: 11.9 },
+          { x: 82.2, y: 14.3 },
+          { x: 13.9, y: 29.1 },
+        ],
+        colors: ["rosado", "lavanda"],
+      },
+      {
+        id: "rayos",
+        label: { en: "the sun rays", es: "los rayos de sol" },
+        labelAt: [
+          { x: 25.6, y: 14.3 },
+          { x: 68.2, y: 10.4 },
+          { x: 87.7, y: 29.5 },
+        ],
+        colors: ["naranja", "terracota"],
+      },
+      {
+        id: "sol",
+        label: { en: "the sun and the shore", es: "el sol y la orilla" },
+        labelAt: [
+          { x: 50.6, y: 24.4 },
+          { x: 59.2, y: 88.1 },
+        ],
+        colors: ["amarillo"],
+      },
+      {
+        id: "montanas",
+        label: { en: "the mountains and the trunks", es: "las montañas y los troncos" },
+        labelAt: [
+          { x: 56.4, y: 42.8 },
+          { x: 26.4, y: 45.5 },
+          { x: 7.6, y: 46.3 },
+          { x: 67, y: 51.4 },
+          { x: 23.6, y: 56.4 },
+          { x: 14.6, y: 77.5, small: true },
+          { x: 28.3, y: 81.4, small: true },
+        ],
+        colors: ["cafe", "morado"],
+      },
+      {
+        id: "agua",
+        label: { en: "the lake and the snow", es: "el lago y la nieve" },
+        labelAt: [
+          { x: 60.7, y: 29.9 },
+          { x: 24.4, y: 36.5 },
+          { x: 77.9, y: 41.2 },
+          { x: 6.8, y: 63.1 },
+          { x: 45.5, y: 74 },
+          { x: 8.4, y: 75.6 },
+          { x: 18.9, y: 74.8 },
+        ],
+        colors: ["celeste", "turquesa"],
+      },
+      {
+        id: "bosque",
+        label: { en: "the pines and the hills", es: "los pinos y las colinas" },
+        labelAt: [
+          { x: 14.6, y: 63.9 },
+          { x: 87.7, y: 58 },
+          { x: 37.7, y: 59.2 },
+          { x: 29.1, y: 67 },
+          { x: 13.1, y: 87.7 },
+          { x: 88.1, y: 88.9 },
+        ],
+        colors: ["verde"],
+      },
+    ],
+  },
+  // ─── Nivel 3: de 33 a 37 ───
+  {
+    id: "globo",
+    level: 3,
+    name: { en: "Hot-air balloon", es: "Globo aerostático" },
+    image: art("globo"),
+    regions: [
+      {
+        id: "franjas",
+        label: { en: "the dark stripes of the balloon", es: "las franjas oscuras del globo" },
+        labelAt: [
+          { x: 44.7, y: 20.5 },
+          { x: 63.9, y: 28.3 },
+          { x: 26.4, y: 29.9 },
+          { x: 37.7, y: 38.1 },
+          { x: 52.1, y: 37.7 },
+          { x: 44.7, y: 49 },
+        ],
+        colors: ["rojo", "morado", "azul"],
+      },
+      {
+        id: "franjas-claras",
+        label: { en: "the light stripes and the sun", es: "las franjas claras y el sol" },
+        labelAt: [
+          { x: 32.6, y: 20.5 },
+          { x: 56.8, y: 20.9 },
+          { x: 44.7, y: 37.7 },
+          { x: 33, y: 40.4 },
+          { x: 56.4, y: 40 },
+          { x: 56.1, y: 63.1 },
+        ],
+        colors: ["amarillo", "naranja"],
+      },
+      {
+        id: "cielo",
+        label: { en: "the sky and the river", es: "el cielo y el río" },
+        labelAt: [
+          { x: 80.7, y: 46.3 },
+          { x: 52.9, y: 52.9 },
+          { x: 10.7, y: 53.7 },
+          { x: 55.7, y: 89.6 },
+        ],
+        colors: ["celeste", "turquesa"],
+      },
+      {
+        id: "nubes",
+        label: { en: "the clouds and the sun rays", es: "las nubes y los rayos" },
+        labelAt: [
+          { x: 86.5, y: 29.1 },
+          { x: 12.3, y: 39.3 },
+          { x: 65.4, y: 43.2 },
+          { x: 31.8, y: 50.6 },
+          { x: 89.6, y: 55.7 },
+          { x: 41.2, y: 54.5, small: true },
+          { x: 44.7, y: 54.1 },
+          { x: 48.2, y: 54.5, small: true },
+        ],
+        colors: ["rosado", "lavanda", "beige"],
+      },
+      {
+        id: "campos",
+        label: { en: "the fields", es: "los campos" },
+        labelAt: [
+          { x: 11.5, y: 74 },
+          { x: 88.9, y: 75.2 },
+          { x: 65.4, y: 79.9 },
+          { x: 36.5, y: 79.1 },
+          { x: 10, y: 86.5 },
+          { x: 87.3, y: 88.9 },
+        ],
+        colors: ["verde"],
+      },
+      {
+        id: "montanas",
+        label: { en: "the mountains and the basket", es: "las montañas y la cesta" },
+        labelAt: [
+          { x: 18.2, y: 63.9 },
+          { x: 44.7, y: 60.4 },
+          { x: 81.1, y: 66.6 },
+          { x: 34.2, y: 91.2 },
+        ],
+        colors: ["cafe", "terracota"],
+      },
+    ],
+  },
+  {
+    id: "mandala",
+    level: 3,
+    name: { en: "Mandala", es: "Mandala" },
+    image: art("mandala"),
+    regions: [
+      {
+        id: "petalos",
+        label: { en: "the inner petals", es: "los pétalos de dentro" },
+        labelAt: [
+          { x: 38.5, y: 39.3 },
+          { x: 61.5, y: 39.3 },
+          { x: 38.1, y: 60.7 },
+          { x: 61.9, y: 60.7 },
+        ],
+        colors: ["rojo", "naranja", "amarillo", "rosado"],
+      },
+      {
+        id: "puntas",
+        label: { en: "the inner points", es: "las puntas de dentro" },
+        labelAt: [
+          { x: 49.8, y: 32.6 },
+          { x: 31.1, y: 50.2 },
+          { x: 68.9, y: 50.2 },
+          { x: 49.8, y: 67.4 },
+        ],
+        colors: ["morado", "azul", "turquesa"],
+      },
+      {
+        id: "hojas",
+        label: { en: "the large leaves", es: "las hojas grandes" },
+        labelAt: [
+          { x: 26, y: 27.1 },
+          { x: 74, y: 27.1 },
+          { x: 25.6, y: 72.9 },
+          { x: 74.4, y: 72.9 },
+        ],
+        colors: ["verde", "turquesa", "celeste"],
+      },
+      {
+        id: "petalos-grandes",
+        label: { en: "the large petals", es: "los pétalos grandes" },
+        labelAt: [
+          { x: 51.4, y: 15 },
+          { x: 13.5, y: 51 },
+          { x: 85.4, y: 48.2 },
+          { x: 51.8, y: 84.6 },
+        ],
+        colors: ["rosado", "lavanda", "naranja", "terracota"],
+      },
+      {
+        id: "borde",
+        label: { en: "the edge", es: "el borde" },
+        labelAt: [
+          { x: 28.7, y: 16.2 },
+          { x: 71.3, y: 16.2 },
+          { x: 15, y: 31.1 },
+          { x: 85, y: 29.5 },
+          { x: 15, y: 71.3 },
+          { x: 85, y: 70.5 },
+          { x: 28.3, y: 83.4 },
+          { x: 71.3, y: 83.4 },
+        ],
+        colors: ["celeste", "beige", "amarillo"],
+      },
+      {
+        id: "centro",
+        label: { en: "the center and the tips", es: "el centro y las esquinas" },
+        labelAt: [
+          { x: 39.6, y: 10.7 },
+          { x: 60.4, y: 10.7 },
+          { x: 10, y: 40.8 },
+          { x: 90, y: 40.8 },
+          { x: 49.8, y: 50.2 },
+          { x: 9.6, y: 59.2 },
+          { x: 90.4, y: 59.2 },
+          { x: 39.6, y: 88.9 },
+          { x: 60.4, y: 88.9 },
+        ],
+        colors: ["azul", "morado", "rojo", "cafe"],
       },
     ],
   },
   {
     id: "arbol",
-    level: 1,
-    name: { en: "Tree", es: "Árbol" },
+    level: 3,
+    name: { en: "Oak at sunrise", es: "Roble al amanecer" },
     image: art("arbol"),
     regions: [
       {
-        id: "copa",
-        label: { en: "the leaves", es: "las hojas" },
-        labelAt: [{ x: 47.9, y: 33.4 }],
+        id: "hojas",
+        label: { en: "the leaves and the hills", es: "las hojas y las colinas" },
+        labelAt: [
+          { x: 45.9, y: 15.4 },
+          { x: 73.2, y: 23.6 },
+          { x: 15.8, y: 27.5 },
+          { x: 82.2, y: 38.1 },
+          { x: 12.3, y: 45.1 },
+          { x: 12.7, y: 67 },
+          { x: 51.8, y: 76.8 },
+          { x: 90, y: 82.6 },
+          { x: 79.5, y: 90.4 },
+        ],
         colors: ["verde"],
       },
       {
         id: "tronco",
         label: { en: "the trunk", es: "el tronco" },
-        labelAt: [{ x: 49.8, y: 76 }],
+        labelAt: [
+          { x: 33.8, y: 42.8 },
+          { x: 54.9, y: 36.1 },
+          { x: 27.5, y: 60.4 },
+          { x: 26.8, y: 43.6 },
+          { x: 28.3, y: 74.4 },
+          { x: 36.9, y: 74.8 },
+          { x: 20.5, y: 76 },
+        ],
         colors: ["cafe"],
       },
       {
-        id: "suelo",
-        label: { en: "the grass", es: "el pasto" },
-        labelAt: [{ x: 50, y: 90 }],
-        colors: ["verde"],
-      },
-    ],
-  },
-  {
-    id: "pez",
-    level: 1,
-    name: { en: "Fish", es: "Pez" },
-    image: art("pez"),
-    regions: [
-      {
-        id: "cuerpo",
-        label: { en: "the body", es: "el cuerpo" },
-        labelAt: [{ x: 42.8, y: 56.8 }],
-        colors: ["naranja", "amarillo", "azul", "rojo"],
-      },
-      {
-        id: "cola",
-        label: { en: "the tail", es: "la cola" },
-        labelAt: [{ x: 81.1, y: 66.2 }],
-        colors: ["naranja", "amarillo", "azul", "rojo", "morado"],
-      },
-      {
-        id: "aleta",
-        label: { en: "the fin", es: "la aleta" },
-        labelAt: [{ x: 50.2, y: 26 }],
-        colors: ["naranja", "amarillo", "azul", "rojo", "morado"],
-      },
-    ],
-  },
-
-  // ─── Nivel 2: cuatro y cinco zonas ────────────────────────
-  {
-    id: "flor",
-    level: 2,
-    name: { en: "Flower", es: "Flor" },
-    image: art("flor"),
-    regions: [
-      {
-        id: "petalos",
-        label: { en: "the petals", es: "los pétalos" },
+        id: "cielo",
+        label: { en: "the sky", es: "el cielo" },
         labelAt: [
-          { x: 48.2, y: 15.8 },
-          { x: 30.3, y: 29.1 },
-          { x: 68.9, y: 29.1 },
-          { x: 63.1, y: 51.4 },
-          { x: 35.7, y: 51.8 },
+          { x: 50.2, y: 28.7 },
+          { x: 37.7, y: 26.4 },
+          { x: 33, y: 29.1 },
+          { x: 63.1, y: 31.4 },
+          { x: 27.5, y: 36.1 },
+          { x: 18.2, y: 36.1, small: true },
+          { x: 40.4, y: 36.9 },
+          { x: 63.5, y: 45.1 },
+          { x: 86.9, y: 50.2 },
+          { x: 43.6, y: 56.8 },
+          { x: 10.7, y: 57.2 },
         ],
-        colors: ["rojo", "amarillo", "rosado", "morado", "azul", "naranja"],
+        colors: ["celeste"],
       },
       {
-        id: "centro",
-        label: { en: "the middle", es: "el centro" },
-        labelAt: [{ x: 49.4, y: 37.7 }],
-        colors: ["amarillo", "naranja", "cafe"],
+        id: "rayos",
+        label: { en: "the sun rays", es: "los rayos de sol" },
+        labelAt: [
+          { x: 74.8, y: 49 },
+          { x: 52.1, y: 50.6 },
+          { x: 21.3, y: 54.5 },
+          { x: 90.4, y: 59.6 },
+        ],
+        colors: ["rosado", "lavanda", "beige"],
       },
       {
-        id: "tallo",
-        label: { en: "the stem", es: "el tallo" },
-        labelAt: [{ x: 49.4, y: 75.2 }],
-        colors: ["verde"],
+        id: "sol",
+        label: { en: "the sun and the fields", es: "el sol y los campos" },
+        labelAt: [
+          { x: 65, y: 61.1 },
+          { x: 41.6, y: 67 },
+          { x: 84.6, y: 69.7 },
+          { x: 8.4, y: 77.5 },
+          { x: 25.2, y: 86.5 },
+        ],
+        colors: ["amarillo", "naranja"],
       },
       {
-        id: "hoja",
-        label: { en: "the leaf", es: "la hoja" },
-        labelAt: [{ x: 63.5, y: 74.8 }],
-        colors: ["verde"],
+        id: "rio",
+        label: { en: "the river", es: "el río" },
+        labelAt: [
+          { x: 76.4, y: 80.3 },
+        ],
+        colors: ["azul", "turquesa"],
       },
     ],
   },
+  // ─── Nivel 4: unos 40 ───
   {
-    id: "barco",
-    level: 2,
-    name: { en: "Boat", es: "Barco" },
-    image: art("barco"),
+    id: "faro",
+    level: 4,
+    name: { en: "Lighthouse", es: "Faro" },
+    image: art("faro"),
     regions: [
       {
-        id: "vela-grande",
-        label: { en: "the big sail", es: "la vela grande" },
-        labelAt: [{ x: 35.7, y: 46.7 }],
-        colors: ["rojo", "amarillo", "azul", "naranja", "morado", "verde"],
+        id: "cielo",
+        label: { en: "the sky", es: "el cielo" },
+        labelAt: [
+          { x: 13.9, y: 13.9 },
+          { x: 51.4, y: 13.1 },
+          { x: 86.1, y: 13.5 },
+          { x: 52.9, y: 35 },
+          { x: 22.9, y: 39.6 },
+          { x: 89.6, y: 42.8 },
+          { x: 11.5, y: 58.4 },
+          { x: 52.9, y: 61.9 },
+        ],
+        colors: ["celeste", "lavanda"],
       },
       {
-        id: "vela-pequena",
-        label: { en: "the small sail", es: "la vela pequeña" },
-        labelAt: [{ x: 71.3, y: 54.5 }],
-        colors: ["rojo", "amarillo", "azul", "naranja", "morado", "verde"],
+        id: "nubes",
+        label: { en: "the clouds and the tower", es: "las nubes y la torre" },
+        labelAt: [
+          { x: 27.9, y: 22.5 },
+          { x: 87.3, y: 30.3 },
+          { x: 70.5, y: 23.6, small: true },
+          { x: 63.5, y: 24, small: true },
+          { x: 77.1, y: 24, small: true },
+          { x: 70.1, y: 32.2 },
+          { x: 35.4, y: 36.9 },
+          { x: 11.9, y: 43.9 },
+          { x: 54.1, y: 51.8 },
+          { x: 72.5, y: 50.6 },
+          { x: 79.9, y: 58 },
+        ],
+        colors: ["beige", "rosado"],
       },
       {
-        // Sin azul: el casco está pegado al mar, que lo es siempre.
-        id: "casco",
-        label: { en: "the hull", es: "el casco" },
-        labelAt: [{ x: 50, y: 77.5 }],
-        colors: ["cafe", "rojo", "amarillo", "naranja"],
+        id: "franjas",
+        label: { en: "the stripe and the roofs", es: "la franja y los tejados" },
+        labelAt: [
+          { x: 70.5, y: 12.3 },
+          { x: 70.5, y: 26.8, small: true },
+          { x: 70.5, y: 40.8 },
+          { x: 83.8, y: 50.6 },
+          { x: 68.2, y: 57.6 },
+        ],
+        colors: ["rojo", "terracota"],
+      },
+      {
+        id: "luz",
+        label: { en: "the sun and the lights", es: "el sol y las luces" },
+        labelAt: [
+          { x: 70.5, y: 8.8, small: true },
+          { x: 66.6, y: 18.2, small: true },
+          { x: 70.5, y: 18.2 },
+          { x: 74.4, y: 18.2, small: true },
+          { x: 29.9, y: 58.8 },
+          { x: 84.6, y: 58, small: true },
+        ],
+        colors: ["amarillo"],
       },
       {
         id: "mar",
         label: { en: "the sea", es: "el mar" },
-        labelAt: [{ x: 50, y: 88.1 }],
-        colors: ["azul"],
+        labelAt: [
+          { x: 32.2, y: 68.9 },
+          { x: 16.2, y: 75.6 },
+          { x: 23.2, y: 84.6 },
+          { x: 30.7, y: 90.8 },
+        ],
+        colors: ["azul", "turquesa"],
+      },
+      {
+        id: "rocas",
+        label: { en: "the rocks", es: "las rocas" },
+        labelAt: [
+          { x: 77.5, y: 72.1 },
+          { x: 63.1, y: 68.9 },
+          { x: 51, y: 76.4 },
+          { x: 87.7, y: 80.3 },
+          { x: 72.5, y: 86.9 },
+          { x: 45.5, y: 89.3 },
+        ],
+        colors: ["cafe", "morado"],
       },
     ],
   },
   {
-    id: "cohete",
-    level: 2,
-    name: { en: "Rocket", es: "Cohete" },
-    image: art("cohete"),
-    regions: [
-      {
-        id: "punta",
-        label: { en: "the nose", es: "la punta" },
-        labelAt: [{ x: 49.8, y: 15.4 }],
-        colors: ["rojo", "naranja", "azul"],
-      },
-      {
-        // Sin azul: la ventana, que va dentro, es azul siempre.
-        id: "cuerpo",
-        label: { en: "the body", es: "el cuerpo" },
-        labelAt: [{ x: 49, y: 71.3 }],
-        colors: ["rojo", "amarillo", "morado", "verde", "naranja"],
-      },
-      {
-        id: "ventana",
-        label: { en: "the window", es: "la ventana" },
-        labelAt: [{ x: 49.8, y: 45.1 }],
-        colors: ["azul"],
-      },
-      {
-        id: "aletas",
-        label: { en: "the fins", es: "las aletas" },
-        labelAt: [
-          { x: 26, y: 80.3 },
-          { x: 74, y: 80.7 },
-        ],
-        colors: ["rojo", "naranja", "azul", "verde", "morado"],
-      },
-      {
-        id: "base",
-        label: { en: "the base", es: "la base" },
-        labelAt: [{ x: 49.8, y: 90.8 }],
-        colors: ["naranja", "amarillo", "rojo"],
-      },
-    ],
-  },
-
-  // ─── Nivel 3: el primero numerado ─────────────────────────
-  {
-    // Las alas van de dos en dos porque una mariposa es simétrica: pedir el
-    // ala izquierda de un color y la derecha de otro no es ninguna mariposa.
-    id: "mariposa",
-    level: 3,
-    name: { en: "Butterfly", es: "Mariposa" },
-    image: art("mariposa"),
-    regions: [
-      {
-        id: "alas-arriba",
-        label: { en: "the top wings", es: "las alas de arriba" },
-        labelAt: [
-          { x: 26, y: 38.5 },
-          { x: 74, y: 38.5 },
-        ],
-        colors: ["azul", "morado", "naranja", "amarillo", "rosado", "rojo"],
-      },
-      {
-        id: "alas-abajo",
-        label: { en: "the bottom wings", es: "las alas de abajo" },
-        labelAt: [
-          { x: 26, y: 73.6 },
-          { x: 74, y: 73.6 },
-        ],
-        colors: ["azul", "morado", "naranja", "amarillo", "rosado", "rojo"],
-      },
-      {
-        // El cuerpo y la cabeza son dos espacios en la imagen y una sola cosa
-        // en la mariposa.
-        id: "cuerpo",
-        label: { en: "the body", es: "el cuerpo" },
-        labelAt: [
-          { x: 49.8, y: 53.3 },
-          { x: 49.8, y: 33.8 },
-        ],
-        colors: ["cafe"],
-      },
-    ],
-  },
-  {
-    id: "tren",
-    level: 3,
-    name: { en: "Train", es: "Tren" },
-    image: art("tren"),
-    regions: [
-      {
-        id: "cuerpo",
-        label: { en: "the body", es: "el cuerpo" },
-        labelAt: [{ x: 36.5, y: 49.8 }],
-        colors: ["rojo", "azul", "verde"],
-      },
-      {
-        id: "cabina",
-        label: { en: "the cabin", es: "la cabina" },
-        labelAt: [{ x: 76.4, y: 38.5 }],
-        colors: ["rojo", "azul", "amarillo", "verde"],
-      },
-      {
-        id: "chimenea",
-        label: { en: "the chimney", es: "la chimenea" },
-        labelAt: [{ x: 29.9, y: 30.7 }],
-        colors: ["cafe", "rojo"],
-      },
-      {
-        id: "ruedas",
-        label: { en: "the wheels", es: "las ruedas" },
-        labelAt: [
-          { x: 23.6, y: 62.3 },
-          { x: 49.4, y: 62.3 },
-          { x: 75.2, y: 62.3 },
-        ],
-        // Una rueda no es azul ni amarilla. La paleta no tiene negro —taparía
-        // el contorno— así que el café es el tono creíble que queda; el rojo
-        // se admite porque un tren de juguete sí las lleva pintadas.
-        colors: ["cafe", "rojo"],
-      },
-      {
-        id: "via",
-        label: { en: "the track", es: "la vía" },
-        labelAt: [{ x: 90, y: 73.6 }],
-        colors: ["cafe"],
-      },
-    ],
-  },
-
-  // ─── Nivel 4: cinco y seis zonas ──────────────────────────
-  {
-    id: "casa-grande",
+    id: "cactus",
     level: 4,
-    name: { en: "Big house", es: "Casa grande" },
-    image: art("casa-grande"),
+    name: { en: "Cacti on a shelf", es: "Cactus en la repisa" },
+    image: art("cactus"),
     regions: [
+      {
+        id: "cactus",
+        label: { en: "the cacti", es: "los cactus" },
+        labelAt: [
+          { x: 41.2, y: 42.8 },
+          { x: 57.6, y: 43.6 },
+          { x: 18.9, y: 37.7 },
+          { x: 85.4, y: 54.5 },
+          { x: 19.3, y: 53.3 },
+          { x: 67.8, y: 54.9 },
+        ],
+        colors: ["verde"],
+      },
+      {
+        id: "cactus-claro",
+        label: { en: "the light part of the cacti", es: "la parte clara de los cactus" },
+        labelAt: [
+          { x: 49.4, y: 45.1 },
+          { x: 27.9, y: 43.9 },
+          { x: 76.8, y: 55.7 },
+        ],
+        colors: ["turquesa"],
+      },
+      {
+        id: "flores",
+        label: { en: "the flowers and the pot patterns", es: "las flores y los dibujos" },
+        labelAt: [
+          { x: 50.2, y: 25.6 },
+          { x: 44.7, y: 26.8 },
+          { x: 18.6, y: 27.9, small: true },
+          { x: 54.9, y: 28.3 },
+          { x: 22.5, y: 28.7, small: true },
+          { x: 15, y: 29.5, small: true },
+          { x: 41.6, y: 29.5 },
+          { x: 76.8, y: 40.8 },
+          { x: 81.1, y: 42.8 },
+          { x: 72.5, y: 43.2 },
+          { x: 16.2, y: 70.9 },
+          { x: 77.1, y: 74.8 },
+        ],
+        colors: ["rosado", "rojo", "morado"],
+      },
+      {
+        id: "macetas",
+        label: { en: "the pots and the shelf", es: "las macetas y la repisa" },
+        labelAt: [
+          { x: 48.6, y: 61.5 },
+          { x: 27.9, y: 65.4 },
+          { x: 71.7, y: 68.6 },
+          { x: 49, y: 72.9 },
+          { x: 18.2, y: 77.5 },
+          { x: 49.8, y: 83 },
+          { x: 16.6, y: 88.9 },
+          { x: 83, y: 88.9 },
+        ],
+        colors: ["terracota", "cafe"],
+      },
+      {
+        id: "fondo",
+        label: { en: "the background", es: "el fondo" },
+        labelAt: [
+          { x: 41.6, y: 10 },
+          { x: 10.7, y: 22.1 },
+          { x: 87.3, y: 24 },
+          { x: 89.3, y: 38.9 },
+          { x: 9.6, y: 45.9 },
+          { x: 33.4, y: 54.1 },
+          { x: 30.3, y: 90.4 },
+        ],
+        colors: ["beige", "celeste", "lavanda"],
+      },
       {
         id: "sol",
-        label: { en: "the sun", es: "el sol" },
-        labelAt: [{ x: 20.5, y: 19.7 }],
+        label: { en: "the sun and its rays", es: "el sol y sus rayos" },
+        labelAt: [
+          { x: 27.9, y: 14.6 },
+          { x: 72.1, y: 14.6 },
+          { x: 63.5, y: 31.8 },
+          { x: 68.2, y: 90.4 },
+        ],
         colors: ["amarillo", "naranja"],
       },
-      {
-        id: "techo",
-        label: { en: "the roof", es: "el techo" },
-        labelAt: [{ x: 54.1, y: 38.1 }],
-        colors: ["rojo", "cafe", "naranja"],
-      },
-      {
-        // Sin azul: las ventanas, que van dentro, son azules siempre.
-        id: "pared",
-        label: { en: "the wall", es: "la pared" },
-        labelAt: [{ x: 43.9, y: 62.7 }],
-        colors: ["amarillo", "rosado", "verde", "naranja"],
-      },
-      {
-        id: "ventanas",
-        label: { en: "the windows", es: "las ventanas" },
-        labelAt: [
-          { x: 33, y: 72.5 },
-          { x: 75.6, y: 72.5 },
-        ],
-        colors: ["azul"],
-      },
-      {
-        id: "puerta",
-        label: { en: "the door", es: "la puerta" },
-        labelAt: [{ x: 54.1, y: 73.2 }],
-        colors: ["cafe", "rojo"],
-      },
     ],
   },
+  // ─── Nivel 5: unos 60 ───
   {
-    id: "camion",
-    level: 4,
-    name: { en: "Truck", es: "Camión" },
-    image: art("camion"),
-    regions: [
-      {
-        id: "caja",
-        label: { en: "the box", es: "la caja" },
-        labelAt: [{ x: 34.6, y: 40.8 }],
-        colors: ["rojo", "azul", "amarillo", "naranja", "verde"],
-      },
-      {
-        // Sin azul: la ventana, que va dentro, es azul siempre.
-        id: "cabina",
-        label: { en: "the cabin", es: "la cabina" },
-        labelAt: [{ x: 84.6, y: 51 }],
-        colors: ["rojo", "amarillo", "naranja", "verde"],
-      },
-      {
-        id: "ventana",
-        label: { en: "the window", es: "la ventana" },
-        labelAt: [{ x: 71.3, y: 37.3 }],
-        colors: ["azul"],
-      },
-      {
-        id: "ruedas",
-        label: { en: "the wheels", es: "las ruedas" },
-        labelAt: [
-          { x: 23.2, y: 67 },
-          { x: 76, y: 66.6 },
-        ],
-        // Las de un camión son neumáticos, no ruedas de juguete: solo café,
-        // que es lo más oscuro de la paleta. Va antes que `parte-de-abajo`,
-        // que también lo admite, así que el reparto le da el café a la rueda
-        // y a la otra zona le queda amarillo o rojo.
-        colors: ["cafe"],
-      },
-      {
-        id: "parte-de-abajo",
-        label: { en: "the bottom", es: "la parte de abajo" },
-        labelAt: [{ x: 50, y: 70.9 }],
-        colors: ["cafe", "amarillo", "rojo"],
-      },
-      {
-        id: "suelo",
-        label: { en: "the ground", es: "el suelo" },
-        labelAt: [{ x: 50, y: 79.1 }],
-        colors: ["cafe", "verde"],
-      },
-    ],
-  },
-
-  // ─── Nivel 5: los dibujos más grandes ─────────────────────
-  {
-    // Las franjas van en el orden del arcoíris y las nubes se quedan blancas,
-    // que es como son: en la paleta no hay blanco porque sobre el papel no se
-    // vería pintado.
-    // Los números de las franjas van repartidos por el arco, cada uno a una
-    // altura: una franja mide menos que una cifra y, uno junto a otro, se
-    // pisarían.
-    id: "arcoiris",
+    id: "ciudad",
     level: 5,
-    name: { en: "Rainbow", es: "Arcoíris" },
-    image: art("arcoiris"),
+    name: { en: "City at night", es: "Ciudad de noche" },
+    image: art("ciudad"),
     regions: [
       {
-        id: "banda-1",
-        label: { en: "the outside stripe", es: "la franja de afuera" },
-        labelAt: [{ x: 16.6, y: 57.2 }],
-        colors: ["rojo"],
+        id: "noche",
+        label: { en: "the night sky and the river", es: "el cielo de noche y el río" },
+        labelAt: [
+          { x: 51.4, y: 14.3 },
+          { x: 33, y: 15.4 },
+          { x: 70.1, y: 18.9 },
+          { x: 53.3, y: 34.2 },
+          { x: 30.3, y: 39.3 },
+          { x: 22.5, y: 66.2, small: true },
+          { x: 77.1, y: 67, small: true },
+          { x: 60.7, y: 80.3 },
+          { x: 9.6, y: 87.3 },
+          { x: 90.4, y: 87.7 },
+        ],
+        colors: ["azul", "morado"],
       },
       {
-        id: "banda-2",
-        label: { en: "the second stripe", es: "la segunda franja" },
-        labelAt: [{ x: 36.1, y: 42 }],
-        colors: ["naranja"],
-      },
-      {
-        id: "banda-3",
-        label: { en: "the third stripe", es: "la tercera franja" },
-        labelAt: [{ x: 63.5, y: 47.9 }],
+        id: "luna",
+        label: { en: "the moon and the lit buildings", es: "la luna y los edificios con luz" },
+        labelAt: [
+          { x: 61.5, y: 27.9 },
+          { x: 45.1, y: 39.6, small: true },
+          { x: 63.5, y: 62.7 },
+        ],
         colors: ["amarillo"],
       },
       {
-        id: "banda-4",
-        label: { en: "the inside stripe", es: "la franja de adentro" },
-        labelAt: [{ x: 67, y: 63.1 }],
-        colors: ["verde"],
+        id: "nubes",
+        label: { en: "the clouds and the water", es: "las nubes y el agua" },
+        labelAt: [
+          { x: 22.9, y: 25.2 },
+          { x: 81.8, y: 27.9 },
+          { x: 11.1, y: 36.9 },
+          { x: 87.3, y: 40.8 },
+          { x: 28.7, y: 67.8, small: true },
+          { x: 16.2, y: 68.9 },
+          { x: 71.7, y: 68.6, small: true },
+          { x: 83, y: 68.9, small: true },
+          { x: 33.8, y: 69.3 },
+          { x: 67.4, y: 69.7, small: true },
+          { x: 87.7, y: 71.3 },
+          { x: 11.1, y: 71.3, small: true },
+          { x: 15.4, y: 79.9 },
+          { x: 84.2, y: 80.3 },
+          { x: 47.5, y: 87.3 },
+        ],
+        colors: ["celeste", "lavanda"],
       },
       {
-        id: "sol",
-        label: { en: "the sun", es: "el sol" },
-        labelAt: [{ x: 80.3, y: 20.1 }],
-        colors: ["amarillo", "naranja"],
+        id: "edificios",
+        label: { en: "the buildings", es: "los edificios" },
+        labelAt: [
+          { x: 39.6, y: 44.3 },
+          { x: 17.4, y: 47.9 },
+          { x: 60.7, y: 42.8 },
+          { x: 79.9, y: 49.4 },
+          { x: 30.3, y: 53.7 },
+          { x: 51.4, y: 59.6 },
+          { x: 67.4, y: 56.1 },
+          { x: 6.1, y: 61.1, small: true },
+          { x: 93.6, y: 63.1, small: true },
+        ],
+        colors: ["terracota", "rosado"],
       },
       {
-        id: "suelo",
-        label: { en: "the hill", es: "la colina" },
-        labelAt: [{ x: 44.7, y: 86.9 }],
-        colors: ["verde"],
+        id: "edificios-claros",
+        label: { en: "the light buildings", es: "los edificios claros" },
+        labelAt: [
+          { x: 42, y: 35 },
+          { x: 45.9, y: 55.3 },
+          { x: 24.4, y: 49.4 },
+          { x: 56.8, y: 56.8 },
+          { x: 72.9, y: 51.8 },
+          { x: 10.7, y: 57.2 },
+          { x: 36.5, y: 58 },
+          { x: 88.1, y: 58.4 },
+        ],
+        colors: ["turquesa", "beige"],
+      },
+      {
+        id: "puente",
+        label: { en: "the bridge", es: "el puente" },
+        labelAt: [
+          { x: 22.1, y: 57.2 },
+          { x: 77.1, y: 58 },
+          { x: 34.6, y: 65, small: true },
+          { x: 9.6, y: 67.8 },
+          { x: 67, y: 65.8, small: true },
+          { x: 86.5, y: 65.4 },
+          { x: 48.6, y: 73.2, small: true },
+          { x: 33, y: 73.6, small: true },
+          { x: 63.9, y: 73.6, small: true },
+          { x: 22.1, y: 76 },
+          { x: 77.9, y: 76.4 },
+          { x: 10.4, y: 75.2, small: true },
+          { x: 90, y: 75.6, small: true },
+          { x: 27.9, y: 78.7 },
+          { x: 71.7, y: 79.5 },
+        ],
+        colors: ["rojo", "cafe"],
       },
     ],
   },
   {
-    // Las tres torres son una sola zona porque son de la misma piedra; los
-    // techos, en cambio, pueden ser cada uno de su color, como en los cuentos.
-    id: "castillo",
+    id: "koi",
     level: 5,
-    name: { en: "Castle", es: "Castillo" },
-    image: art("castillo"),
+    name: { en: "Koi and water lilies", es: "Koi y nenúfares" },
+    image: art("koi"),
     regions: [
       {
-        id: "techo-izq",
-        label: { en: "the left roof", es: "el techo de la izquierda" },
-        labelAt: [{ x: 22.1, y: 35.7 }],
-        colors: ["rojo", "azul", "morado", "rosado"],
-      },
-      {
-        id: "techo-centro",
-        label: { en: "the middle roof", es: "el techo del medio" },
-        labelAt: [{ x: 49.8, y: 24.8 }],
-        colors: ["rojo", "azul", "morado", "rosado"],
-      },
-      {
-        id: "techo-der",
-        label: { en: "the right roof", es: "el techo de la derecha" },
-        labelAt: [{ x: 77.5, y: 35.7 }],
-        colors: ["rojo", "azul", "morado", "rosado"],
-      },
-      {
-        id: "torres",
-        label: { en: "the towers", es: "las torres" },
+        id: "agua",
+        label: { en: "the dark water", es: "el agua oscura" },
         labelAt: [
-          { x: 22.5, y: 56.4 },
-          { x: 48.6, y: 49 },
-          { x: 76.8, y: 56.8 },
+          { x: 10, y: 10 },
+          { x: 91.6, y: 8.4 },
+          { x: 46.7, y: 21.3 },
+          { x: 6.8, y: 31.4 },
+          { x: 88.9, y: 52.1 },
+          { x: 10, y: 56.4 },
+          { x: 4.9, y: 80.7, small: true },
+          { x: 90, y: 90.4 },
         ],
-        colors: ["amarillo", "naranja", "rosado"],
+        colors: ["azul", "turquesa"],
       },
       {
-        id: "puerta",
-        label: { en: "the gate", es: "la puerta" },
-        labelAt: [{ x: 49.8, y: 70.9 }],
-        colors: ["cafe"],
+        id: "agua-clara",
+        label: { en: "the light water", es: "el agua clara" },
+        labelAt: [
+          { x: 48.6, y: 8.4 },
+          { x: 12.3, y: 22.5 },
+          { x: 93.9, y: 24.8 },
+          { x: 42.8, y: 36.5 },
+          { x: 10, y: 40.4 },
+          { x: 93.6, y: 43.9 },
+          { x: 15, y: 65.8 },
+          { x: 86.9, y: 77.1 },
+          { x: 5.7, y: 94.3, small: true },
+        ],
+        colors: ["celeste"],
       },
       {
-        id: "suelo",
-        label: { en: "the grass", es: "el pasto" },
-        labelAt: [{ x: 50, y: 88.5 }],
+        id: "manchas",
+        label: { en: "the patches and the fins", es: "las manchas y las aletas" },
+        labelAt: [
+          { x: 27.5, y: 17 },
+          { x: 34.6, y: 27.5 },
+          { x: 21.7, y: 41.6 },
+          { x: 42, y: 44.7 },
+          { x: 51, y: 52.9 },
+          { x: 32.2, y: 54.1 },
+          { x: 78.7, y: 63.5 },
+          { x: 48.2, y: 66.2 },
+          { x: 68.2, y: 71.7 },
+          { x: 47.1, y: 78.7 },
+          { x: 52.1, y: 86.1 },
+        ],
+        colors: ["naranja", "rojo"],
+      },
+      {
+        id: "cuerpo",
+        label: { en: "the body and the inner petals", es: "el cuerpo y los pétalos de dentro" },
+        labelAt: [
+          { x: 37.3, y: 18.6 },
+          { x: 74.8, y: 18.6 },
+          { x: 78.7, y: 24 },
+          { x: 70.5, y: 24.8 },
+          { x: 18.6, y: 44.3 },
+          { x: 24.4, y: 56.1 },
+          { x: 40, y: 49 },
+          { x: 37.3, y: 61.9 },
+          { x: 71.7, y: 66.6 },
+          { x: 70.1, y: 61.5 },
+          { x: 53.7, y: 70.5 },
+          { x: 59.6, y: 75.2 },
+          { x: 20.1, y: 77.5 },
+          { x: 16.6, y: 81.4 },
+          { x: 23.2, y: 81.4 },
+          { x: 43.6, y: 84.6 },
+        ],
+        colors: ["beige", "amarillo"],
+      },
+      {
+        id: "flores",
+        label: { en: "the water lilies", es: "los nenúfares" },
+        labelAt: [
+          { x: 74.4, y: 10 },
+          { x: 83.8, y: 13.5 },
+          { x: 65.8, y: 15.8 },
+          { x: 90, y: 20.9 },
+          { x: 59.2, y: 21.7 },
+          { x: 85, y: 31.4 },
+          { x: 65, y: 31.8 },
+          { x: 19.7, y: 70.5 },
+          { x: 13.1, y: 73.2 },
+          { x: 27.1, y: 73.6 },
+          { x: 9.2, y: 80.3 },
+          { x: 31.1, y: 80.7 },
+          { x: 12.7, y: 87.7 },
+          { x: 29.1, y: 88.1 },
+        ],
+        colors: ["rosado", "lavanda"],
+      },
+      {
+        id: "hojas",
+        label: { en: "the lily pads", es: "las hojas del nenúfar" },
+        labelAt: [
+          { x: 85.4, y: 40.4 },
+          { x: 53.7, y: 38.5 },
+          { x: 72.9, y: 40.4 },
+          { x: 12.3, y: 93.2 },
+          { x: 34.6, y: 93.2 },
+          { x: 20.5, y: 92.4 },
+        ],
         colors: ["verde"],
       },
     ],
@@ -1081,11 +1528,29 @@ export function shuffleColoringItems<T>(items: readonly T[]): T[] {
   return result;
 }
 
+/** Un espacio cerrado del dibujo: un pedazo de una zona, que se pinta por su cuenta. */
+export type ColoringSpace = ColoringRegion & { regionIndex: number };
+
 /**
- * Una zona ya repartida: además de su dibujo, el color que le toca y el
- * número con el que se pide en los escalones numerados.
+ * Los espacios de una lámina, uno por cada punto de sus zonas.
+ *
+ * Una zona agrupa lo que va del mismo color, y puede tener diez pedazos. Pintar
+ * y medir se hace pedazo a pedazo: con la zona entera como unidad, los números ya
+ * pintados seguirían a la vista hasta acabar el último.
  */
-export type ColoringTask = ColoringRegion & {
+export function coloringSpaces(picture: ColoringPicture): ColoringSpace[] {
+  return picture.regions.flatMap((region, regionIndex) =>
+    region.labelAt.map((point, piece) => ({
+      ...region,
+      id: `${region.id}-${piece + 1}`,
+      labelAt: [point],
+      regionIndex,
+    })),
+  );
+}
+
+/** Un espacio ya repartido: el color que le toca y el número con el que se pide. */
+export type ColoringTask = ColoringSpace & {
   colorId: ColorId;
   /** 1..n, el mismo número que lleva su color en la paleta. */
   key: number;
@@ -1093,7 +1558,6 @@ export type ColoringTask = ColoringRegion & {
 
 export type ColoringRound = {
   picture: ColoringPicture;
-  mode: ColoringMode;
   /** La paleta de esta ronda, en el orden en que se enseña. */
   palette: ColorId[];
   tasks: ColoringTask[];
@@ -1118,7 +1582,7 @@ export function buildColoringRound(
   picture: ColoringPicture,
   level: ColoringLevel,
 ): ColoringRound {
-  const { mode, paletteSize } = COLORING_LEVELS[level];
+  const { paletteSize } = COLORING_LEVELS[level];
 
   const used = new Set<ColorId>();
   let previous: ColorId | null = null;
@@ -1141,13 +1605,12 @@ export function buildColoringRound(
     ...spare.slice(0, Math.max(0, paletteSize - used.size)),
   ]);
 
-  const tasks = picture.regions.map((region, index) => ({
-    ...region,
-    colorId: chosen[index],
-    key: palette.indexOf(chosen[index]) + 1,
-  }));
+  const tasks = coloringSpaces(picture).map((space) => {
+    const colorId = chosen[space.regionIndex];
+    return { ...space, colorId, key: palette.indexOf(colorId) + 1 };
+  });
 
-  return { picture, mode, palette, tasks };
+  return { picture, palette, tasks };
 }
 
 /** Las láminas de una sesión, al azar y sin repetir dentro de la sesión. */
@@ -1156,6 +1619,37 @@ export function buildColoringSession(level: ColoringLevel): ColoringRound[] {
   return available
     .slice(0, COLORING_PICTURES_PER_SESSION)
     .map((picture) => buildColoringRound(picture, level));
+}
+
+/**
+ * Cuánto puede fallar el dedo al empezar un trazo, en el lienzo de 100. Hay
+ * espacios de tres unidades de ancho —diez píxeles en un teléfono—, y tocar la
+ * línea o el de al lado no puede contar como elegir mal el color.
+ */
+export const COLORING_TOUCH_SLACK = 3;
+
+/**
+ * El espacio que se quiso tocar: el sin terminar que lleva el color elegido y
+ * tiene algún punto a menos de `COLORING_TOUCH_SLACK`. `null` si no hay ninguno.
+ */
+export function coloringSpaceNear(
+  point: ColoringPoint,
+  samples: readonly (readonly ColoringPoint[])[],
+  wanted: (index: number) => boolean,
+): number | null {
+  let best: number | null = null;
+  let nearest = COLORING_TOUCH_SLACK;
+  samples.forEach((space, index) => {
+    if (!wanted(index)) return;
+    for (const sample of space) {
+      const distance = Math.hypot(sample.x - point.x, sample.y - point.y);
+      if (distance <= nearest) {
+        nearest = distance;
+        best = index;
+      }
+    }
+  });
+  return best;
 }
 
 /**

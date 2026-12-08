@@ -153,10 +153,10 @@ export default function LandingClient() {
 }
 
 /**
- * El panal de la portada: siete fichas con lo que se aprende dentro.
+ * El panal de la portada: siete fichas con lo que se juega dentro.
  *
- * Son los dibujos de los hexágonos reales —colores, números, lugares, palabras,
- * trazos— colocados en la misma retícula que el panal de `/explore`: filas que
+ * Son los dibujos de los hexágonos reales —palabras, memoria, atención y
+ * viajes— colocados en la misma retícula que el panal de `/explore`: filas que
  * se solapan a tres cuartos de altura y corridas media ficha. Así la portada
  * enseña la forma de la aplicación antes de entrar en ella.
  *
@@ -166,7 +166,7 @@ export default function LandingClient() {
  */
 function HoneycombArt({ label }: { label: string }) {
   const cells = (
-    ["colores", "numeros", "lugares", "tracing", "search", "memory", "visual"] as const
+    ["bridge", "search", "visual", "memory", "scramble", "typing", "lugares"] as const
   ).map(hexagonImage);
 
   return (

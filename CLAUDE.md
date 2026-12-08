@@ -16,10 +16,14 @@ tienda. **No es una aplicación infantil y no se presenta como tal**: ni el READ
 de tienda, ni la interfaz, ni este documento hablan de niños, padres o colegios. Se dice "quien
 juega" o "quien aprende". La interfaz es amable, clara y alentadora para que sea intuitiva desde
 el primer toque, al estilo de Duolingo: sesiones cortas, una tarea a la vez, respuesta inmediata,
-estrellas y escalones que se abren. Amable no quiere decir infantil. Dos cosas del código son
-anteriores a esta decisión y hay que resolverlas antes de que el modelo llegue a una base de
-datos: las claves de grado de `grade.ts` (`pre-k` a `grade-3`) y un banco de preguntas pensado en
-origen para edades tempranas (contar manzanas, nombrar colores). Cuando haya cuentas, son de
+estrellas y escalones que se abren. Amable no quiere decir infantil: **lo
+que decide es el contenido, no el juego**. Colorear o unir parejas lo hace cualquier adulto; contar
+manzanas o "es donde está tu camita" no. El 2026-12-08 se reescribieron las lecciones, las pistas,
+las frases y la portada con ese criterio, y todo contenido nuevo lo sigue: temas de la vida adulta
+(viajes, trabajo, cocina, cultura), nada de diminutivos, onomatopeyas, colegio ni personajes de
+cuento. Ese mismo día se cambiaron las láminas y el icono de Colorear.
+Queda pendiente quitar las claves de grado de `grade.ts` (`pre-k` a `grade-3`), antes de que el
+modelo llegue a una base de datos. Cuando haya cuentas, son de
 quien juega: no hay cuenta de adulto con perfiles infantiles colgando.
 
 Comandos: `npm run dev`, `npm run build` (valida tipos), `npm start`, `npm run lint`,
@@ -189,7 +193,7 @@ src/lib/
   gameEngine.ts         Selección de pregunta + dificultad adaptativa (categorías)
   visualGame.ts         Lógica pura de Agilidad visual
   memoryGame.ts         Banco, tablero y estadísticas de Parejas
-  tracingGame.ts        Caminos, tolerancia, estrellas y banco de Trazos
+  tracingGame.ts        Caminos, tolerancia, estrellas y banco de Pulso (antes Trazos)
   coloringGame.ts       Láminas, zonas sacadas de la imagen y colores de verdad de Colorear
   wordBridge.ts         Parejas de idiomas, frases y escalones de Puente de palabras (Plus)
   typingGame.ts         Lógica pura de Type Rush
@@ -236,35 +240,25 @@ src/lib/
   suelta a propósito: el `<title>` lo renderiza Next **dentro del `<body>`**, no en el head, y lo
   vuelve a aplicar en cualquier re-render —abrir el menú de ajustes bastaba para devolver la
   pestaña al inglés—. No sustituirlo por un `document.title =` a secas.
-- **Una opción nunca lleva escrita su respuesta**: por eso `QuestionOption.label` es opcional.
-  Un "4" debajo de cuatro manzanas convierte "¿cuál grupo tiene más?" en leer cifras, y un
-  "Verde" debajo del círculo verde convierte "toca el círculo verde" en leer palabras: en los
-  dos casos la etiqueta se omite y el dibujo es toda la opción. Donde el nombre **no** es la
-  respuesta sí se escribe, porque entonces enseña vocabulario ("Manzana" cuando se pregunta el
-  color, "Casa" cuando se pregunta dónde duermes). Si la opción no trae ni `imageSrc` ni
-  `emoji`, la etiqueta es lo único que hay que pintar —el numeral— y es obligatoria.
-  `validate:content` comprueba las tres cosas, y también que el inglés no ponga etiqueta donde
-  el español no la pone: sería regalarle la respuesta a quien juega en inglés.
-- **Los dibujos de las preguntas son propios**, en `public/art/<categoría>/`, y se enlazan con
-  `QuestionOption.imageSrc`, que lleva el **nombre de archivo con su extensión** porque no
-  todos son del mismo tipo. El emoji se quedó donde sirve —los números, porque contar manzanas
-  no depende del tono— y se fue de donde no: **Colores**, porque cada sistema dibuja sus emoji y
-  una lección que enseña colores no puede dejar el color en manos de la fuente del teléfono
-  (🌼 es amarillo en iOS y blancuzco en otros, y se llamaba "margarita blanca"); y **Lugares**,
-  porque no hay emoji de granja ni de selva y se usaban 🚜 y 🌳, así que a "dónde viven las
-  vacas y las gallinas" se respondía con un tractor. Dentro de una pregunta no se mezclan
-  dibujo y emoji: se ven como dos juegos distintos.
-- **Dos tipos de dibujo, y la razón no es estética**. Lo único que sigue siendo **SVG**
-  escrito a mano son las treinta figuras geométricas de Colores —círculo, cuadrado y corazón
-  en diez colores—: son primitivas, pesan nada, y el vector es lo que garantiza que el rojo
-  que se enseña sea exactamente el rojo que se pregunta; una imagen daría un rojo aproximado
-  y distinto en cada una. Todo lo demás —los catorce objetos de Colores y los once lugares—
-  son **PNG de 384 px**, ilustraciones generadas, porque un flamenco o una escuela escritos
-  con coordenadas a mano no parecen un flamenco ni una escuela; los primeros intentos
-  parecían cualquier otra cosa. Al sustituir uno: mantener el nombre de archivo, fondo
-  transparente, recortar el margen y reescalar a 384 px con el dibujo ocupando el 92% del
-  lado largo —si no, los objetos altos y estrechos (el flamenco, la zanahoria) se ven mucho
-  más pequeños que los redondos puestos al lado—.
+- **Las tres lecciones son Viajes, Cálculo mental y Tonos**, y Trazos se llama **Pulso** (Steady
+  Hand). Por dentro conservan sus ids y direcciones de siempre (`lugares`, `numeros`, `colores`,
+  `tracing`; `?hexagon=places`, `numbers`, `colors`): con ellos está guardado el progreso y hay
+  enlaces vivos. No renombrarlos.
+- **Una opción nunca lleva escrita su respuesta**: por eso `QuestionOption.label` es opcional. Un
+  "Turquesa" debajo del turquesa convierte "¿cuál es turquesa?" en leer palabras, así que se omite.
+  Donde el nombre **no** es la respuesta sí se escribe ("Desierto", cuando se pregunta por el
+  Sahara). Sin `imageSrc`, la etiqueta es la respuesta —una cifra, un país— y es obligatoria. Las
+  cifras, precios y horas no se traducen. `validate:content` lo comprueba, y también que el inglés no
+  ponga etiqueta donde el español no la pone.
+- **Una pregunta lleva tres opciones en el nivel 1 y cuatro en el 2 y el 3**, nunca dos: se dan dos
+  intentos y acertar estaría garantizado. Lo que sube con el nivel es lo que hay que saber. Los datos
+  de Viajes se comprueban antes de escribirlos, y se evitan los que cambian o se discuten.
+- **Los dibujos de las preguntas son propios**, en `public/art/`: cada sistema dibuja sus emoji, y una
+  lección de tonos no puede dejar el color en manos de la fuente del teléfono. Los **colores** son SVG
+  escritos a mano, para que el tono que se pregunta sea exactamente el que se ve; los **cinco
+  paisajes** son PNG de 384 px con fondo transparente y el dibujo al 92% del lado largo. Los paisajes
+  son las respuestas falsas unos de otros, así que uno nuevo se revisa en pareja con los demás. Dos
+  tonos de la misma pregunta tienen que distinguirse sin duda: nunca coral junto a salmón.
 - **Las fichas del panal tienen su propio dibujo**, en `public/art/hexagons/`, y es un estilo
   distinto a propósito: iconos planos, no ilustraciones pintadas. Una ficha es un icono que se
   reconoce de lejos y a 60 px; una opción de pregunta es un objeto que hay que mirar. Derivan
@@ -286,32 +280,22 @@ src/lib/
   rayas y vitrina, casa de una planta con tejado rojo, granja con granero y vaca; selva
   espesa frente a parque con columpios; desierto sin una gota de agua frente a playa. Un
   lugar nuevo se revisa **en pareja con sus distractores**, no suelto.
-- **Colorear crece cambiando de mecánica, no de tamaño**: los escalones 1 y 2 dicen en voz
-  alta qué zona pintar y de qué color, y van zona por zona, así que no piden leer ni cifras ni
-  palabras; del 3 al 5 cada zona lleva un número, la paleta dice qué color es cada
-  número y se pinta en el orden que se quiera. Es un solo juego con dos formas de pedir lo
-  mismo, y es lo que hace que los cinco escalones sean cinco cosas distintas.
-- **En Colorear se piden los colores de la realidad.** Cada zona declara en `colors` los
-  que puede llevar —las hojas, verdes; el tronco, café; el mar, azul; el arcoíris, en su
-  orden— y al empezar cada ronda se elige entre ellos, prefiriendo uno que no lleve
-  todavía ninguna otra zona y, si no queda, evitando el de la zona anterior salvo que la
-  realidad lo pida (el tallo y la hoja). "Pinta las hojas de amarillo" no enseña nada: el
-  color se aprende junto con lo que lleva ese color. Lo que puede ser de cualquier color
-  —una pared, una vela, un pez— sigue variando, y por eso doce láminas bastan. Lo que en
-  la realidad va igual es **una sola zona con varios pedazos** (las alas de arriba de la
-  mariposa, las ventanas de la casa, las ruedas, las torres del castillo): pedirlas de dos
-  colores no es ninguna mariposa. Las nubes del arcoíris no son zona y se quedan blancas,
-  que es lo que son; la paleta no tiene blanco ni negro a propósito. Al escribir una zona
-  hay que mirar la de al lado: la pared que rodea unas ventanas azules no lleva azul. El
-  escalón no elige colores sino cuántas fichas hay (`paletteSize`): si la lámina usa menos,
-  se completan con colores que no pinta nadie, y nunca pasan de seis
-  (`COLORING_MAX_SWATCHES`), que son las que caben en una fila de 375 px.
-  Las zonas cuyo color **no es cuestión de gusto** están escritas en `COHERENT_COLORS`, en
-  `check:coloring`: las hojas verdes, el mar azul, las ventanas azules, la vía y el cuerpo de
-  la mariposa café, el arcoíris en su orden. Ahí entra lo que la realidad decide, no lo que
-  elige quien juega; una pared o el cuerpo de un cohete **no** van en esa tabla, porque ahí
-  elegir es justo lo que se practica. Si una zona de esas se renombra, la comprobación falla
-  en vez de dejar de mirar en silencio.
+- **Colorear es pintar por números, en los cinco escalones.** Cada espacio lleva un número, la
+  paleta dice qué color es cada uno y se pinta en el orden que se quiera. Lo que crece es el
+  dibujo: de unos 25 espacios en el 1 a unos 60 en el 5, y `check:coloring` comprueba que ninguno
+  se salte el orden. Hubo un modo hablado ("pinta las hojas de verde") y se quitó: era de
+  preescolar.
+- **Una zona es un color; un espacio es lo que se pinta.** La lámina agrupa en zonas lo que va del
+  mismo color —las hojas, el cielo, el puente—, seis como mucho (`COLORING_MAX_SWATCHES`, las fichas
+  que caben en 375 px). `coloringSpaces` las parte en espacios, uno por punto de `labelAt`, y cada
+  uno se termina por su cuenta: así su número desaparece al pintarlo. Cada zona declara en `colors`
+  los que tienen sentido para ella y al empezar se elige uno que no lleve ninguna otra; las listas
+  tienen que dejar siempre uno libre. Los que no son cuestión de gusto (hojas verdes, mar azul, luna
+  amarilla) están en `COHERENT_COLORS`, en `check:coloring`.
+- **El dedo no tiene que apuntar fino.** Hay espacios de diez píxeles de ancho en un teléfono, así
+  que al empezar un trazo `coloringSpaceNear` busca el espacio del color elegido que haya al alcance
+  (`COLORING_TOUCH_SLACK`): tocar la línea o el de al lado no cuenta como error. En los espacios
+  estrechos el punto lleva `small` y su número va más pequeño.
 - **En Colorear se pinta arrastrando, con el grosor que se elija.** Un toque que
   rellenaba la zona entera convertía colorear en señalar, que es lo que ya hacen las
   lecciones de preguntas: ahora la mano trabaja, como en Trazos pero sin la exigencia de
@@ -343,9 +327,10 @@ src/lib/
   pegadas al contorno**. Hubo una versión que en vez de mirar la tinta apartaba la siembra una
   distancia fija del borde (`COLORING_SAMPLE_MARGIN`, 1,2): esa franja sin medir era justo la
   que se quedaba blanca —unos 5 px— al darse la zona por hecha, que es el mismo fallo que el
-  relleno automático tapaba. El paso (`COLORING_SAMPLE_STEP`) es otra cosa: decide **qué hueco
-  se cuela** entre dos puntos, y por eso es 1 y no 2; con 2 se colaba una franja de unos 7 px.
-  Más fino que la celda de `COLORING_GRID` no mediría pintura sino la escalera del borde.
+  relleno automático tapaba. El paso (`COLORING_SAMPLE_STEP`) decide **qué hueco se cuela** entre
+  dos puntos, y por eso es una celda de `COLORING_GRID`: con 1 quedaban rayas blancas en los espacios
+  estrechos. Y **el primer toque se dibuja como un punto**: un trazo de longitud cero no se pinta, y un
+  espacio pequeño se daba por hecho quedándose en blanco.
   El umbral sigue viviendo por nivel en `COLORING_LEVELS`, aunque hoy valga lo mismo en los
   cinco, para que ablandar los de abajo sea cambiar un número. Lo que sí cambia al subir es
   que del 4 en adelante no hay pincel grueso, que con dos pasadas tapaba casi cualquier zona.
@@ -367,28 +352,20 @@ src/lib/
   activar una zona con el teclado la pinta entera y el juego sigue siendo jugable con lector
   de pantalla. La zona enfocable se marca con un velo de relleno y no con contorno: es una
   pila de franjas de la rejilla, y su contorno dibujaría cada franja.
-- **Las láminas de Colorear son páginas de colorear, y las zonas salen de la imagen.** Son
-  PNG en `public/art/coloring/` con el `id` de la lámina por nombre: tinta negra sobre
-  transparente, cuadrados, a 1024 px y recortados con un 4 % de margen. Antes eran caminos
-  SVG escritos a mano y un árbol era un óvalo sobre un rectángulo. Al cargar cada lámina el
-  cliente lee la tinta en una rejilla de 256 (`COLORING_GRID`) y `coloringRegionCells` hace
-  el resto, sin DOM: cada zona es el espacio cerrado que contiene alguno de sus puntos
-  `labelAt`, crece dos celdas bajo la línea para que no quede un hilo blanco, y lo que no
-  contiene ningún punto es fondo. Los mismos puntos son donde se pinta el número, uno por
-  pedazo, y van en el punto más hondo de cada uno, no en el centro de su caja: en una banda
-  del arcoíris el centro cae en el hueco del arco. Si un punto cae en la línea o dos zonas
-  comparten espacio —una línea con un hueco—, el juego lo avisa en la consola. **Al
-  encargar una lámina** hay que pedir contornos cerrados, una línea donde se tocan dos
-  partes ("la prueba del bote de pintura") y nada de detalles interiores, porque cada
-  espacio cerrado es una zona; y revisarla con sus puntos antes de subirla. `validate:content`
-  comprueba que la imagen exista, que haya puntos y que estén dentro del lienzo, pero no
-  puede leer la imagen.
-- **Los colores que se enseñan no son los de la marca**: la paleta de la interfaz es pastel
-  (`sky` es un celeste, `coral` un salmón) y sirve para la interfaz. Los dibujos de la
-  categoría Colores usan colores plenos y canónicos, que viven en los propios SVG. Enseñar
-  "azul" con `sky` y preguntarlo con el azul fuerte son dos azules distintos para quien está
-  aprendiendo cuál es cuál; por eso el ejemplo de la introducción enseña el mismo archivo que
-  la lección en vez de un cuadro con una clase de Tailwind.
+- **Las láminas de Colorear son para adultos, con aire de vitral, y los espacios salen de la
+  imagen.** Son PNG en `public/art/coloring/` con el `id` por nombre: tinta oscura sobre transparente,
+  cuadrados, a 1024 px y con un 4 % de margen. Al cargar cada una, el cliente lee la tinta en una
+  rejilla de 256 (`COLORING_GRID`) y `coloringRegionCells` hace el resto, sin DOM: cada espacio es el
+  hueco cerrado que contiene su punto de `labelAt`, crece dos celdas bajo la línea para que no quede un
+  hilo blanco, y lo que no contiene ningún punto es fondo. El punto va en el sitio más lejos de las
+  líneas. Si cae en la línea o dos espacios comparten hueco, el juego lo avisa en la consola.
+  **Al encargar una lámina** hay que pedir líneas de grosor uniforme, todo cerrado (un marco lo
+  resuelve), ningún relleno negro y espacios grandes; con más de 65 espacios ya no se pinta en un
+  teléfono. Los puntos no se escriben a mano: se sacan de la imagen buscando los huecos, y se revisa
+  una muestra pintada antes de subirla. Las de hoy se generaron con ChatGPT el 2026-12-08.
+- **Los colores que se enseñan no son los de la marca**: la paleta de la interfaz es pastel (`sky` es
+  un celeste, `coral` un salmón) y sirve para la interfaz. Los de Tonos viven en sus propios SVG, y por
+  eso el ejemplo de la introducción enseña el mismo archivo que la lección.
 - **Lógica pura separada de la UI**: constantes, generación de rondas y cálculo de stats van en
   `src/lib/<juego>.ts`; el componente cliente solo orquesta fases y render.
 - **Máquina de fases**: los juegos usan `type Phase = "intro" | "playing" | "results"`
@@ -632,6 +609,13 @@ src/lib/
   `manifest.ts`. Y por `trailingSlash`, allí `usePathname()` devuelve `/explore/`: toda
   comparación con una dirección de `routes.ts` pasa por `normalizePath`. Sin eso la app de tienda
   salía sin cabecera ni barra inferior, y en la web no se notaba.
+- **Lo que se sube a Google Play va firmado con una clave que no está en el repositorio.** Vive en
+  `~/.bintuitive` (`upload-key.jks` y `signing.properties`, con la contraseña) y la crea una sola vez
+  quien la guarda, con `node scripts/createUploadKey.cjs`. Nunca leer, enseñar ni copiar esos dos
+  archivos. En un computador nuevo se copian a mano; sin ellos todo compila, pero la versión de
+  publicación sale sin firmar y Google la rechaza. El archivo que se sube sale de `npm run app:sync`
+  y `gradlew bundleRelease` (desde `android/`), en `android/app/build/outputs/bundle/release/`.
+  **Cada subida necesita un `versionCode` mayor** que la anterior, en `android/app/build.gradle`.
 - **El gesto Atrás de Android lo contesta la página** (`backGesture.ts`, `BackGesture` y
   `MainActivity.java`; sin plugin). Primero lo que esté abierto encima, que se apunta con
   `useBackHandler`: los paneles con `useFocusTrap` ya lo traen, una partida pregunta si se quiere

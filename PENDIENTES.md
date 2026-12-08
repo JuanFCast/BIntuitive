@@ -11,10 +11,12 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
 - [ ] **Perfil de pagos en Google Play Console** (Manage account → Play apps settings → Payments
       profile). Ya existe, a nombre de AUM Creative Specialists LLC. Falta:
       - [x] Añadir la cuenta bancaria ("Add payment method"). (8 de diciembre de 2026)
-      - [ ] Confirmar el importe del depósito de prueba de Google cuando llegue al banco, y mirar que
-            el titular de la cuenta sea la empresa.
+      - [x] Cuenta bancaria aceptada: figura como principal y sin avisos. (8 de diciembre de 2026)
+      - [ ] Comprobar que el titular escrito en Google coincide con el del banco: pone "Aum Developer"
+            y el perfil es de AUM Creative Specialists LLC.
       - [ ] Inscribirse en la comisión del 15 % ("Manage account group").
-      - [ ] Comprobar en "Manage settings" si pide datos fiscales.
+      - [ ] Rellenar los datos fiscales de la empresa ("Manage settings" → "United States tax info"):
+            están vacíos.
 - [ ] **Cuenta de AdMob** (gratis), para los anuncios. Creada con `aumdevel@gmail.com`; Google aún
       tiene que aprobarla.
       - [x] Añadir la app de Android y crear el bloque intersticial "Fin de partida". (8 de diciembre
@@ -80,8 +82,22 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
             (6 de diciembre de 2026)
       - [ ] Copiarlo todo en Google Play Console y crear la cuenta de prueba para quien revisa.
       - [ ] App Store.
+- [ ] **Adaptar el contenido a adultos**, antes de publicar. Google puede rechazar una app para mayores de
+      18 que parezca infantil, y en Estados Unidos cuenta el contenido, no lo que digan los Términos. Los
+      juegos se quedan; cambian los temas, las palabras y los dibujos.
+      - [x] Lecciones nuevas (Viajes, Cálculo mental, Tonos), Trazos pasa a Pulso, pistas, frases y
+            portada. (8 de diciembre de 2026)
+      - [x] Once láminas nuevas de Colorear, su icono, y pintar por números desde el primer nivel.
+            (8 de diciembre de 2026)
+      - [ ] Rehacer las capturas de Google Play.
+      - [ ] Quitar las claves de grado escolar (`pre-k` a `grade-3`, en `src/lib/grade.ts`).
 - [ ] **Subir la app a Pruebas internas de Google Play**, con la pieza de pagos ya dentro: Google la
       pide para poder crear la suscripción.
+      - [x] Versión de publicación firmada, probada en el emulador con una clave temporal.
+            (8 de diciembre de 2026)
+      - [x] Crear la clave de verdad y construir con ella el archivo que se sube. (8 de diciembre de 2026)
+      - [ ] Guardar una copia de `upload-key.jks` fuera del computador.
+      - [ ] Crear la app en Google Play Console, solo para Estados Unidos, y subir el archivo.
 - La primera versión pública sale **con anuncios y con Plus** (decidido el 6 de diciembre de 2026),
   así que los dos puntos siguientes van antes de publicar.
 - [ ] **Anuncios (AdMob)** al terminar cada partida y la oferta de Plus al cerrarlos, con el aviso
@@ -113,11 +129,6 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
 
 ## ⚪ Producto (no bloquea, pero las tiendas comparan contenido y edad)
 
-Google puede rechazar una app declarada para mayores de 18 si le parece infantil, así que el primer punto
-puede pasar a ser obligatorio en la revisión.
-
-- [ ] Revisar el contenido para el público adulto: las claves de grado (`pre-k` a
-      `grade-3`, en `src/lib/grade.ts`) y las lecciones de contar y de colores.
 - [ ] Que las lecciones de preguntas guarden en `byGrade` como los juegos (decidir si
       mantienen la dificultad adaptativa o pasan al selector de niveles).
 - [ ] Iniciar sesión con Google (Google no da la fecha de nacimiento: hay que pedirla

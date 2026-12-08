@@ -94,8 +94,11 @@ const SEARCH_LEVELS = Array.from(
   (_, index) => (index + 1) as WordSearchLevel,
 );
 
-/** Rango de opciones que `AnswerGrid` sabe repartir en pantalla. */
-const MIN_OPTIONS = 2;
+/**
+ * Cuántas opciones lleva una pregunta. Tres como mínimo, porque se dan dos
+ * intentos; cuatro como máximo, que es lo que `AnswerGrid` reparte en pantalla.
+ */
+const MIN_OPTIONS = 3;
 const MAX_OPTIONS = 4;
 
 /** Dónde viven los dibujos propios de las preguntas, y desde dónde se sirven. */
@@ -129,7 +132,7 @@ function duplicates(values: string[]): string[] {
 }
 
 /* --------------------------------------------------------------------------
- * Preguntas: Lugares, Números y Colores
+ * Preguntas: Viajes, Cálculo mental y Tonos
  *
  * El español es la fuente y el inglés una capa por id. `localizeQuestion` cae
  * en silencio al español cuando falta una traducción, así que una traducción
@@ -194,7 +197,6 @@ function validateQuestions(): void {
       // es una ficha en blanco que además se puede pulsar.
       if (
         option.imageSrc === undefined &&
-        option.emoji === undefined &&
         isBlank(option.label)
       ) {
         fail(
@@ -285,6 +287,8 @@ function validateQuestions(): void {
       usedOptionIds.add(option.id);
       const copy = englishOptions[option.id];
       if (!copy) {
+        // Una cifra, un precio o una hora se escriben igual en los dos idiomas.
+        if (!/\p{L}/u.test((option.label ?? "") + option.alt)) continue;
         fail(bank, option.id, "opción sin traducción al inglés");
         continue;
       }

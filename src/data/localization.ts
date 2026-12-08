@@ -8,16 +8,16 @@ export const englishHexagons: Record<
   Pick<Hexagon, "name" | "description">
 > = {
   lugares: {
-    name: "Places",
-    description: "Beaches, mountains, and more",
+    name: "Travel",
+    description: "Countries, capitals, and landscapes",
   },
   numeros: {
-    name: "Numbers",
-    description: "Count and compare",
+    name: "Mental Math",
+    description: "Percentages, change, and patterns",
   },
   colores: {
-    name: "Colors",
-    description: "Red, blue, yellow...",
+    name: "Shades",
+    description: "Turquoise, burgundy, lavender...",
   },
   visual: {
     name: "Visual Agility",
@@ -40,8 +40,8 @@ export const englishHexagons: Record<
     description: "Turn the cards over and find the pairs.",
   },
   tracing: {
-    name: "Tracing",
-    description: "Follow the dotted path with your finger.",
+    name: "Steady Hand",
+    description: "Follow the path without leaving the line.",
   },
   coloring: {
     name: "Coloring",
@@ -59,250 +59,296 @@ type QuestionCopy = {
 };
 
 export const englishQuestions: Record<string, QuestionCopy> = {
-  // ─── PLACES ─────────────────────────────────────────────────
-  "lugares-desierto-01": {
-    instruction: "Tap the place with lots of sand and no water.",
-    hint: "Look for the dry place with a cactus.",
+  // ─── TRAVEL ───
+  "lugares-sahara": {
+    instruction: "Which landscape covers the Sahara?",
+    hint: "It hardly ever rains there.",
   },
-  "lugares-playa-02": {
-    instruction: "Tap the place with the sea and sand.",
-    hint: "Look for the blue water.",
+  "lugares-amazonas": {
+    instruction: "Which landscape surrounds the Amazon River?",
+    hint: "It is humid and very green.",
   },
-  "lugares-casa-03": {
-    instruction: "Tap the place where you sleep with your family.",
-    hint: "It's where your bed is.",
+  "lugares-alpes": {
+    instruction: "You are traveling to the Alps. Which landscape awaits you?",
+    hint: "Pack a warm coat and boots.",
   },
-  "lugares-escuela-11": {
-    instruction: "Tap the place where you learn to read.",
-    hint: "It has a flag and a clock.",
+  "lugares-surf": {
+    instruction: "Where would you take a surfing lesson?",
+    hint: "You need waves.",
   },
-  "lugares-parque-12": {
-    instruction: "Tap the place with swings and a slide.",
-    hint: "It's where you go to play outside.",
+  "lugares-manhattan": {
+    instruction: "Which view would you find in Manhattan?",
+    hint: "Think of skyscrapers.",
   },
-  "lugares-tienda-13": {
-    instruction: "Tap the place where you buy food.",
-    hint: "It has a striped awning and a shop window.",
+  "lugares-eiffel": {
+    instruction: "Which country is home to the Eiffel Tower?",
+    hint: "Its capital is Paris.",
   },
-  "lugares-montana-04": {
-    instruction: "Tap the very high place with snow.",
-    hint: "Look for the white part on top. It's snow!",
+  "lugares-guiza": {
+    instruction: "Which country is home to the pyramids of Giza?",
+    hint: "The Nile runs through it.",
   },
-  "lugares-selva-05": {
-    instruction: "Tap the place with many trees and wild animals.",
-    hint: "Look for the green place with lots of trees.",
+  "lugares-japon": {
+    instruction: "What is the capital of Japan?",
+    hint: "It gave its name to the 2020 Olympic Games.",
   },
-  "lugares-granja-06": {
-    instruction: "Tap the place where cows and chickens live.",
-    hint: "Look for the red barn out in the fields.",
+  "lugares-machu-picchu": {
+    instruction: "Which country is home to Machu Picchu?",
+    hint: "Its capital is Lima.",
   },
-  "lugares-escuela-07": {
-    instruction: "Tap the place where people learn.",
-    hint: "Look for the boards and the notebooks.",
+  "lugares-coliseo": {
+    instruction: "In which city is the Colosseum?",
+    hint: "It is called the Eternal City.",
   },
-  "lugares-hospital-14": {
-    instruction: "Tap the place where they take care of you when you are sick.",
-    hint: "Look for the red cross.",
+  "lugares-taj-mahal": {
+    instruction: "Which country is home to the Taj Mahal?",
+    hint: "Its capital is New Delhi.",
   },
-  "lugares-ciudad-15": {
-    instruction: "Tap the place with very tall buildings.",
-    hint: "Look for the lit windows, one above the other.",
+  "lugares-canada": {
+    instruction: "What is the capital of Canada?",
+    hint: "It is not the largest city in the country.",
   },
-  "lugares-playa-16": {
-    instruction: "Tap the place with waves where you can swim.",
-    hint: "Look for the palm tree next to the water.",
+  "lugares-moneda": {
+    instruction: "Which currency is used in the United Kingdom?",
+    hint: "Its symbol is £.",
   },
-  "lugares-hospital-08": {
-    instruction: "Tap the place where doctors take care of people.",
-    hint: "Look for the doctor's cross.",
+  "lugares-chichen-itza": {
+    instruction: "Which country is home to Chichén Itzá?",
+    hint: "It is on the Yucatán Peninsula.",
   },
-  "lugares-parque-09": {
-    instruction: "Tap the place with swings to play on.",
-    hint: "The slide is there.",
+  "lugares-brasil-idioma": {
+    instruction: "What is the official language of Brazil?",
+    hint: "It is also spoken in Lisbon.",
   },
-  "lugares-ciudad-10": {
-    instruction: "Tap the place with many buildings and cars.",
-    hint: "Look for the tall buildings and the street.",
+  "lugares-londres-rio": {
+    instruction: "Which river runs through London?",
+    hint: "Big Ben stands next to it.",
   },
-  "lugares-granja-17": {
-    instruction: "Tap the place where food is grown.",
-    hint: "Look for the barn in the fields, with the animals.",
+  "lugares-australia": {
+    instruction: "What is the capital of Australia?",
+    hint: "It lies between the country's two largest cities.",
   },
-  "lugares-montana-18": {
-    instruction: "Tap the place where it is very cold at the top.",
-    hint: "The white part at the top is snow.",
+  "lugares-petra": {
+    instruction: "Which country is home to the ancient city of Petra?",
+    hint: "Its capital is Amman.",
   },
-  "lugares-selva-19": {
-    instruction: "Tap the place where monkeys jump between the trees.",
-    hint: "It's the greenest place of them all.",
+  "lugares-angkor": {
+    instruction: "Which country is home to the temple of Angkor Wat?",
+    hint: "The temple appears on its flag.",
   },
-  "lugares-tienda-20": {
-    instruction: "Tap the place where you pay for what you take home.",
-    hint: "It has a shop window and a striped awning.",
+  "lugares-turquia-capital": {
+    instruction: "What is the capital of Turkey?",
+    hint: "It is inland, far from the sea.",
   },
-
-  // ─── NUMBERS ────────────────────────────────────────────────
-  "numeros-cinco-01": {
-    instruction: "Tap the number five.",
-    hint: "Five has a little hat on top.",
+  "lugares-pais-pequeno": {
+    instruction: "What is the smallest country in the world?",
+    hint: "A single city surrounds it.",
   },
-  "numeros-mas-manzanas-02": {
-    instruction: "Tap the group with more apples.",
-    hint: "More is where there are lots.",
+  "lugares-marruecos-capital": {
+    instruction: "What is the capital of Morocco?",
+    hint: "It is on the Atlantic coast and is not the most populous.",
   },
-  "numeros-dos-perritos-03": {
-    instruction: "Tap the group with two puppies.",
-    hint: "Count slowly: one, two.",
+  "lugares-kilimanjaro": {
+    instruction: "Which country is home to Mount Kilimanjaro?",
+    hint: "The Zanzibar islands belong to it too.",
   },
-  "numeros-tres-11": {
-    instruction: "Tap the number three.",
-    hint: "Three has two little tummies.",
+  "lugares-brasil-capital": {
+    instruction: "What is the capital of Brazil?",
+    hint: "It was inaugurated in 1960, far from the coast.",
   },
-  "numeros-menos-estrellas-12": {
-    instruction: "Tap the group with fewer stars.",
-    hint: "Fewer is where there are only a few.",
+  // ─── MENTAL MATH ───
+  "numeros-suma": {
+    instruction: "What is 17 + 8?",
+    hint: "Get to 20 first.",
   },
-  "numeros-una-flor-13": {
-    instruction: "Tap the group with only one flower.",
-    hint: "Just one, nothing more.",
+  "numeros-mitad": {
+    instruction: "What is half of 90?",
+    hint: "Half of 80 is 40.",
   },
-  "numeros-mayor-04": {
-    instruction: "Which number is the biggest?",
-    hint: "The biggest is the largest one of them all.",
+  "numeros-diez-por-ciento": {
+    instruction: "What is 10% of 250?",
+    hint: "Divide by 10.",
   },
-  "numeros-despues-4-05": {
-    instruction: "Which number comes after four?",
-    hint: "Count: three, four, and keep going...",
+  "numeros-cambio": {
+    instruction: "You pay for a $7 item with a $20 bill. How much change do you get?",
+    hint: "From 7 to 10 is 3.",
   },
-  "numeros-tres-estrellas-06": {
-    instruction: "Tap the group with three stars.",
-    hint: "Count: one, two, three.",
+  "numeros-serie-tres": {
+    instruction: "What comes next? 3, 6, 9, 12…",
+    hint: "It always adds the same amount.",
   },
-  "numeros-siete-07": {
-    instruction: "Tap the number seven.",
-    hint: "Seven looks like a slide.",
+  "numeros-producto": {
+    instruction: "What is 6 × 7?",
+    hint: "6 × 6 is 36.",
   },
-  "numeros-cinco-perritos-14": {
-    instruction: "Tap the group with five puppies.",
-    hint: "Count them on the fingers of one hand.",
+  "numeros-minutos": {
+    instruction: "How many minutes are there in two hours?",
+    hint: "One hour has 60.",
   },
-  "numeros-diez-15": {
-    instruction: "Tap the number ten.",
-    hint: "Ten is written with two digits.",
+  "numeros-cincuenta-por-ciento": {
+    instruction: "What is 50% of 64?",
+    hint: "It is the same as half.",
   },
-  "numeros-antes-6-16": {
-    instruction: "Which number comes before six?",
-    hint: "Count: four, five... and then?",
+  "numeros-quince-por-ciento": {
+    instruction: "What is 15% of 60?",
+    hint: "Add 10% and half of 10%.",
   },
-  "numeros-menor-08": {
-    instruction: "Which number is the smallest?",
-    hint: "The smallest is the tiniest one.",
+  "numeros-propina": {
+    instruction: "Dinner costs $40. How much is a 20% tip?",
+    hint: "Work out 10% and double it.",
   },
-  "numeros-antes-3-09": {
-    instruction: "Which number comes before three?",
-    hint: "Count: one, two... and then?",
+  "numeros-serie-doble": {
+    instruction: "What comes next? 2, 4, 8, 16…",
+    hint: "Each number doubles the one before.",
   },
-  "numeros-mas-flores-10": {
-    instruction: "Tap the group with more flowers.",
-    hint: "Look for where there are lots of little flowers.",
+  "numeros-descuento": {
+    instruction: "A $50 shirt is 30% off. How much do you pay?",
+    hint: "The discount is $15.",
   },
-  "numeros-ocho-17": {
-    instruction: "Tap the number eight.",
-    hint: "Eight is two little circles, one on top of the other.",
+  "numeros-division": {
+    instruction: "What is 144 ÷ 12?",
+    hint: "12 × 10 is 120.",
   },
-  "numeros-menos-manzanas-18": {
-    instruction: "Tap the group with fewer apples.",
-    hint: "Fewer is where there are only a few.",
+  "numeros-reunion": {
+    instruction: "A meeting starts at 10:45 and lasts 50 minutes. When does it end?",
+    hint: "Add an hour and take away 10 minutes.",
   },
-  "numeros-despues-8-19": {
-    instruction: "Which number comes after eight?",
-    hint: "Count: seven, eight, and keep going...",
+  "numeros-tres-cuartos": {
+    instruction: "What is three quarters of 80?",
+    hint: "One quarter is 20.",
   },
-  "numeros-seis-estrellas-20": {
-    instruction: "Tap the group with six stars.",
-    hint: "Count on from five: five and one more.",
+  "numeros-cuenta": {
+    instruction: "Four people split a $92 bill. How much does each one pay?",
+    hint: "Halve it twice.",
   },
-
-  // ─── COLORS ─────────────────────────────────────────────────
-  "colores-fruta-roja-01": {
-    instruction: "Tap the red fruit.",
-    hint: "It's red like a heart.",
+  "numeros-fibonacci": {
+    instruction: "What comes next? 1, 1, 2, 3, 5, 8…",
+    hint: "Each number is the sum of the two before it.",
   },
-  "colores-corazon-azul-02": {
-    instruction: "Tap the blue heart.",
-    hint: "Blue like the sky.",
+  "numeros-producto-grande": {
+    instruction: "What is 25 × 16?",
+    hint: "Four times 25 is 100.",
   },
-  "colores-animal-verde-03": {
-    instruction: "Tap the green animal.",
-    hint: "Green like the grass, and it hops!",
+  "numeros-subida": {
+    instruction: "A price goes from $80 to $100. By what percentage did it rise?",
+    hint: "Compare the increase with the starting price.",
   },
-  "colores-animal-azul-11": {
-    instruction: "Tap the blue animal.",
-    hint: "Blue, and it lives in the water.",
+  "numeros-viaje": {
+    instruction: "You drive 150 miles at 60 miles per hour. How many hours does it take?",
+    hint: "In two hours you cover 120 miles.",
   },
-  "colores-circulo-rojo-12": {
-    instruction: "Tap the red circle.",
-    hint: "Red like an apple.",
+  "numeros-serie-tercio": {
+    instruction: "What comes next? 81, 27, 9, 3…",
+    hint: "Each number is a third of the one before.",
   },
-  "colores-animal-negro-13": {
-    instruction: "Tap the black animal.",
-    hint: "Black like the night, and it says meow.",
+  "numeros-doce-por-ciento": {
+    instruction: "What is 12% of 350?",
+    hint: "Add 10% and 2%.",
   },
-  "colores-fruta-amarilla-04": {
-    instruction: "Tap the yellow fruit.",
-    hint: "Yellow like the sun.",
+  "numeros-cafes": {
+    instruction: "Three coffees and a juice cost $17. The juice is $5. How much is each coffee?",
+    hint: "Take the juice away first.",
   },
-  "colores-circulo-verde-05": {
-    instruction: "Tap the green circle.",
-    hint: "Green like the leaves.",
+  "numeros-raiz": {
+    instruction: "What is the square root of 196?",
+    hint: "It is between 10 and 15, and even.",
   },
-  "colores-flor-roja-06": {
-    instruction: "Tap the red flower.",
-    hint: "Red like an apple.",
+  // ─── SHADES ───
+  "colores-turquesa": {
+    instruction: "Which one is turquoise?",
+    hint: "It sits between blue and green.",
   },
-  "colores-animal-rosado-07": {
-    instruction: "Tap the pink animal.",
-    hint: "It's pink and it has long legs.",
+  "colores-lavanda": {
+    instruction: "Which one is lavender?",
+    hint: "It is a very light purple.",
   },
-  "colores-cuadrado-naranja-14": {
-    instruction: "Tap the orange square.",
-    hint: "Orange like the fruit with the same name.",
+  "colores-mostaza": {
+    instruction: "Which one is mustard?",
+    hint: "It is a muted yellow.",
   },
-  "colores-verdura-naranja-15": {
-    instruction: "Tap the orange vegetable.",
-    hint: "Rabbits love them.",
+  "colores-marino": {
+    instruction: "Which one is navy blue?",
+    hint: "It is almost black.",
   },
-  "colores-corazon-morado-16": {
-    instruction: "Tap the purple heart.",
-    hint: "Purple like grapes.",
+  "colores-coral": {
+    instruction: "Which one is coral?",
+    hint: "It sits between pink and orange.",
   },
-  "colores-cuadrado-amarillo-08": {
-    instruction: "Tap the yellow square.",
-    hint: "Yellow like a banana.",
+  "colores-beige": {
+    instruction: "Which one is beige?",
+    hint: "It is a very light brown.",
   },
-  "colores-fruta-morada-09": {
-    instruction: "Tap the purple fruit.",
-    hint: "They're small and they grow in a bunch.",
+  "colores-fucsia": {
+    instruction: "Which one is fuchsia?",
+    hint: "It is a very intense pink.",
   },
-  "colores-corazon-verde-10": {
-    instruction: "Tap the green heart.",
-    hint: "Green like a frog.",
+  "colores-azul-oscuro": {
+    instruction: "Which blue is the darkest?",
+    hint: "It is the closest one to black.",
   },
-  "colores-blanco-17": {
-    instruction: "Tap the one that is white.",
-    hint: "White like milk, and it's up in the sky.",
+  "colores-oliva": {
+    instruction: "Which one is olive green?",
+    hint: "It leans toward yellow and brown.",
   },
-  "colores-animal-cafe-18": {
-    instruction: "Tap the brown animal.",
-    hint: "Brown like chocolate, and it's big.",
+  "colores-vino": {
+    instruction: "Which one is burgundy?",
+    hint: "It is a very dark red.",
   },
-  "colores-circulo-rosado-19": {
-    instruction: "Tap the pink circle.",
-    hint: "Pink is a light red, like the flamingo.",
+  "colores-terracota": {
+    instruction: "Which one is terracotta?",
+    hint: "It is the color of a clay pot.",
   },
-  "colores-cuadrado-negro-20": {
-    instruction: "Tap the black square.",
-    hint: "Black like the night.",
+  "colores-celeste": {
+    instruction: "Which one is sky blue?",
+    hint: "It is the color of a clear sky.",
+  },
+  "colores-menta": {
+    instruction: "Which one is mint green?",
+    hint: "It is a very light green.",
+  },
+  "colores-mezcla-verde": {
+    instruction: "You mix blue and yellow paint. Which color do you get?",
+    hint: "It is the color of leaves.",
+  },
+  "colores-mezcla-morado": {
+    instruction: "You mix blue and red paint. Which color do you get?",
+    hint: "It is the color of eggplant.",
+  },
+  "colores-mezcla-rosado": {
+    instruction: "You mix red and white paint. Which color do you get?",
+    hint: "White lightens the red.",
+  },
+  "colores-opuesto-azul": {
+    instruction: "On the painter's color wheel, which color sits opposite blue?",
+    hint: "You get it by mixing the other two primaries.",
+  },
+  "colores-opuesto-rojo": {
+    instruction: "On the painter's color wheel, which color sits opposite red?",
+    hint: "You get it by mixing the other two primaries.",
+  },
+  "colores-opuesto-amarillo": {
+    instruction: "On the painter's color wheel, which color sits opposite yellow?",
+    hint: "You get it by mixing the other two primaries.",
+  },
+  "colores-frio": {
+    instruction: "Three of these shades are warm. Which one is cool?",
+    hint: "Cool shades bring water to mind.",
+  },
+  "colores-calido": {
+    instruction: "Three of these shades are cool. Which one is warm?",
+    hint: "Warm shades bring fire to mind.",
+  },
+  "colores-verde-oscuro": {
+    instruction: "Which green is the darkest?",
+    hint: "It looks like the shade among pine trees.",
+  },
+  "colores-no-azul": {
+    instruction: "Three of these shades are blue. Which one is not?",
+    hint: "One of them leans toward purple.",
+  },
+  "colores-carbon": {
+    instruction: "Which one is charcoal gray?",
+    hint: "It does not lean toward blue, green or brown.",
   },
 };
 
@@ -316,88 +362,106 @@ type OptionCopy = Partial<Pick<QuestionOption, "label">> &
  * opción. Ver `QuestionOption.label` en `questions.ts`.
  */
 export const englishOptions: Record<string, OptionCopy> = {
-  // Lugares
+  // Viajes
   playa: { label: "Beach", alt: "Beach with sea and an umbrella" },
   desierto: { label: "Desert", alt: "Desert with a cactus" },
   ciudad: { label: "City", alt: "City with buildings" },
-  casa: { label: "House", alt: "House with a red roof" },
-  hospital: { label: "Hospital", alt: "Hospital with a cross" },
   montana: { label: "Mountain", alt: "Mountain with snow" },
-  selva: { label: "Jungle", alt: "Jungle with green trees" },
-  escuela: { label: "School", alt: "School with a flag" },
-  granja: { label: "Farm", alt: "Farm with a red barn and a cow" },
-  parque: { label: "Park", alt: "Park with swings and a slide" },
-  tienda: { label: "Store", alt: "Store with a striped awning" },
-
-  // Números: los numerales sí llevan etiqueta, porque la etiqueta ES el
-  // numeral que se pregunta. Los grupos no.
-  n1: { alt: "Number one" },
-  n2: { alt: "Number two" },
-  n3: { alt: "Number three" },
-  n4: { alt: "Number four" },
-  n5: { alt: "Number five" },
-  n6: { alt: "Number six" },
-  n7: { alt: "Number seven" },
-  n8: { alt: "Number eight" },
-  n9: { alt: "Number nine" },
-  n10: { alt: "Number ten" },
-  "una-manzana": { alt: "One apple" },
-  "dos-manzanas": { alt: "Two apples" },
-  "tres-manzanas": { alt: "Three apples" },
-  "cuatro-manzanas": { alt: "Four apples" },
-  "dos-perritos": { alt: "Two puppies" },
-  "tres-perritos": { alt: "Three puppies" },
-  "cuatro-perritos": { alt: "Four puppies" },
-  "cinco-perritos": { alt: "Five puppies" },
-  "una-estrella": { alt: "One star" },
-  "dos-estrellas": { alt: "Two stars" },
-  "tres-estrellas": { alt: "Three stars" },
-  "cuatro-estrellas": { alt: "Four stars" },
-  "cinco-estrellas": { alt: "Five stars" },
-  "seis-estrellas": { alt: "Six stars" },
-  "ocho-estrellas": { alt: "Eight stars" },
-  "una-flor": { alt: "One flower" },
-  "dos-flores": { alt: "Two flowers" },
-  "tres-flores": { alt: "Three flowers" },
-  "cuatro-flores": { alt: "Four flowers" },
-
-  // Colores: objetos con nombre, figuras sin él.
-  manzana: { label: "Apple", alt: "Red apple" },
-  banano: { label: "Banana", alt: "Yellow banana" },
-  uvas: { label: "Grapes", alt: "Purple grapes" },
-  naranja: { label: "Orange", alt: "Orange fruit" },
-  zanahoria: { label: "Carrot", alt: "Orange carrot" },
-  rana: { label: "Frog", alt: "Green frog" },
-  flamenco: { label: "Flamingo", alt: "Pink flamingo" },
-  oso: { label: "Bear", alt: "Brown bear" },
-  pez: { label: "Fish", alt: "Blue fish" },
-  gato: { label: "Cat", alt: "Black cat" },
-  nube: { label: "Cloud", alt: "White cloud" },
-  rosa: { label: "Rose", alt: "Red rose" },
-  girasol: { label: "Sunflower", alt: "Yellow sunflower" },
-  margarita: { label: "Daisy", alt: "White daisy" },
-
-  "corazon-rojo": { alt: "Red heart" },
-  "corazon-azul": { alt: "Blue heart" },
-  "corazon-verde": { alt: "Green heart" },
-  "corazon-amarillo": { alt: "Yellow heart" },
-  "corazon-morado": { alt: "Purple heart" },
-  "corazon-rosado": { alt: "Pink heart" },
-  "circulo-rojo": { alt: "Red circle" },
-  "circulo-azul": { alt: "Blue circle" },
-  "circulo-verde": { alt: "Green circle" },
-  "circulo-amarillo": { alt: "Yellow circle" },
-  "circulo-morado": { alt: "Purple circle" },
-  "circulo-rosado": { alt: "Pink circle" },
-  "circulo-naranja": { alt: "Orange circle" },
-  "cuadrado-rojo": { alt: "Red square" },
-  "cuadrado-azul": { alt: "Blue square" },
-  "cuadrado-verde": { alt: "Green square" },
-  "cuadrado-amarillo": { alt: "Yellow square" },
-  "cuadrado-naranja": { alt: "Orange square" },
-  "cuadrado-morado": { alt: "Purple square" },
-  "cuadrado-negro": { alt: "Black square" },
-  "cuadrado-cafe": { alt: "Brown square" },
+  selva: { label: "Jungle", alt: "Jungle with thick trees" },
+  francia: { label: "France", alt: "France" },
+  italia: { label: "Italy", alt: "Italy" },
+  espana: { label: "Spain", alt: "Spain" },
+  egipto: { label: "Egypt", alt: "Egypt" },
+  grecia: { label: "Greece", alt: "Greece" },
+  peru: { label: "Peru", alt: "Peru" },
+  tokio: { label: "Tokyo", alt: "Tokyo" },
+  seul: { label: "Seoul", alt: "Seoul" },
+  pekin: { label: "Beijing", alt: "Beijing" },
+  bolivia: { label: "Bolivia", alt: "Bolivia" },
+  ecuador: { label: "Ecuador", alt: "Ecuador" },
+  mexico: { label: "Mexico", alt: "Mexico" },
+  roma: { label: "Rome", alt: "Rome" },
+  atenas: { label: "Athens", alt: "Athens" },
+  florencia: { label: "Florence", alt: "Florence" },
+  estambul: { label: "Istanbul", alt: "Istanbul" },
+  india: { label: "India", alt: "India" },
+  nepal: { label: "Nepal", alt: "Nepal" },
+  pakistan: { label: "Pakistan", alt: "Pakistan" },
+  iran: { label: "Iran", alt: "Iran" },
+  ottawa: { label: "Ottawa", alt: "Ottawa" },
+  toronto: { label: "Toronto", alt: "Toronto" },
+  montreal: { label: "Montreal", alt: "Montreal" },
+  vancouver: { label: "Vancouver", alt: "Vancouver" },
+  libra: { label: "Pound", alt: "Pound" },
+  euro: { label: "Euro", alt: "Euro" },
+  corona: { label: "Krone", alt: "Krone" },
+  franco: { label: "Franc", alt: "Franc" },
+  guatemala: { label: "Guatemala", alt: "Guatemala" },
+  honduras: { label: "Honduras", alt: "Honduras" },
+  portugues: { label: "Portuguese", alt: "Portuguese" },
+  espanol: { label: "Spanish", alt: "Spanish" },
+  frances: { label: "French", alt: "French" },
+  italiano: { label: "Italian", alt: "Italian" },
+  tamesis: { label: "Thames", alt: "Thames" },
+  sena: { label: "Seine", alt: "Seine" },
+  danubio: { label: "Danube", alt: "Danube" },
+  tiber: { label: "Tiber", alt: "Tiber" },
+  canberra: { label: "Canberra", alt: "Canberra" },
+  sidney: { label: "Sydney", alt: "Sydney" },
+  melbourne: { label: "Melbourne", alt: "Melbourne" },
+  perth: { label: "Perth", alt: "Perth" },
+  jordania: { label: "Jordan", alt: "Jordan" },
+  turquia: { label: "Turkey", alt: "Turkey" },
+  marruecos: { label: "Morocco", alt: "Morocco" },
+  camboya: { label: "Cambodia", alt: "Cambodia" },
+  tailandia: { label: "Thailand", alt: "Thailand" },
+  vietnam: { label: "Vietnam", alt: "Vietnam" },
+  laos: { label: "Laos", alt: "Laos" },
+  ankara: { label: "Ankara", alt: "Ankara" },
+  esmirna: { label: "Izmir", alt: "Izmir" },
+  antalya: { label: "Antalya", alt: "Antalya" },
+  vaticano: { label: "Vatican City", alt: "Vatican City" },
+  monaco: { label: "Monaco", alt: "Monaco" },
+  "san-marino": { label: "San Marino", alt: "San Marino" },
+  malta: { label: "Malta", alt: "Malta" },
+  rabat: { label: "Rabat", alt: "Rabat" },
+  casablanca: { label: "Casablanca", alt: "Casablanca" },
+  marrakech: { label: "Marrakesh", alt: "Marrakesh" },
+  fez: { label: "Fez", alt: "Fez" },
+  tanzania: { label: "Tanzania", alt: "Tanzania" },
+  kenia: { label: "Kenya", alt: "Kenya" },
+  etiopia: { label: "Ethiopia", alt: "Ethiopia" },
+  uganda: { label: "Uganda", alt: "Uganda" },
+  brasilia: { label: "Brasília", alt: "Brasília" },
+  rio: { label: "Rio de Janeiro", alt: "Rio de Janeiro" },
+  "sao-paulo": { label: "São Paulo", alt: "São Paulo" },
+  salvador: { label: "Salvador", alt: "Salvador" },
+  // Tonos: sin etiqueta, que sería la respuesta
+  "tono-turquesa": { alt: "Turquoise" },
+  "tono-vino": { alt: "Burgundy" },
+  "tono-lavanda": { alt: "Lavender" },
+  "tono-mostaza": { alt: "Mustard" },
+  "tono-coral": { alt: "Coral" },
+  "tono-marino": { alt: "Navy blue" },
+  "tono-celeste": { alt: "Sky blue" },
+  "tono-oliva": { alt: "Olive green" },
+  "tono-esmeralda": { alt: "Emerald green" },
+  "tono-menta": { alt: "Mint green" },
+  "tono-bosque": { alt: "Forest green" },
+  "tono-beige": { alt: "Beige" },
+  "tono-fucsia": { alt: "Fuchsia" },
+  "tono-terracota": { alt: "Terracotta" },
+  "tono-chocolate": { alt: "Chocolate brown" },
+  "tono-rey": { alt: "Royal blue" },
+  "tono-carbon": { alt: "Charcoal gray" },
+  "circulo-rojo": { alt: "Red" },
+  "circulo-azul": { alt: "Blue" },
+  "circulo-amarillo": { alt: "Yellow" },
+  "circulo-verde": { alt: "Green" },
+  "circulo-morado": { alt: "Purple" },
+  "circulo-naranja": { alt: "Orange" },
+  "circulo-cafe": { alt: "Brown" },
+  "circulo-rosado": { alt: "Pink" },
 };
 
 export function localizeHexagon(

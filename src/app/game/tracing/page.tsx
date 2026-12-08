@@ -1,7 +1,7 @@
 import TracingGame from "./TracingGame";
 
 export const metadata = {
-  title: "Tracing · BIntuitive",
+  title: "Steady Hand · BIntuitive",
   description:
     "Trace the dotted path from one picture to the other and learn the word.",
 };
