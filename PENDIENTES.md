@@ -103,6 +103,11 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [x] Crear la clave de verdad y construir con ella el archivo que se sube. (8 de diciembre de 2026)
       - [ ] Guardar una copia de `upload-key.jks` fuera del computador.
       - [ ] Crear la app en Google Play Console, solo para Estados Unidos, y subir el archivo.
+- [ ] **Progreso en la nube**, ligado a la cuenta.
+      - [x] El código, probado con dos aparatos, dos cuentas y cortes de red contra una base falsa.
+            (8 de diciembre de 2026)
+      - [x] Tabla `player_saves` creada en Supabase, con los permisos probados. (8 de diciembre de 2026)
+      - [ ] Probarlo con una cuenta real en dos aparatos.
 - [x] **Cuenta obligatoria para jugar**, también sin conexión una vez dentro. (8 de diciembre de 2026)
 - La primera versión pública sale **con anuncios y con Plus** (decidido el 6 de diciembre de 2026),
   así que los dos puntos siguientes van antes de publicar.
@@ -139,9 +144,6 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       mantienen la dificultad adaptativa o pasan al selector de niveles).
 - [ ] Iniciar sesión con Google (Google no da la fecha de nacimiento: hay que pedirla
       después de entrar y ajustar el disparador de `profiles`).
-- [ ] **Progreso en la nube, ligado a la cuenta.** Con la cuenta obligatoria la gente espera encontrar su
-      progreso al cambiar de teléfono, y hoy se queda en el aparato. Para el **App Store es casi
-      imprescindible**: Apple no deja exigir cuenta si la app no ofrece algo importante con ella.
 
 ## ✅ Hecho
 

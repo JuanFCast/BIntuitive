@@ -1,13 +1,13 @@
 import type { Language } from "./language";
+import { notifyLocalChange, writeSaveMeta } from "./saveMeta";
 
 const PROFILE_KEY = "bintuitive-profile";
 
 /**
- * Quién juega en este dispositivo.
+ * Cómo se presenta quien juega: nombre, avatar y desde cuándo.
  *
- * Es identidad local, no una cuenta: no hay servidor, ni correo, ni
- * contraseña, y nada de esto sale del navegador. La pantalla de perfil lo dice
- * en voz alta para que nadie espere iniciar sesión.
+ * No es la cuenta, que tiene su propio nombre y su correo (`account.ts`), pero
+ * viaja con ella: al entrar en otro aparato se encuentra el mismo.
  *
  * Vive en su propia clave, aparte del progreso (`bintuitive-progress`) y de
  * las preferencias: borrar el progreso no borra a la persona, y elegir otro
@@ -84,6 +84,31 @@ function normalize(
   };
 }
 
+/** Un perfil guardado, venga de este dispositivo o de la nube, o `null` si no lo hay. */
+export function parseProfile(stored: unknown): Profile | null {
+  if (!stored || typeof stored !== "object") return null;
+  return normalize(stored as Partial<Profile>, today());
+}
+
+export function readStoredProfile(): Profile | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return parseProfile(JSON.parse(window.localStorage.getItem(PROFILE_KEY) ?? "null"));
+  } catch {
+    return null;
+  }
+}
+
+/** Escribe el perfil tal cual, o lo quita, sin contarlo como un cambio de quien juega. */
+export function replaceProfile(profile: Profile | null): void {
+  try {
+    if (profile) window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    else window.localStorage.removeItem(PROFILE_KEY);
+  } catch {
+    // Sin almacenamiento el perfil dura lo que la pestaña, y no pasa nada.
+  }
+}
+
 /**
  * Lee el perfil de este dispositivo y lo estrena si todavía no existe.
  *
@@ -92,24 +117,18 @@ function normalize(
  * que "jugando desde" no diga que empezó hoy.
  */
 export function ensureProfile(startedOn: string): Profile {
-  if (typeof window === "undefined") return normalize(undefined, startedOn);
+  const stored = readStoredProfile();
+  if (stored) return stored;
 
-  try {
-    const raw = window.localStorage.getItem(PROFILE_KEY);
-    if (raw) return normalize(JSON.parse(raw) as Partial<Profile>, startedOn);
-  } catch {
-    // Guardado ilegible: se estrena uno nuevo encima.
-  }
-
+  // Estrenarlo no es editarlo: sin fecha de cambio, el de la nube manda sobre él.
   const fresh = normalize(undefined, startedOn);
-  saveProfile(fresh);
+  if (typeof window !== "undefined") replaceProfile(fresh);
   return fresh;
 }
 
+/** Guarda lo que acaba de editar quien juega. */
 export function saveProfile(profile: Profile): void {
-  try {
-    window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-  } catch {
-    // Sin almacenamiento el perfil dura lo que la pestaña, y no pasa nada.
-  }
+  replaceProfile(profile);
+  writeSaveMeta({ profileAt: new Date().toISOString() });
+  notifyLocalChange();
 }

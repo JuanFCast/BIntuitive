@@ -23,6 +23,7 @@ import { TYPING_MAX_LEVEL } from "@/lib/typingGame";
 import { VISUAL_MAX_LEVEL } from "@/lib/visualGame";
 import { WORD_SEARCH_MAX_LEVEL } from "@/lib/wordSearch";
 import { WORD_BRIDGE_MAX_LEVEL } from "@/lib/wordBridge";
+import { useRemoteVersion } from "@/lib/cloudSync";
 import { useDocumentTitle } from "@/lib/documentTitle";
 import { useLanguage, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/language";
@@ -38,9 +39,11 @@ export default function ProgressClient() {
   useDocumentTitle(t("navProgress"));
   const [progress, setProgress] = useState<Progress | null>(null);
 
+  // Se vuelve a leer si llega algo jugado en otro aparato con la pantalla abierta.
+  const remoteVersion = useRemoteVersion();
   useEffect(() => {
     setProgress(getProgress());
-  }, []);
+  }, [remoteVersion]);
 
   // Vacío es no haber jugado a nada: ni lecciones, ni estrellas, ni ninguna
   // actividad con dificultad guardada. Enseñar ceros y "Nivel 1" a quien acaba

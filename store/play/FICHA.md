@@ -53,7 +53,7 @@ How it works
 
 • Each of the eight games has five levels. You choose the level, and good sessions open the next one.
 • Sessions are short and end with clear results.
-• Your progress, best marks and favorites are saved on your phone.
+• Your progress, best marks and favorites are saved in your account, so you find them on your next phone or tablet.
 • You can switch between English and Spanish at any time.
 • You play with a free account. Once you are signed in, the games also work without a connection.
 
@@ -102,7 +102,7 @@ Cómo funciona
 
 • Cada uno de los ocho juegos tiene cinco niveles. Tú eliges el nivel, y las buenas partidas abren el siguiente.
 • Las partidas son cortas y terminan con resultados claros.
-• Tu progreso, tus mejores marcas y tus favoritos se guardan en tu teléfono.
+• Tu progreso, tus mejores marcas y tus favoritos se guardan en tu cuenta, y los encuentras al cambiar de teléfono o en tu tableta.
 • Puedes cambiar entre español e inglés cuando quieras.
 • Se juega con una cuenta gratis. Una vez dentro, los juegos también funcionan sin conexión.
 
@@ -172,6 +172,7 @@ En tableta, `5-visual-agility` y `6-progress` llevan los textos de esas mismas p
 | Correo electrónico | Sí | No | Obligatorio | Gestión de la cuenta | Registro |
 | ID de usuario | Sí | No | Obligatorio | Gestión de la cuenta | Registro |
 | Otra información (fecha de nacimiento) | Sí | No | Obligatorio | Gestión de la cuenta, seguridad y cumplimiento | Registro, para comprobar los 18 años |
+| Otras acciones (en Actividad en la app) | Sí | No | Obligatorio | Funciones de la app | El progreso de los juegos, guardado en la cuenta |
 | Historial de compras | Sí | No | Obligatorio | Funciones de la app, análisis | RevenueCat |
 | Interacciones con la app | Sí | Sí | Obligatorio | Publicidad, análisis, prevención de fraude | AdMob |
 | Registros de fallos | Sí | Sí | Obligatorio | Publicidad, análisis, prevención de fraude | AdMob |
@@ -179,8 +180,7 @@ En tableta, `5-visual-agility` y `6-progress` llevan los textos de esas mismas p
 | ID de dispositivo u otros | Sí | Sí | Obligatorio | Publicidad, análisis, prevención de fraude, funciones de la app | AdMob y RevenueCat |
 
 Todo es obligatorio porque sin cuenta no se juega. Supabase, Resend y RevenueCat trabajan
-por encargo nuestro, y por eso no cuentan como compartir. El progreso de los juegos no se marca, porque no
-sale del teléfono hacia nosotros.
+por encargo nuestro, y por eso no cuentan como compartir.
 
 ## 6. Contenido de la aplicación
 

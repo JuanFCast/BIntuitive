@@ -35,11 +35,11 @@ BIntuitive is a touch-friendly educational game for adults. Players listen to or
 - **BIntuitive identity:** a black-and-yellow B mark with a graduation cap is used throughout the product, app icon, and navigation.
 - **Activity icons:** every honeycomb tile, game introduction and the welcome page use one flat icon per activity, kept in `public/art/hexagons/`.
 - **Social sharing:** Open Graph and Twitter cards use the official BIntuitive brand mark, with favicon and Apple touch icon support.
-- **Local profile:** a name, an avatar and the date you started, saved on the device. The profile screen shows them next to your stars and lessons.
+- **Player profile:** a name, an avatar and the date you started. The profile screen shows them next to your stars and lessons.
 - **Favourites and two views of Explore:** the honeycomb can be swapped for a list that shows each activity's description, and the choice is remembered. Activities are starred from the list — the honeycomb shows which ones are favourites but keeps its tap targets big and single-purpose — and a filter narrows Explore to them.
-- **Local progress:** total stars, recent sessions, per-category levels, every game's chosen and unlocked level with its best marks, language preference, mute preference, favourites, and the Explore view are stored in `localStorage`, each under its own key.
+- **Progress that follows the account:** games save on the device and a copy is kept in the account, so signing in on another device brings back levels, stars, best marks, profile and favourites. Merging two devices always keeps the best of each, playing offline syncs later, and two people can share a device without mixing. On each device, total stars, recent sessions, per-category levels, every game's chosen and unlocked level with its best marks, language preference, mute preference, favourites, and the Explore view are stored in `localStorage`, each under its own key.
 - **Exit confirmation:** leaving a lesson or a game in progress asks first, so a stray tap cannot throw away the session. The introduction and the results screens leave straight away.
-- **Privacy-friendly:** the web version has no ads, payments or analytics SDKs. Accounts store only the name, date of birth and email; progress, profile and preferences stay on the device. The store app can include ads and a subscription, both off unless their keys are set at build time.
+- **Privacy-friendly:** the web version has no ads, payments or analytics SDKs. Accounts store the name, date of birth, email and game progress; preferences stay on the device. The store app can include ads and a subscription, both off unless their keys are set at build time.
 
 ## Tech stack
 
@@ -96,7 +96,7 @@ Without any configuration the app runs with no accounts, for development only. T
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **anon / publishable key** from *Project Settings → API*. Both are public by design. Never put the `service_role` or `secret` key in the app.
-3. Run `supabase/migrations/20261115000000_profiles.sql` once in the project's *SQL Editor*. It creates the `profiles` table with row-level security, and the trigger that fills it on sign-up and rejects anyone under 18.
+3. Run the files in `supabase/migrations/` once each, in order, in the project's *SQL Editor*. They create the `profiles` table with row-level security and the trigger that rejects anyone under 18, the function that deletes your own account, and `player_saves`, where progress is stored.
 4. In *Authentication → URL Configuration*, set the Site URL to the production domain and add `http://localhost:3000/**` and the production domain with `/**` to the redirect URLs.
 5. In *Authentication → Emails → Templates*, paste `supabase/templates/confirm-signup.html` into **Confirm signup** and `supabase/templates/reset-password.html` into **Reset password** (the subject is in each file's header), and set *Email OTP Length* to 6.
 6. Restart `npm run dev`. The same two variables must be set wherever the app is built for production.
@@ -123,7 +123,8 @@ layer never labelling an option that the Spanish source leaves unlabelled. The b
 question bank, Word Scramble, Word Search, Typing, Visual and Coloring each keep their own
 shape.
 
-`npm run check:migration` proves that updating the app never loses anybody's progress, and
+`npm run check:migration` proves that updating the app never loses anybody's progress,
+`npm run check:sync` that merging the progress of two devices never takes anything away, and
 `npm run check:tracing`, `check:memory`, `check:coloring` and `check:levels` protect the rules of
 the shared difficulty scale: the level tables, the star thresholds, that two stars out of three
 unlock the next step and that nothing ever re-locks one, that a record is only compared against

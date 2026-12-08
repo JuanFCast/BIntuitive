@@ -7,6 +7,7 @@ import {
   type Stars,
 } from "./difficulty";
 import { UNASSIGNED_GRADE, type GradeKey } from "./grade";
+import { notifyLocalChange, writeSaveMeta } from "./saveMeta";
 import {
   createGameProgress,
   normalizeByGrade,
@@ -214,9 +215,17 @@ function normalizeTracing(
 export function getProgress(): Progress {
   if (typeof window === "undefined") return createEmptyProgress();
   try {
-    const raw = window.localStorage.getItem(PROGRESS_KEY);
-    if (!raw) return createEmptyProgress();
-    const parsed = JSON.parse(raw) as Progress;
+    return parseProgress(JSON.parse(window.localStorage.getItem(PROGRESS_KEY) ?? "null"));
+  } catch {
+    return createEmptyProgress();
+  }
+}
+
+/** Deja en su sitio un progreso guardado, venga de este dispositivo o de la nube. */
+export function parseProgress(stored: unknown): Progress {
+  if (!stored || typeof stored !== "object") return createEmptyProgress();
+  try {
+    const parsed = stored as Progress;
     const legacy = {
       sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
       totalStars: typeof parsed.totalStars === "number" ? parsed.totalStars : 0,
@@ -253,12 +262,19 @@ export function getProgress(): Progress {
   }
 }
 
-function saveProgress(progress: Progress): void {
+/** Escribe el progreso tal cual, sin avisar: es lo que usa quien trae la nube. */
+export function replaceProgress(progress: Progress): void {
   try {
     window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
   } catch {
     // Sin almacenamiento disponible: el juego sigue funcionando sin guardar.
   }
+}
+
+/** Guarda lo que acaba de hacer quien juega, y avisa para que se suba. */
+function saveProgress(progress: Progress): void {
+  replaceProgress(progress);
+  notifyLocalChange();
 }
 
 export function saveSession(summary: SessionSummary, newLevel: number): void {
@@ -332,7 +348,8 @@ export function getWordScrambleRecent(): string[] {
 export function saveWordScrambleRecent(ids: string[]): void {
   const progress = getProgress();
   progress.wordScrambleRecent = ids;
-  saveProgress(progress);
+  // Sin avisar: lo que ya salió no es progreso y no viaja con la cuenta.
+  replaceProgress(progress);
 }
 
 /** Palabras recientes de la sopa de letras, de la más antigua a la más reciente. */
@@ -344,7 +361,8 @@ export function getWordSearchRecent(): string[] {
 export function saveWordSearchRecent(ids: string[]): void {
   const progress = getProgress();
   progress.wordSearchRecent = ids;
-  saveProgress(progress);
+  // Sin avisar: lo que ya salió no es progreso y no viaja con la cuenta.
+  replaceProgress(progress);
 }
 
 /**
@@ -714,6 +732,9 @@ export function clearProgress(): void {
   } catch {
     // Sin almacenamiento disponible no había nada que borrar.
   }
+  // La fecha es lo que impide que lo borrado vuelva desde la nube u otro aparato.
+  writeSaveMeta({ resetAt: new Date().toISOString() });
+  notifyLocalChange();
 }
 
 export function isMuted(): boolean {

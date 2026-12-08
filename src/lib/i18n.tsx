@@ -27,11 +27,11 @@ const messages = {
     profileData: "Data",
     profileReset: "Reset progress",
     profileResetDescription:
-      "Remove the progress saved on this device. Your profile and your preferences stay.",
+      "Delete your stars, levels and best scores to start again. It applies to all your devices.",
     resetDialogAria: "Confirmation to reset progress",
     resetDialogTitle: "Reset all progress?",
     resetDialogMessage:
-      "This will remove your stars, levels, best scores and saved activity from this device. Your language, sound and text-size preferences will stay the same.",
+      "This will remove your stars, levels, best scores and saved activity from your account, on all your devices. Your profile and your language, sound and text-size preferences will stay the same.",
     cancel: "Cancel",
     menuAria: "Settings",
     menuTitle: "Settings",
@@ -241,7 +241,7 @@ const messages = {
       "Play your first game and your progress will appear here.",
     progressStars: "Stars earned",
     progressLessons: "Recent lessons",
-    progressLocalNote: "Your progress is saved only on this device.",
+    progressLocalNote: "Your progress is saved in your account.",
     profileHeading: "Profile",
     profileNamePlaceholder: "Your name",
     profileSince: "Playing since {date}",
@@ -256,14 +256,16 @@ const messages = {
     profileAccount: "Account",
     profileSignedInTitle: "Signed in",
     profileSignedInText:
-      "You're signed in as {email}. Your progress is still saved on this device.",
+      "You're signed in as {email}.",
+    profileSaved: "✓ Your progress is saved in your account.",
+    profileNotSavedYet: "Your latest progress will be saved when you're online.",
     profileSignOut: "Sign out",
     profileDeleteAccount: "Delete my account",
     profileDeleting: "Deleting your account…",
     deleteDialogAria: "Confirm deleting your account",
     deleteDialogTitle: "Delete your account?",
     deleteDialogMessage:
-      "This permanently deletes your account: your email, password, name and date of birth. It cannot be undone. Your progress on this device stays.",
+      "This permanently deletes your account and everything in it: your email, password, name, date of birth and all your progress, also on this device. It cannot be undone.",
     deleteDialogConfirm: "Delete forever",
     authErrorDeleteFailed:
       "We couldn't delete your account. Try again, or write to aumadver@gmail.com.",
@@ -508,11 +510,11 @@ const messages = {
     profileData: "Datos",
     profileReset: "Borrar progreso",
     profileResetDescription:
-      "Elimina el progreso guardado en este dispositivo. Tu perfil y tus preferencias se conservan.",
+      "Borra tus estrellas, niveles y mejores marcas para empezar de nuevo. Se aplica en todos tus dispositivos.",
     resetDialogAria: "Confirmación para borrar el progreso",
     resetDialogTitle: "¿Borrar todo el progreso?",
     resetDialogMessage:
-      "Se eliminarán tus estrellas, niveles, mejores marcas y actividad guardada en este dispositivo. Tus preferencias de idioma, sonido y tamaño de texto se conservarán.",
+      "Esto borra tus estrellas, niveles, mejores marcas y actividad guardada de tu cuenta, en todos tus dispositivos. Tu perfil y tus preferencias de idioma, sonido y tamaño de texto se quedan igual.",
     cancel: "Cancelar",
     menuAria: "Ajustes",
     menuTitle: "Ajustes",
@@ -719,7 +721,7 @@ const messages = {
       "Juega tu primera actividad y tu progreso aparecerá aquí.",
     progressStars: "Estrellas ganadas",
     progressLessons: "Lecciones recientes",
-    progressLocalNote: "Tu progreso se guarda solamente en este dispositivo.",
+    progressLocalNote: "Tu progreso se guarda en tu cuenta.",
     profileHeading: "Perfil",
     profileNamePlaceholder: "Tu nombre",
     profileSince: "Jugando desde {date}",
@@ -734,14 +736,16 @@ const messages = {
     profileAccount: "Cuenta",
     profileSignedInTitle: "Sesión iniciada",
     profileSignedInText:
-      "Entraste como {email}. Tu progreso sigue guardado en este dispositivo.",
+      "Entraste como {email}.",
+    profileSaved: "✓ Tu progreso está guardado en tu cuenta.",
+    profileNotSavedYet: "Lo último que jugaste se guardará cuando tengas conexión.",
     profileSignOut: "Cerrar sesión",
     profileDeleteAccount: "Borrar mi cuenta",
     profileDeleting: "Borrando tu cuenta…",
     deleteDialogAria: "Confirmar que quieres borrar tu cuenta",
     deleteDialogTitle: "¿Borrar tu cuenta?",
     deleteDialogMessage:
-      "Esto borra tu cuenta para siempre: tu correo, tu contraseña, tu nombre y tu fecha de nacimiento. No se puede deshacer. Tu progreso en este dispositivo se queda.",
+      "Esto borra para siempre tu cuenta y todo lo que tiene: tu correo, tu contraseña, tu nombre, tu fecha de nacimiento y todo tu progreso, también en este dispositivo. No se puede deshacer.",
     deleteDialogConfirm: "Borrar para siempre",
     authErrorDeleteFailed:
       "No pudimos borrar tu cuenta. Inténtalo de nuevo o escribe a aumadver@gmail.com.",

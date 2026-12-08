@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import BrandMark from "./BrandMark";
 import { useAccount } from "@/lib/account";
+import { useCloudSave } from "@/lib/cloudSync";
 import { LANDING, normalizePath, OPEN_ROUTES } from "@/lib/routes";
 
 const openRoutes = new Set<string>(OPEN_ROUTES);
@@ -17,7 +18,9 @@ const openRoutes = new Set<string>(OPEN_ROUTES);
  * Cerrar la sesión o borrar la cuenta a mitad de algo también lleva allí.
  *
  * Mientras se lee la sesión guardada se enseña la marca y no la pantalla: si no,
- * quien no ha entrado vería un instante el panal. Sin proyecto de Supabase no hay
+ * quien no ha entrado vería un instante el panal. La primera vez que una cuenta
+ * entra en un aparato se espera además a su progreso, unos segundos como mucho
+ * (`useCloudSave`). Sin proyecto de Supabase no hay
  * cuentas que crear, así que la puerta se queda abierta: solo pasa en desarrollo,
  * porque `build:store` no construye sin él.
  *
@@ -26,7 +29,9 @@ const openRoutes = new Set<string>(OPEN_ROUTES);
  */
 export default function AccountGate({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const { status } = useAccount();
+  const account = useAccount();
+  const { status } = account;
+  const hasSave = useCloudSave(account.status === "signed-in" ? account.user.id : null);
   const isOpen = openRoutes.has(normalizePath(usePathname()));
   const turnedAway = !isOpen && status === "signed-out";
 
@@ -34,7 +39,7 @@ export default function AccountGate({ children }: { children: ReactNode }) {
     if (turnedAway) router.replace(LANDING);
   }, [turnedAway, router]);
 
-  if (isOpen || status === "signed-in" || status === "unavailable") return children;
+  if (isOpen || hasSave || status === "unavailable") return children;
 
   return (
     <main

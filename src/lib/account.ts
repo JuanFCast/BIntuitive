@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import type { AuthError, Session, SupabaseClient } from "@supabase/supabase-js";
+import { forgetDevice } from "./cloudSave";
+import { flushSave } from "./cloudSync";
 import type { MessageKey } from "./i18n";
 import type { Language } from "./language";
 import {
@@ -81,6 +83,10 @@ function markSignedOut(): void {
   setState(justDeleted ? { status: "signed-out", deleted: true } : SIGNED_OUT);
 }
 
+function atMost(ms: number, work: Promise<unknown>): Promise<unknown> {
+  return Promise.race([work, new Promise((resolve) => setTimeout(resolve, ms))]);
+}
+
 /** Lo que se espera a que el servidor se entere de que se cierra la sesión. */
 const SIGN_OUT_WAIT_MS = 3000;
 
@@ -91,10 +97,10 @@ const SIGN_OUT_WAIT_MS = 3000;
  * después la sesión se olvida aquí igualmente.
  */
 async function closeSession(supabase: SupabaseClient): Promise<void> {
-  await Promise.race([
+  await atMost(
+    SIGN_OUT_WAIT_MS,
     supabase.auth.signOut({ scope: "local" }).catch(() => undefined),
-    new Promise((resolve) => setTimeout(resolve, SIGN_OUT_WAIT_MS)),
-  ]);
+  );
   await clearStoredSession();
   markSignedOut();
 }
@@ -356,8 +362,9 @@ export async function updatePassword(password: string): Promise<AccountResult> {
  * `delete_own_account` de la base (ver `supabase/migrations/`), que solo puede
  * borrar la cuenta propia.
  *
- * Después se cierra la sesión en este dispositivo. El progreso, el perfil local
- * y las preferencias se quedan: viven en el dispositivo y no eran de la cuenta.
+ * El progreso se va con ella: la copia de la nube, porque la base la borra con la
+ * cuenta, y la de este dispositivo, porque era suya. Después se cierra la sesión.
+ * Las preferencias se quedan, que son del dispositivo.
  */
 export async function deleteAccount(): Promise<AccountResult> {
   const supabase = getSupabase();
@@ -369,17 +376,22 @@ export async function deleteAccount(): Promise<AccountResult> {
   if (error) return { ok: false, error: "authErrorDeleteFailed" };
 
   // El token ya no vale porque la cuenta no existe: se cierra solo aquí.
+  if (state.status === "signed-in") forgetDevice(state.user.id);
   justDeleted = true;
   await closeSession(supabase);
   return { ok: true };
 }
 
 /**
- * Cierra la sesión en este dispositivo. El progreso, el perfil y las
- * preferencias se quedan: viven en sus propias claves y no son la cuenta.
+ * Cierra la sesión en este dispositivo. El progreso y el perfil están en la cuenta
+ * y una copia se queda aquí, apuntada a ella: nadie más la ve. Las preferencias
+ * son del dispositivo y no se tocan.
  */
 export async function signOut(): Promise<void> {
   const supabase = getSupabase();
   if (!supabase) return;
+  // Lo último jugado, a la cuenta antes de salir. Si no llega, se queda en este
+  // dispositivo apuntado a ella y sube la próxima vez que entre.
+  await atMost(SIGN_OUT_WAIT_MS, flushSave().catch(() => undefined));
   await closeSession(supabase);
 }

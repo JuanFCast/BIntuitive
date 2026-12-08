@@ -2,9 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 import type { Hexagon } from "@/data/categories";
+import { notifyLocalChange, writeSaveMeta } from "./saveMeta";
 
 /**
- * Los hexágonos marcados como favoritos en este dispositivo.
+ * Los hexágonos marcados como favoritos.
  *
  * Clave propia, como el idioma, el sonido, el tamaño de texto y el perfil: no
  * son progreso educativo y `clearProgress()` no puede llevárselos por delante
@@ -16,8 +17,7 @@ import type { Hexagon } from "@/data/categories";
  * que ya no exista se descarta al leer, así que retirar una actividad no deja
  * un favorito fantasma.
  *
- * El día que haya cuentas, esto es lo que se sincroniza por perfil infantil.
- * Mientras tanto vive aquí, igual que el resto.
+ * Viajan con la cuenta: ver `cloudSave.ts`.
  */
 const FAVORITES_KEY = "bintuitive-favorites";
 
@@ -83,10 +83,16 @@ export function isFavorite(id: HexagonId): boolean {
 
 export function toggleFavorite(id: HexagonId): void {
   const current = read();
-  const next = current.includes(id)
-    ? current.filter((value) => value !== id)
-    : [...current, id];
+  replaceFavorites(
+    current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
+  );
+  writeSaveMeta({ favoritesAt: new Date().toISOString() });
+  notifyLocalChange();
+}
 
+/** Escribe la lista entera sin contarla como un cambio de quien juega. */
+export function replaceFavorites(ids: readonly string[]): void {
+  const next = ids as readonly HexagonId[];
   try {
     window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
   } catch {

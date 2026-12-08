@@ -42,9 +42,9 @@ export const PRIVACY: Record<Language, LegalDocument> = {
     intro: `BIntuitive is an educational game made by ${LEGAL_ENTITY} ("we"). This policy explains what information BIntuitive uses, why, and what you can do about it. BIntuitive is for people aged 18 and over.`,
     sections: [
       {
-        heading: "You need an account, and your progress stays on your device",
+        heading: "You need an account, and your progress is saved in it",
         paragraphs: [
-          "To play BIntuitive you create a free account. Your progress, your profile name and avatar, your favourites and your settings (language, sound, text size) are not part of that account: they are saved only in your browser or on your device, and we do not receive them.",
+          "To play BIntuitive you create a free account. Your progress in the games, your profile name and avatar and your favourites are saved in that account, so you find them when you sign in on another device. A copy also stays on each device so you can play without a connection. Your settings (language, sound, text size) are saved only on each device, and we do not receive them.",
         ],
       },
       {
@@ -59,9 +59,15 @@ export const PRIVACY: Record<Language, LegalDocument> = {
         ],
       },
       {
+        heading: "What we save while you play",
+        paragraphs: [
+          "The levels you open, your stars, best scores and recent sessions with their dates, your profile name and avatar, and your favourites. We use them only to show you your own progress on any device.",
+        ],
+      },
+      {
         heading: "What we do not do",
         paragraphs: [
-          "We do not sell your information, share it for advertising, or use analytics or tracking tools. Your progress in the games stays on your device and is not linked to your account.",
+          "We do not sell your information, share it for advertising, or use analytics or tracking tools. Your progress is yours: other players cannot see it.",
         ],
       },
       {
@@ -70,7 +76,7 @@ export const PRIVACY: Record<Language, LegalDocument> = {
           "These companies process information on our behalf and only to provide the service:",
         ],
         list: [
-          "Supabase, which stores accounts (servers in the United States).",
+          "Supabase, which stores accounts and progress (servers in the United States).",
           "Resend, which sends account emails such as your activation code.",
           "Amazon Web Services, which hosts the app.",
         ],
@@ -78,7 +84,7 @@ export const PRIVACY: Record<Language, LegalDocument> = {
       {
         heading: "How long we keep it",
         paragraphs: [
-          "We keep your account information while your account exists. When you delete your account, your name, date of birth, email address and password are removed from our systems right away.",
+          "We keep your account information while your account exists. When you delete your account, your name, date of birth, email address, password and progress are removed from our systems right away. You can also delete only your progress, from Profile.",
         ],
       },
       {
@@ -112,9 +118,9 @@ export const PRIVACY: Record<Language, LegalDocument> = {
     intro: `BIntuitive es un juego educativo de ${LEGAL_ENTITY} ("nosotros"). Esta política explica qué información usa BIntuitive, para qué y qué puedes hacer con ella. BIntuitive es para personas mayores de 18 años.`,
     sections: [
       {
-        heading: "Necesitas una cuenta, y tu progreso se queda en tu dispositivo",
+        heading: "Necesitas una cuenta, y tu progreso se guarda en ella",
         paragraphs: [
-          "Para jugar en BIntuitive creas una cuenta gratis. Tu progreso, tu nombre y avatar de perfil, tus favoritos y tus ajustes (idioma, sonido, tamaño de texto) no son parte de esa cuenta: se guardan solo en tu navegador o en tu dispositivo, y nosotros no los recibimos.",
+          "Para jugar en BIntuitive creas una cuenta gratis. Tu progreso en los juegos, tu nombre y avatar de perfil y tus favoritos se guardan en esa cuenta, para que los encuentres al entrar en otro dispositivo. En cada dispositivo queda además una copia, para que puedas jugar sin conexión. Tus ajustes (idioma, sonido, tamaño de texto) se guardan solo en cada dispositivo, y nosotros no los recibimos.",
         ],
       },
       {
@@ -129,9 +135,15 @@ export const PRIVACY: Record<Language, LegalDocument> = {
         ],
       },
       {
+        heading: "Qué guardamos mientras juegas",
+        paragraphs: [
+          "Los niveles que abres, tus estrellas, tus mejores marcas y tus sesiones recientes con su fecha, tu nombre y avatar de perfil, y tus favoritos. Los usamos solo para enseñarte tu propio progreso en cualquier dispositivo.",
+        ],
+      },
+      {
         heading: "Lo que no hacemos",
         paragraphs: [
-          "No vendemos tu información, no la compartimos para publicidad y no usamos herramientas de analítica ni de seguimiento. Tu progreso en los juegos se queda en tu dispositivo y no está ligado a tu cuenta.",
+          "No vendemos tu información, no la compartimos para publicidad y no usamos herramientas de analítica ni de seguimiento. Tu progreso es tuyo: las demás personas que juegan no pueden verlo.",
         ],
       },
       {
@@ -140,7 +152,7 @@ export const PRIVACY: Record<Language, LegalDocument> = {
           "Estas empresas tratan información en nuestro nombre y solo para prestar el servicio:",
         ],
         list: [
-          "Supabase, que guarda las cuentas (servidores en Estados Unidos).",
+          "Supabase, que guarda las cuentas y el progreso (servidores en Estados Unidos).",
           "Resend, que envía los correos de la cuenta, como tu código de activación.",
           "Amazon Web Services, que aloja la aplicación.",
         ],
@@ -148,7 +160,7 @@ export const PRIVACY: Record<Language, LegalDocument> = {
       {
         heading: "Cuánto tiempo la guardamos",
         paragraphs: [
-          "Guardamos la información de tu cuenta mientras la cuenta exista. Cuando la borras, tu nombre, tu fecha de nacimiento, tu correo y tu contraseña se eliminan de nuestros sistemas en el momento.",
+          "Guardamos la información de tu cuenta mientras la cuenta exista. Cuando la borras, tu nombre, tu fecha de nacimiento, tu correo, tu contraseña y tu progreso se eliminan de nuestros sistemas en el momento. También puedes borrar solo tu progreso, desde Perfil.",
         ],
       },
       {

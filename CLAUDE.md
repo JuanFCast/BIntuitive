@@ -7,7 +7,8 @@ Guía para trabajar en este repositorio.
 BIntuitive: juego educativo bilingüe (EN por defecto / ES), touch-first (iPad → móvil → desktop).
 Next.js 15 App Router + React 19 + TypeScript + Tailwind CSS 4. Build estático y sin servidor
 propio; las **cuentas** van con Supabase Auth desde el navegador (ver "Cuentas" más abajo) y
-todo lo demás —progreso, perfil, preferencias— sigue en `localStorage`. Sin analytics. Producción en `bintuitive.aumcrsp.com` vía AWS
+el progreso se juega y se guarda en `localStorage`, con una copia en la cuenta (ver "El progreso
+viaja con la cuenta"). Sin analytics. Producción en `bintuitive.aumcrsp.com` vía AWS
 CloudFront (el workflow de deploy vive fuera del repo).
 
 **Público y destino: adultos, en las tiendas.** BIntuitive es para personas de **18 años o
@@ -31,8 +32,9 @@ Comandos: `npm run dev`, `npm run build` (valida tipos), `npm start`, `npm run l
 que actualizar la aplicación no le pierde el progreso a nadie), y `npm run check:tracing`,
 `npm run check:memory` y `npm run check:coloring` (las reglas de nivel, estrellas y desbloqueo de
 esos tres juegos) y `npm run check:levels` (las mismas reglas en los que entraron después en la
-escala compartida). No hay pruebas unitarias: esos ocho comandos son la verificación, y los seis
-últimos son las únicas pruebas automáticas.
+escala compartida). No hay pruebas unitarias: esos comandos, más `npm run check:sync` (que juntar el
+progreso de dos aparatos no le quita nada a nadie), son la verificación, y los `check:` son las
+únicas pruebas automáticas.
 
 **El linter es parte de la verificación, no un extra.** `eslint.config.mjs` extiende
 `next/core-web-vitals` y `next/typescript`, e **imports y variables sin usar son error, no
@@ -65,7 +67,7 @@ dónde está cada cosa.
   `send.bintuitive`, `rsend.bintuitive`). El DMARC del dominio raíz ya cubre al subdominio.
 - **Supabase**: proyecto `joczvzstbfsdhpgxeihf`, región Ohio, plan Free (se pausa tras 7 días sin
   actividad: pasar a Pro antes de lanzar). Lo que hay aplicado en la base está en
-  `supabase/migrations/` (perfiles con permisos y disparador de 18+, y `delete_own_account`), y
+  `supabase/migrations/` (perfiles con permisos y disparador de 18+, `delete_own_account` y `player_saves`, el progreso), y
   las plantillas de los correos de alta y de recuperar contraseña en `supabase/templates/` (se
   pegan a mano en el panel).
   "Email OTP Length" vale **6**, igual que `EMAIL_CODE_LENGTH`.
@@ -133,8 +135,8 @@ aplicación, que exigen las tiendas, está en Perfil → Cuenta → "Borrar mi c
 `delete_own_account` en la base; al terminar se vuelve a la portada, que lo confirma.
 
 **Ojo con iOS**: la regla 5.1.1(v) de Apple pide dejar usar sin cuenta las apps que no tengan
-funciones importantes ligadas a ella, y hoy el progreso no viaja con la cuenta. Antes de enviar al App
-Store hay que guardarlo en la nube o volver a abrir la entrada sin cuenta allí.
+funciones importantes ligadas a ella. El progreso en la nube es lo que hoy la justifica; si aun así la
+rechazan, la salida es volver a abrir la entrada sin cuenta allí.
 
 **Privacidad y términos** viven en `/privacy` y `/terms`, públicas también en el build de
 tienda, con el texto en `src/data/legal.ts` (responsable: AUM Creative Specialists LLC;
@@ -213,6 +215,9 @@ src/lib/
   backGesture.ts        useBackHandler y nextTrail: el gesto Atrás de Android en la app de tienda
   authForm.ts           Validación de los formularios de cuenta: nombre, edad (18+), contraseña
   supabase.ts           El cliente de Supabase, o null si no hay proyecto configurado
+  cloudSave.ts          Qué viaja con la cuenta y cómo se juntan dos copias, sin red
+  cloudSync.ts          Cuándo se lee y se sube: useCloudSave, flushSave, useRemoteVersion
+  saveMeta.ts           De quién es lo guardado aquí, cuándo cambió, y los avisos de cambio
   sessionStore.ts       Dónde va la sesión en la app de tienda, fuera de la copia de seguridad
   account.ts            useAccount, signUp, signIn, signOut, contraseña: la cuenta entera
   buildTarget.ts        IS_STORE_BUILD, SHOWS_PLUS y SHOWS_ADS: el build de tienda
@@ -545,8 +550,8 @@ src/lib/
   ruido, porque el menú está en todas las pantallas. La verdad sigue en `localStorage`:
   `storage.ts` avisa a quien se suscriba y `useMuted` / `useTextSize` leen con
   `useSyncExternalStore`, así que no hay un segundo estado que pueda desincronizarse.
-- **Perfil es identidad local; la cuenta va aparte**: `src/lib/profile.ts` guarda nombre, avatar
-  y fecha de inicio en su propia clave (`bintuitive-profile`), exista cuenta o no. La tarjeta de
+- **El perfil no es la cuenta, pero viaja con ella**: `src/lib/profile.ts` guarda nombre, avatar
+  y fecha de inicio en su propia clave (`bintuitive-profile`). La tarjeta de
   "Cuenta" de `Profile` es la única que sabe de la sesión: con qué correo se ha entrado y
   cerrar sesión o borrarla. El avatar se guarda por `id`, no por emoji: el dibujo puede cambiar y quien eligió
   zorro debe seguir teniendo zorro. `Profile` solo enseña estrellas y lecciones —las dos
@@ -642,8 +647,20 @@ src/lib/
     Por lo mismo, cerrar sesión (`closeSession`) la olvida en el dispositivo aunque el servidor no
     conteste. Cualquier cambio aquí se prueba en modo avión con el token caducado.
   - **La sesión vive en `bintuitive-auth`**, clave propia: `clearProgress()` no la toca y
-    cerrar sesión no borra progreso, perfil ni preferencias. El progreso **todavía no viaja con
-    la cuenta**; ninguna pantalla debe prometer lo contrario.
+    cerrar sesión no borra progreso, perfil ni preferencias.
+  - **El progreso viaja con la cuenta.** Los juegos guardan en el dispositivo como siempre y no saben
+    nada de la nube: `storage.ts`, `profile.ts` y `favorites.ts` avisan por `saveMeta.ts`, y
+    `cloudSync.ts` lee la fila de `player_saves`, la junta y la sube. `cloudSave.ts` es quien junta, sin
+    red, y sus reglas son: **juntar nunca quita** (gana el nivel más alto y la mejor marca, así que da
+    igual el orden y repetirlo), una marca que va con su escalón se junta con él (`PAIRED_BEST`), y lo
+    único que sí quita es borrar el progreso a propósito, que lleva fecha (`resetAt`) para que no
+    vuelva desde otro aparato. Las preferencias y las palabras recientes son de cada aparato y no suben.
+    Lo guardado tiene dueño (`claimDevice`): si entra otra cuenta, lo de la anterior se aparta y vuelve
+    con ella. Nunca se espera por la nube para jugar, salvo unos segundos la primera vez que una cuenta
+    entra en un aparato. **Algo nuevo que deba viajar** se añade a `CloudSave`, a `mergeSaves` y a
+    `check:sync`, y se cuenta en Privacidad. Una app antigua conserva los juegos que no conoce
+    (`toUpload`) y no toca una copia con `version` mayor: subir `CLOUD_SAVE_VERSION` deja sin
+    sincronizar a quien no actualice, así que solo si cambia la forma.
   - **En la app de tienda la sesión va en IndexedDB y no en `localStorage`** (`sessionStore.ts`),
     para que la copia de seguridad de Android guarde el progreso sin las llaves de la cuenta:
     copia archivos enteros y `localStorage` es uno solo. Las reglas (`res/xml/backup_rules.xml` y
@@ -822,7 +839,8 @@ y la carpeta `~/.impeccable`.
   cancelar, `destructive`), con Escape y devolución del foco. `ExitDialog` es una capa fina
   sobre él, con una tabla de textos por `variant` (`lesson` y `game`) y un único destino, el
   panal. No crear un modal nuevo para la siguiente confirmación.
-- **Borrar progreso**: `clearProgress()` quita solo `bintuitive-progress`. Nunca
+- **Borrar progreso**: `clearProgress()` quita solo `bintuitive-progress` y apunta la fecha, con lo que
+  se borra también en la cuenta y en los demás aparatos. Nunca
   `localStorage.clear()`: las preferencias, el perfil, los favoritos y la vista de Explore viven
   en sus propias claves y no se tocan. Quien borra su progreso no pide cambiar de idioma, ni
   dejar de llamarse como se llama, ni perder los juegos que tenía a mano.

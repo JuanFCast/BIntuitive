@@ -6,6 +6,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { deleteAccount, signOut, useAccount } from "@/lib/account";
 import { openAdPrivacyOptions, useAdPrivacyOptions } from "@/lib/ads";
 import { useBackHandler } from "@/lib/backGesture";
+import { useIsSaved, useRemoteVersion } from "@/lib/cloudSync";
 import { useDocumentTitle } from "@/lib/documentTitle";
 import { useLanguage, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/language";
@@ -23,18 +24,16 @@ import { PLUS, PRIVACY, TERMS } from "@/lib/routes";
 import { clearProgress, getProgress, type Progress } from "@/lib/storage";
 
 /**
- * Perfil: quién juega en este dispositivo.
+ * Perfil: quién juega.
  *
  * Aquí no hay preferencias. Idioma, sonido y tamaño de texto se editan en el
  * menú de la cabecera, que está en todas las pantallas; repetirlas aquí solo
  * las duplicaba, y una lista de solo lectura de lo que ya se ve arriba no es
  * información, es ruido.
  *
- * El nombre y el avatar de esta pantalla viven en este navegador
- * (`src/lib/profile.ts`) y el resumen sale del progreso ya guardado. La
- * cuenta va aparte, en su tarjeta: dice con qué correo se ha entrado y deja
- * cerrar la sesión, o invita a crear una. El progreso todavía no viaja con la
- * cuenta, y la tarjeta no lo promete.
+ * El nombre y el avatar de esta pantalla (`src/lib/profile.ts`) y el progreso viajan
+ * con la cuenta. Su tarjeta dice con qué correo se ha entrado, si lo último jugado ya
+ * está guardado en ella, y deja cerrar la sesión o borrarla.
  */
 export default function ProfileClient() {
   const { language, t } = useLanguage();
@@ -46,13 +45,15 @@ export default function ProfileClient() {
   const editButtonRef = useRef<HTMLButtonElement>(null);
   const adPrivacyOptions = useAdPrivacyOptions();
 
+  // Se vuelve a leer si llega algo cambiado en otro aparato.
+  const remoteVersion = useRemoteVersion();
   useEffect(() => {
     // La primera sesión guardada es anterior a esta pantalla: quien ya jugaba
     // estrena su perfil con esa fecha y no con la de hoy.
     const saved = getProgress();
     setProgress(saved);
     setProfile(ensureProfile(saved.sessions[0]?.date.slice(0, 10) ?? today()));
-  }, []);
+  }, [remoteVersion]);
 
   const commit = (next: Profile) => {
     saveProfile(next);
@@ -338,6 +339,7 @@ function PlusSection() {
 function AccountCard() {
   const { t } = useLanguage();
   const account = useAccount();
+  const saved = useIsSaved();
   // La suscripción es de la tienda: borrar la cuenta no la cancela.
   const hasPlus = usePlus().status === "active";
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -372,6 +374,9 @@ function AccountCard() {
         </p>
         <p className="mt-1 break-words text-sm font-semibold leading-snug text-ink/70">
           {t("profileSignedInText", { email: account.user.email })}
+        </p>
+        <p role="status" className="mt-2 text-sm font-bold leading-snug text-ink/70">
+          {t(saved ? "profileSaved" : "profileNotSavedYet")}
         </p>
         <button
           type="button"
