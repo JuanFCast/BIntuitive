@@ -55,7 +55,7 @@ How it works
 • Sessions are short and end with clear results.
 • Your progress, best marks and favorites are saved on your phone.
 • You can switch between English and Spanish at any time.
-• You do not need an account, and the games also work without a connection.
+• You play with a free account. Once you are signed in, the games also work without a connection.
 
 Ads and BIntuitive Plus
 
@@ -104,7 +104,7 @@ Cómo funciona
 • Las partidas son cortas y terminan con resultados claros.
 • Tu progreso, tus mejores marcas y tus favoritos se guardan en tu teléfono.
 • Puedes cambiar entre español e inglés cuando quieras.
-• No necesitas cuenta, y los juegos también funcionan sin conexión.
+• Se juega con una cuenta gratis. Una vez dentro, los juegos también funcionan sin conexión.
 
 Anuncios y BIntuitive Plus
 
@@ -168,17 +168,17 @@ En tableta, `5-visual-agility` y `6-progress` llevan los textos de esas mismas p
 | Dato | Se recoge | Se comparte | Obligatorio u opcional | Para qué | De dónde sale |
 | --- | --- | --- | --- | --- | --- |
 | Ubicación aproximada | Sí | Sí | Obligatorio | Publicidad, análisis, prevención de fraude | AdMob, por la dirección IP |
-| Nombre | Sí | No | Opcional | Funciones de la app, gestión de la cuenta | Registro |
-| Correo electrónico | Sí | No | Opcional | Gestión de la cuenta | Registro |
-| ID de usuario | Sí | No | Opcional | Gestión de la cuenta | Registro |
-| Otra información (fecha de nacimiento) | Sí | No | Opcional | Gestión de la cuenta, seguridad y cumplimiento | Registro, para comprobar los 18 años |
+| Nombre | Sí | No | Obligatorio | Funciones de la app, gestión de la cuenta | Registro |
+| Correo electrónico | Sí | No | Obligatorio | Gestión de la cuenta | Registro |
+| ID de usuario | Sí | No | Obligatorio | Gestión de la cuenta | Registro |
+| Otra información (fecha de nacimiento) | Sí | No | Obligatorio | Gestión de la cuenta, seguridad y cumplimiento | Registro, para comprobar los 18 años |
 | Historial de compras | Sí | No | Obligatorio | Funciones de la app, análisis | RevenueCat |
 | Interacciones con la app | Sí | Sí | Obligatorio | Publicidad, análisis, prevención de fraude | AdMob |
 | Registros de fallos | Sí | Sí | Obligatorio | Publicidad, análisis, prevención de fraude | AdMob |
 | Diagnóstico | Sí | Sí | Obligatorio | Publicidad, análisis, prevención de fraude | AdMob |
 | ID de dispositivo u otros | Sí | Sí | Obligatorio | Publicidad, análisis, prevención de fraude, funciones de la app | AdMob y RevenueCat |
 
-Opcional quiere decir que solo pasa si la persona crea una cuenta. Supabase, Resend y RevenueCat trabajan
+Todo es obligatorio porque sin cuenta no se juega. Supabase, Resend y RevenueCat trabajan
 por encargo nuestro, y por eso no cuentan como compartir. El progreso de los juegos no se marca, porque no
 sale del teléfono hacia nosotros.
 
@@ -199,13 +199,12 @@ lecciones, las pistas y la portada se reescribieron para adultos el 8 de diciemb
 nuevas. Si aun así la rechazan por eso, hay que adaptar ese contenido, no cambiar el público: declarar menores obliga a otras
 normas, también para los anuncios.
 
-**Acceso a la app (para quien la revisa).** Elegir que una parte está restringida. La cuenta de prueba se
+**Acceso a la app (para quien la revisa).** Elegir que **toda** la app está restringida: sin cuenta
+no se entra, y sin una cuenta de prueba que funcione Google la rechaza. Se
 crea antes de enviar la app, y su contraseña se escribe solo en Google Play Console, nunca aquí.
 
 ```text
-The app can be used without an account: tap "Continue as guest".
-
-To review the account features, tap "Sign in" on the welcome screen and use the test account provided. It is already verified, so no email code is needed.
+An account is required to use the app. On the welcome screen, tap "I already have an account" and sign in with the test account provided. It is already verified, so no email code is needed.
 
 Word Bridge is part of BIntuitive Plus, a monthly subscription sold through Google Play. Tap the Word Bridge hexagon to see the offer.
 

@@ -1,10 +1,15 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { AuthError, Session } from "@supabase/supabase-js";
+import type { AuthError, Session, SupabaseClient } from "@supabase/supabase-js";
 import type { MessageKey } from "./i18n";
 import type { Language } from "./language";
-import { getSupabase, IS_SUPABASE_CONFIGURED } from "./supabase";
+import {
+  clearStoredSession,
+  getSupabase,
+  IS_SUPABASE_CONFIGURED,
+  readStoredSession,
+} from "./supabase";
 import { AUTH_CALLBACK, RESET_PASSWORD } from "./routes";
 
 /**
@@ -30,9 +35,10 @@ export type AccountUser = {
 export type AccountState =
   /** Todavía no se sabe: el cliente está leyendo la sesión guardada. */
   | { status: "loading" }
-  /** No hay proyecto configurado: la aplicación funciona solo como invitado. */
+  /** No hay proyecto configurado, así que tampoco cuentas: solo en desarrollo. */
   | { status: "unavailable" }
-  | { status: "signed-out" }
+  /** `deleted`: la cuenta se acaba de borrar, y la portada lo confirma. */
+  | { status: "signed-out"; deleted?: true }
   | { status: "signed-in"; user: AccountUser };
 
 /** Resultado de una operación de cuenta: o sale, o trae el porqué traducible. */
@@ -46,6 +52,9 @@ const SIGNED_OUT: AccountState = { status: "signed-out" };
 
 let state: AccountState = IS_SUPABASE_CONFIGURED ? LOADING : UNAVAILABLE;
 let started = false;
+let justDeleted = false;
+/** Cuál fue el último cambio de sesión, para que uno lento no pise al siguiente. */
+let turn = 0;
 const listeners = new Set<() => void>();
 
 function toUser(session: Session): AccountUser {
@@ -67,6 +76,29 @@ function fromSession(session: Session | null): AccountState {
   return session ? { status: "signed-in", user: toUser(session) } : SIGNED_OUT;
 }
 
+function markSignedOut(): void {
+  turn += 1;
+  setState(justDeleted ? { status: "signed-out", deleted: true } : SIGNED_OUT);
+}
+
+/** Lo que se espera a que el servidor se entere de que se cierra la sesión. */
+const SIGN_OUT_WAIT_MS = 3000;
+
+/**
+ * Cierra la sesión en este dispositivo, pase lo que pase con la red. El cliente
+ * avisa al servidor y, si no contesta, se niega a cerrarla: sin conexión no se
+ * podría salir de la cuenta en un teléfono prestado. Se le da un momento y
+ * después la sesión se olvida aquí igualmente.
+ */
+async function closeSession(supabase: SupabaseClient): Promise<void> {
+  await Promise.race([
+    supabase.auth.signOut({ scope: "local" }).catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, SIGN_OUT_WAIT_MS)),
+  ]);
+  await clearStoredSession();
+  markSignedOut();
+}
+
 /**
  * Empieza a escuchar la sesión, una sola vez por pestaña. Se hace al primer
  * suscriptor y no al importar: así el cliente no se crea en pantallas que no
@@ -78,8 +110,27 @@ function start(): void {
   if (!supabase) return;
   started = true;
 
-  supabase.auth.getSession().then(({ data }) => setState(fromSession(data.session)));
-  supabase.auth.onAuthStateChange((_event, session) => setState(fromSession(session)));
+  // Primero lo guardado, que contesta al momento y sin red. Después manda lo que
+  // diga el cliente, salvo su "no hay sesión" por falta de conexión: entonces la
+  // sesión sigue guardada y se mantiene (ver `readStoredSession`).
+  const settle = async (session: Session | null) => {
+    turn += 1;
+    const mine = turn;
+    const known = session ?? (await readStoredSession());
+    if (mine === turn) setState(fromSession(known));
+  };
+
+  void readStoredSession().then((stored) => {
+    if (turn === 0 && stored) setState(fromSession(stored));
+  });
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      markSignedOut();
+      return;
+    }
+    justDeleted = false;
+    void settle(session);
+  });
 }
 
 function subscribe(listener: () => void): () => void {
@@ -150,7 +201,7 @@ function describe(error: AuthError): MessageKey {
 }
 
 function unavailable(): { ok: false; error: MessageKey } {
-  return { ok: false, error: "accountsComingSoonForm" };
+  return { ok: false, error: "accountsUnavailable" };
 }
 
 /** Dirección absoluta dentro de esta misma aplicación, para los enlaces del correo. */
@@ -318,7 +369,8 @@ export async function deleteAccount(): Promise<AccountResult> {
   if (error) return { ok: false, error: "authErrorDeleteFailed" };
 
   // El token ya no vale porque la cuenta no existe: se cierra solo aquí.
-  await supabase.auth.signOut({ scope: "local" });
+  justDeleted = true;
+  await closeSession(supabase);
   return { ok: true };
 }
 
@@ -329,5 +381,5 @@ export async function deleteAccount(): Promise<AccountResult> {
 export async function signOut(): Promise<void> {
   const supabase = getSupabase();
   if (!supabase) return;
-  await supabase.auth.signOut({ scope: "local" });
+  await closeSession(supabase);
 }

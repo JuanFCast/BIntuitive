@@ -122,18 +122,19 @@ dónde está cada cosa.
 
 ## Arquitectura
 
-**La raíz (`/`) es la portada pública.** Presenta BIntuitive y ofrece tres puertas: iniciar
-sesión, crear una cuenta y continuar como invitado. Las dos primeras funcionan con Supabase
-cuando el proyecto está configurado (`.env.local`); sin configurar, los formularios validan y
-dicen que las cuentas aún no están, sin fingir ningún envío. La de invitado no pide nada y por
-eso sigue siendo la grande y la primera; las dos de cuenta van debajo, agrupadas bajo "Tu
-cuenta". Con sesión abierta, la grande saluda por el nombre y las de cuenta se cambian por
-cerrar sesión. El build de tienda (`NEXT_PUBLIC_BUILD_TARGET=store`) las enseña igual, con una
-diferencia (`SHOWS_ACCOUNTS`, en `src/lib/buildTarget.ts`): si se construye sin las variables de
-Supabase no aparecen y sus rutas dan 404, porque una función que no funciona es motivo de rechazo
-en las tiendas; `build:store` avisa cuando faltan. Lo que Apple exige para enseñarlas —poder
-borrar la cuenta desde la propia aplicación— está en Perfil → Cuenta → "Borrar mi cuenta", con
-`delete_own_account` en la base.
+**Sin cuenta no se juega** (decidido por el dueño el 2026-12-08; hasta entonces había modo
+invitado). Lo aplica `AccountGate`, que envuelve la aplicación en `layout.tsx`: sin sesión solo se
+abren las pantallas de `OPEN_ROUTES` (`routes.ts`) —portada, cuenta y legales— y cualquier otra
+devuelve a la portada. Una pantalla nueva nace cerrada. Es una regla de producto, no de seguridad.
+
+**La raíz (`/`) es la portada pública.** Sin sesión ofrece crear una cuenta y, debajo, entrar con la
+que ya se tiene; con sesión saluda por el nombre y lleva a jugar. Poder borrar la cuenta desde la
+aplicación, que exigen las tiendas, está en Perfil → Cuenta → "Borrar mi cuenta", con
+`delete_own_account` en la base; al terminar se vuelve a la portada, que lo confirma.
+
+**Ojo con iOS**: la regla 5.1.1(v) de Apple pide dejar usar sin cuenta las apps que no tengan
+funciones importantes ligadas a ella, y hoy el progreso no viaja con la cuenta. Antes de enviar al App
+Store hay que guardarlo en la nube o volver a abrir la entrada sin cuenta allí.
 
 **Privacidad y términos** viven en `/privacy` y `/terms`, públicas también en el build de
 tienda, con el texto en `src/data/legal.ts` (responsable: AUM Creative Specialists LLC;
@@ -167,7 +168,7 @@ src/app/
   siteMetadata.ts       Nombre, descripción y URL: los comparten layout y manifest
   manifest.ts           Manifest de la app instalable (Next lo sirve y lo enlaza)
   page.tsx              Portada pública (renderiza LandingClient)
-  LandingClient.tsx     Identidad, y las tres puertas: sesión, cuenta e invitado
+  LandingClient.tsx     Identidad, y crear la cuenta o entrar con ella
   signin/, signup/, forgot-password/   Cuentas: entrar, registro en cuatro pasos, recuperar
   reset-password/       Elegir contraseña nueva tras acertar el código del correo
   auth/callback/        Adonde vuelve el enlace de confirmación del alta
@@ -181,7 +182,7 @@ src/app/
   progress/, profile/
 src/components/         BrandMark, MuteButton, HexagonCard, HexagonRow, AppShell, AppMenu, GameShell,
                         AuthShell, AuthField, BirthdateField, PasswordStrength, AuthButton,
-                        AuthAlert, LanguageSwitch, ComingSoonNotice,
+                        AuthAlert, AccountGate, LanguageSwitch, ComingSoonNotice,
                         GameIntro, GameHelp, ResultActions, ResultStat, Confetti,
                         ConfirmDialog...
 src/data/
@@ -214,7 +215,7 @@ src/lib/
   supabase.ts           El cliente de Supabase, o null si no hay proyecto configurado
   sessionStore.ts       Dónde va la sesión en la app de tienda, fuera de la copia de seguridad
   account.ts            useAccount, signUp, signIn, signOut, contraseña: la cuenta entera
-  buildTarget.ts        IS_STORE_BUILD, SHOWS_ACCOUNTS, SHOWS_PLUS y SHOWS_ADS: el build de tienda
+  buildTarget.ts        IS_STORE_BUILD, SHOWS_PLUS y SHOWS_ADS: el build de tienda
   ads.ts                startAds, prepareAd, isAdReady, showAd: los anuncios enteros
   plus.ts               usePlus, getPlusOffer, buyPlus, restorePlus: BIntuitive Plus entero
   storage.ts, sounds.ts, speech.ts, language.ts
@@ -374,7 +375,7 @@ src/lib/
   pulsar Comenzar, no al montar.
 - **Instalable**: `manifest.ts` arranca en `/`, la portada, igual que el dominio. Es una
   decisión de producto tomada a propósito: la aplicación instalada enseña también la
-  presentación y las puertas de cuenta, al precio de un toque más en "Continuar como invitado"
+  presentación y las puertas de cuenta, al precio de un toque más en "Continuar"
   cada vez. Por lo mismo **no** hay detección de `display-mode: standalone` que salte sola a
   Explore; añadirla desharía la decisión. La raíz se sirve con un 200, así que el icono abre
   sin redirects, y `id` coincide con ella: cambiarlo haría que el navegador la tomara por otra
@@ -547,7 +548,7 @@ src/lib/
 - **Perfil es identidad local; la cuenta va aparte**: `src/lib/profile.ts` guarda nombre, avatar
   y fecha de inicio en su propia clave (`bintuitive-profile`), exista cuenta o no. La tarjeta de
   "Cuenta" de `Profile` es la única que sabe de la sesión: con qué correo se ha entrado y
-  cerrar sesión, o las dos puertas de cuenta para quien juega como invitado. El avatar se guarda por `id`, no por emoji: el dibujo puede cambiar y quien eligió
+  cerrar sesión o borrarla. El avatar se guarda por `id`, no por emoji: el dibujo puede cambiar y quien eligió
   zorro debe seguir teniendo zorro. `Profile` solo enseña estrellas y lecciones —las dos
   métricas globales— y enlaza a `/progress` para el detalle, en vez de copiarlo.
 - **Tamaño de texto**: escala los tokens `--text-*` de Tailwind desde `[data-text-size]` en
@@ -630,11 +631,16 @@ src/lib/
   oscuro (`SystemBars.style`), porque la aplicación es clara también en modo noche.
 - **Cuentas con Supabase, desde el navegador**. Todo pasa por `src/lib/account.ts`; nada más
   importa el cliente para la cuenta, así que añadir Google es una función más ahí. Reglas:
-  - **Sin las dos variables la aplicación funciona entera como invitado.**
+  - **Sin las dos variables no hay cuentas y la puerta queda abierta**, solo para poder desarrollar:
+    `build:store` se niega a construir sin ellas, y en Amplify están puestas.
     `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (plantilla en `.env.example`) son
     públicas por diseño —lo que protege los datos es RLS—; la `service_role` no entra nunca en
-    la aplicación. `IS_SUPABASE_CONFIGURED` decide si los formularios envían o dicen que las
-    cuentas aún no están. Un build sin ellas (Vercel, la tienda) no se rompe.
+    la aplicación.
+  - **Sin conexión manda la sesión guardada** (`readStoredSession`). El token dura una hora, y sin red
+    el cliente de Supabase contesta "no hay sesión" aunque siga guardada: dejaría fuera a quien abre
+    la app en un avión. Si el servidor la rechaza de verdad, el cliente la borra y entonces sí se sale.
+    Por lo mismo, cerrar sesión (`closeSession`) la olvida en el dispositivo aunque el servidor no
+    conteste. Cualquier cambio aquí se prueba en modo avión con el token caducado.
   - **La sesión vive en `bintuitive-auth`**, clave propia: `clearProgress()` no la toca y
     cerrar sesión no borra progreso, perfil ni preferencias. El progreso **todavía no viaja con
     la cuenta**; ninguna pantalla debe prometer lo contrario.

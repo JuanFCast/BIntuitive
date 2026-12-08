@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { LanguageProvider } from "@/lib/i18n";
 import { siteDescription, siteName, siteUrl } from "./siteMetadata";
+import AccountGate from "@/components/AccountGate";
 import AdsStarter from "@/components/AdsStarter";
 import AppShell from "@/components/AppShell";
 import BackGesture from "@/components/BackGesture";
@@ -273,8 +274,10 @@ export default function RootLayout({
         <LanguageProvider>
           <TextSizePreference />
           {IS_STORE_BUILD && <BackGesture />}
-          {SHOWS_ADS && <AdsStarter />}
-          <AppShell>{children}</AppShell>
+          <AccountGate>
+            {SHOWS_ADS && <AdsStarter />}
+            <AppShell>{children}</AppShell>
+          </AccountGate>
         </LanguageProvider>
       </body>
     </html>

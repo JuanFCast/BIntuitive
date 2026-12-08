@@ -5,10 +5,11 @@ import BrandMark from "@/components/BrandMark";
 import LanguageSwitch from "@/components/LanguageSwitch";
 import { hexagonImage } from "@/data/categories";
 import { signOut, useAccount } from "@/lib/account";
-import { SHOWS_ACCOUNTS } from "@/lib/buildTarget";
 import { useLanguage } from "@/lib/i18n";
-import { IS_SUPABASE_CONFIGURED } from "@/lib/supabase";
 import { EXPLORE, PRIVACY, SIGN_IN, SIGN_UP, TERMS } from "@/lib/routes";
+
+const primary =
+  "flex min-h-16 w-full items-center justify-center gap-2 break-words rounded-2xl border-b-8 border-[#9b7600] bg-sun px-5 py-3 text-center text-2xl font-extrabold leading-snug text-black shadow-lg transition-transform active:scale-95 active:border-b-4";
 
 /**
  * La portada pública.
@@ -18,13 +19,9 @@ import { EXPLORE, PRIVACY, SIGN_IN, SIGN_UP, TERMS } from "@/lib/routes";
  * acciones debajo, porque lo que trae a alguien aquí es entrar y el pulgar
  * llega antes a lo de abajo.
  *
- * Tres puertas: entrar como invitado, iniciar sesión y crear una cuenta. La
- * de invitado sigue siendo la grande y la primera, porque es la que lleva a
- * jugar sin pedir nada. Con una sesión abierta las dos de cuenta sobran: la
- * grande saluda por el nombre y debajo queda cerrar la sesión. Sin proyecto
- * de Supabase configurado, el aviso de que las cuentas llegarán después sigue
- * junto a los botones; en un build de tienda sin configurar, las dos de cuenta
- * no aparecen (ver `SHOWS_ACCOUNTS` en `buildTarget.ts`).
+ * La cuenta es obligatoria (decidido el 8 de diciembre de 2026), así que aquí se
+ * empieza: crear una o entrar con la que ya se tiene. Con la sesión abierta saluda
+ * por el nombre y la puerta grande lleva a jugar.
  *
  * El panal de la izquierda es decorativo y se anuncia como una imagen sola:
  * repetir hexágono por hexágono no le diría nada a quien escucha la pantalla.
@@ -57,32 +54,29 @@ export default function LandingClient() {
           <section className="w-full max-w-md">
             <div className="rounded-3xl border border-ink/10 bg-white p-5 shadow-[0_18px_48px_rgba(74,56,0,0.12)] sm:p-7">
               {/*
-                La puerta grande es entrar a jugar, siempre. Con sesión abierta
-                saluda por el nombre; sin ella es la de invitado, y las cuentas
-                quedan agrupadas aparte.
+                Con sesión, la puerta grande es seguir jugando. Sin ella, crear
+                la cuenta, que es obligatoria, y al lado entrar con la que ya
+                se tiene. Mientras no se sabe, el hueco y nada más: enseñar
+                "crea una cuenta" a quien ya tiene una la haría dudar.
               */}
-              <Link
-                href={EXPLORE}
-                className="flex min-h-16 w-full items-center justify-center gap-2 break-words rounded-2xl border-b-8 border-[#9b7600] bg-sun px-5 py-3 text-2xl font-extrabold leading-snug text-black shadow-lg transition-transform active:scale-95 active:border-b-4"
-              >
-                <span aria-hidden="true">▶</span>
-                {signedIn && firstName
-                  ? t("landingContinueAs", { name: firstName })
-                  : t("continueAsGuest")}
-              </Link>
-
-              {signedIn && (
-                <button
-                  type="button"
-                  onClick={() => void signOut()}
-                  className="mt-4 flex min-h-12 w-full items-center justify-center break-words rounded-2xl px-4 py-2 text-base font-extrabold text-ink/70 underline underline-offset-4 transition-transform active:scale-95"
-                >
-                  {t("landingSignOut")}
-                </button>
-              )}
-
-              {SHOWS_ACCOUNTS && !signedIn && (
+              {account.status === "loading" ? (
+                <div className="min-h-40" aria-busy="true" />
+              ) : account.status === "signed-out" ? (
                 <>
+                  {account.deleted && (
+                    <p
+                      role="status"
+                      className="mb-4 rounded-2xl bg-mintsoft px-3 py-2 text-center text-sm font-extrabold text-[#1f7a4a]"
+                    >
+                      {t("landingAccountDeleted")}
+                    </p>
+                  )}
+                  <Link href={SIGN_UP} className={primary}>
+                    {t("createAccount")}
+                  </Link>
+                  <p className="mt-3 break-words text-center text-sm font-semibold leading-snug text-ink/70">
+                    {t("landingAccountFree")}
+                  </p>
                   <div
                     className="my-5 flex items-center gap-3"
                     aria-hidden="true"
@@ -91,28 +85,32 @@ export default function LandingClient() {
                     <span className="text-lg">🐝</span>
                     <span className="h-px flex-1 bg-ink/10" />
                   </div>
-
-                  <p className="text-center text-base font-extrabold text-ink/70">
-                    {t("landingAccount")}
-                  </p>
-                  <div className="mt-3 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
-                    <Link
-                      href={SIGN_IN}
-                      className="flex min-h-12 w-full items-center justify-center break-words rounded-2xl border-2 border-b-[6px] text-center border-ink/15 bg-white px-4 py-2 text-lg font-extrabold leading-snug text-ink transition-transform active:scale-95 active:border-b-2"
+                  <Link
+                    href={SIGN_IN}
+                    className="flex min-h-14 w-full items-center justify-center break-words rounded-2xl border-2 border-b-[6px] border-ink/15 bg-white px-4 py-2 text-center text-lg font-extrabold leading-snug text-ink transition-transform active:scale-95 active:border-b-2"
+                  >
+                    {t("landingHaveAccount")}
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href={EXPLORE} className={primary}>
+                    <span aria-hidden="true">▶</span>
+                    {firstName
+                      ? t("landingContinueAs", { name: firstName })
+                      : t("landingContinue")}
+                  </Link>
+                  {signedIn ? (
+                    <button
+                      type="button"
+                      onClick={() => void signOut()}
+                      className="mt-4 flex min-h-12 w-full items-center justify-center break-words rounded-2xl px-4 py-2 text-base font-extrabold text-ink/70 underline underline-offset-4 transition-transform active:scale-95"
                     >
-                      {t("signIn")}
-                    </Link>
-                    <Link
-                      href={SIGN_UP}
-                      className="flex min-h-12 w-full items-center justify-center break-words rounded-2xl border-2 border-b-[6px] text-center border-ink/15 bg-white px-4 py-2 text-lg font-extrabold leading-snug text-ink transition-transform active:scale-95 active:border-b-2"
-                    >
-                      {t("createAccount")}
-                    </Link>
-                  </div>
-
-                  {!IS_SUPABASE_CONFIGURED && (
+                      {t("landingSignOut")}
+                    </button>
+                  ) : (
                     <p className="mt-4 break-words px-1 text-center text-sm font-semibold leading-snug text-ink/70">
-                      {t("accountsComingSoon")}
+                      {t("accountsUnavailable")}
                     </p>
                   )}
                 </>

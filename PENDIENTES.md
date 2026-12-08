@@ -34,14 +34,19 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       LLC hace falta un número **D-U-N-S** (gratis, pero tarda días). Empezar ya.
 - [ ] **Que un abogado revise** `/privacy` y `/terms` (texto en `src/data/legal.ts`).
       Son un punto de partida honesto, no asesoría legal. Lo que revisa es el **borrador nuevo**,
-      con anuncios y Plus, que está en un documento aparte con las preguntas para él
+      con anuncios y Plus, que está en un documento aparte con las preguntas para él (hay que
+      quitarle el modo invitado: desde el 8 de diciembre la cuenta es obligatoria)
       (6 de diciembre de 2026). No se publica hasta encender las dos cosas.
 - [ ] **Probar el borrado de cuenta** con una cuenta de prueba: Perfil → Cuenta →
       "Borrar mi cuenta", y comprobar que desaparece de Supabase → Authentication → Users.
 - [ ] **Probar la voz del nivel 4 de Puente de palabras** en un teléfono real (en el
       navegador de pruebas no hay audio).
 - [ ] **Pasar Supabase al plan Pro** ($25/mes) antes de lanzar: el plan gratis pausa el
-      proyecto tras 7 días sin actividad y el registro dejaría de funcionar.
+      proyecto tras 7 días sin actividad. Con la cuenta obligatoria, si se pausa **nadie nuevo puede
+      entrar**.
+- [ ] **Correos de Resend**: el plan gratis envía 100 al día y 3.000 al mes, y cada alta gasta uno. Con
+      la cuenta obligatoria ese es el tope de personas nuevas al día: pasar a un plan de pago antes de
+      hacer publicidad. Mirar también el límite de correos por hora en Supabase (Rate Limits).
 
 ## 🟡 Limpieza
 
@@ -71,7 +76,7 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [x] Enseñar las cuentas en el build de tienda: la primera versión sale con ellas.
             (6 de diciembre de 2026)
       - Apple rechaza las apps que son "una web dentro de una caja" (regla 4.2): los archivos
-        van dentro de la app, se juega sin conexión como invitado y se siente nativa
+        van dentro de la app, se juega sin conexión una vez dentro y se siente nativa
         (vibración, icono y pantalla de arranque propios).
 - [ ] **Ficha de cada tienda**: icono, capturas, descripción, formulario de datos ("Data
       safety" de Google, "Privacy labels" de Apple) y edad (18+). Como sale con cuentas, el
@@ -98,6 +103,7 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [x] Crear la clave de verdad y construir con ella el archivo que se sube. (8 de diciembre de 2026)
       - [ ] Guardar una copia de `upload-key.jks` fuera del computador.
       - [ ] Crear la app en Google Play Console, solo para Estados Unidos, y subir el archivo.
+- [x] **Cuenta obligatoria para jugar**, también sin conexión una vez dentro. (8 de diciembre de 2026)
 - La primera versión pública sale **con anuncios y con Plus** (decidido el 6 de diciembre de 2026),
   así que los dos puntos siguientes van antes de publicar.
 - [ ] **Anuncios (AdMob)** al terminar cada partida y la oferta de Plus al cerrarlos, con el aviso
@@ -133,7 +139,9 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       mantienen la dificultad adaptativa o pasan al selector de niveles).
 - [ ] Iniciar sesión con Google (Google no da la fecha de nacimiento: hay que pedirla
       después de entrar y ajustar el disparador de `profiles`).
-- [ ] Progreso en la nube, ligado a la cuenta.
+- [ ] **Progreso en la nube, ligado a la cuenta.** Con la cuenta obligatoria la gente espera encontrar su
+      progreso al cambiar de teléfono, y hoy se queda en el aparato. Para el **App Store es casi
+      imprescindible**: Apple no deja exigir cuenta si la app no ofrece algo importante con ella.
 
 ## ✅ Hecho
 

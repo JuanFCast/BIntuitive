@@ -83,25 +83,23 @@ const messages = {
 
     /* Portada pública y cuentas. Las cuentas van con Supabase
        (`src/lib/account.ts`); sin proyecto configurado los formularios dicen
-       que aún no están y ofrecen seguir como invitado. */
+       que no están. */
     landingWelcome: "Welcome to BIntuitive",
     landingTagline: "Short games for your mind.",
     landingArtAria: "A honeycomb of word, memory and attention games",
     signIn: "Sign in",
     createAccount: "Create an account",
-    continueAsGuest: "Continue as guest",
-    landingAccount: "Your account",
+    landingContinue: "Continue",
+    landingHaveAccount: "I already have an account",
+    landingAccountFree: "It's free and takes about a minute. You must be 18 or older.",
+    landingAccountDeleted: "Your account was deleted.",
+    accountsUnavailable: "Accounts are not set up in this version of the app.",
     artCredit:
       "Activity icons adapted from Twemoji, © Twitter and contributors.",
-    accountsComingSoon:
-      "Accounts are coming soon. You can continue playing as a guest.",
-    accountsComingSoonForm:
-      "Accounts are coming soon. For now, you can continue as a guest.",
     languageSwitchAria: "Choose a language",
     signInTitle: "Sign in",
     signInSubtitle: "Pick up where you left off.",
     signUpTitle: "Create an account",
-    signUpSubtitle: "Save your progress and keep learning on any device.",
     forgotTitle: "Recover your password",
     forgotSubtitle:
       "Type the email of your account and we'll send you a 6-digit code.",
@@ -178,7 +176,6 @@ const messages = {
     authResend: "Send it again",
     authResendIn: "Send again in {seconds}s",
     authResent: "Sent! Check your inbox again.",
-    authPlayMeanwhile: "Play as a guest meanwhile",
     forgotDoneTitle: "Check your inbox",
     forgotDoneText:
       "If there is an account with {email}, a 6-digit code is on its way. Type it here to choose a new password.",
@@ -257,19 +254,12 @@ const messages = {
     profileStatLessons: "Lessons",
     profileSeeProgress: "See all your progress",
     profileAccount: "Account",
-    profileAccountTitle: "No account needed",
-    profileAccountText:
-      "There is no sign-in, no email and no password: your name, your avatar and your progress are saved on this device and never leave it.",
     profileSignedInTitle: "Signed in",
     profileSignedInText:
       "You're signed in as {email}. Your progress is still saved on this device.",
     profileSignOut: "Sign out",
-    profileGuestTitle: "Playing as a guest",
-    profileGuestText:
-      "Create an account to keep your name and your learning with you.",
     profileDeleteAccount: "Delete my account",
     profileDeleting: "Deleting your account…",
-    profileAccountDeleted: "Your account was deleted. Your progress on this device is still here.",
     deleteDialogAria: "Confirm deleting your account",
     deleteDialogTitle: "Delete your account?",
     deleteDialogMessage:
@@ -577,19 +567,17 @@ const messages = {
     landingArtAria: "Un panal de juegos de palabras, memoria y atención",
     signIn: "Iniciar sesión",
     createAccount: "Crear una cuenta",
-    continueAsGuest: "Continuar como invitado",
-    landingAccount: "Tu cuenta",
+    landingContinue: "Continuar",
+    landingHaveAccount: "Ya tengo una cuenta",
+    landingAccountFree: "Es gratis y se tarda un minuto. Tienes que tener 18 años o más.",
+    landingAccountDeleted: "Tu cuenta se borró.",
+    accountsUnavailable: "Esta versión de la aplicación no tiene las cuentas configuradas.",
     artCredit:
       "Íconos de las actividades adaptados de Twemoji, © Twitter y colaboradores.",
-    accountsComingSoon:
-      "Las cuentas estarán disponibles próximamente. Puedes continuar jugando como invitado.",
-    accountsComingSoonForm:
-      "Las cuentas estarán disponibles próximamente. Por ahora puedes continuar como invitado.",
     languageSwitchAria: "Elige un idioma",
     signInTitle: "Iniciar sesión",
     signInSubtitle: "Sigue donde lo dejaste.",
     signUpTitle: "Crear una cuenta",
-    signUpSubtitle: "Guarda tu progreso y sigue aprendiendo en cualquier dispositivo.",
     forgotTitle: "Recuperar la contraseña",
     forgotSubtitle:
       "Escribe el correo de tu cuenta y te enviaremos un código de 6 dígitos.",
@@ -666,7 +654,6 @@ const messages = {
     authResend: "Enviarlo de nuevo",
     authResendIn: "Reenviar en {seconds} s",
     authResent: "¡Enviado! Revisa otra vez tu correo.",
-    authPlayMeanwhile: "Jugar como invitado mientras tanto",
     forgotDoneTitle: "Revisa tu correo",
     forgotDoneText:
       "Si hay una cuenta con {email}, ya va en camino un código de 6 dígitos. Escríbelo aquí para elegir una contraseña nueva.",
@@ -745,19 +732,12 @@ const messages = {
     profileStatLessons: "Lecciones",
     profileSeeProgress: "Ver todo tu progreso",
     profileAccount: "Cuenta",
-    profileAccountTitle: "Sin cuenta que crear",
-    profileAccountText:
-      "No hay inicio de sesión, ni correo, ni contraseña: tu nombre, tu avatar y tu progreso se guardan en este dispositivo y no salen de él.",
     profileSignedInTitle: "Sesión iniciada",
     profileSignedInText:
       "Entraste como {email}. Tu progreso sigue guardado en este dispositivo.",
     profileSignOut: "Cerrar sesión",
-    profileGuestTitle: "Juegas como invitado",
-    profileGuestText:
-      "Crea una cuenta para llevar contigo tu nombre y lo que aprendes.",
     profileDeleteAccount: "Borrar mi cuenta",
     profileDeleting: "Borrando tu cuenta…",
-    profileAccountDeleted: "Tu cuenta se borró. Tu progreso en este dispositivo sigue aquí.",
     deleteDialogAria: "Confirmar que quieres borrar tu cuenta",
     deleteDialogTitle: "¿Borrar tu cuenta?",
     deleteDialogMessage:

@@ -20,7 +20,7 @@ export const LEGAL_ENTITY = "AUM Creative Specialists LLC";
 export const SUPPORT_EMAIL = "aumadver@gmail.com";
 
 /** ISO corto. Se enseña con el formato del idioma. */
-export const LEGAL_UPDATED = "2026-12-06";
+export const LEGAL_UPDATED = "2026-12-08";
 
 export type LegalSection = {
   /** Ancla para enlazar a una sección concreta (`/privacy#delete`). */
@@ -42,13 +42,13 @@ export const PRIVACY: Record<Language, LegalDocument> = {
     intro: `BIntuitive is an educational game made by ${LEGAL_ENTITY} ("we"). This policy explains what information BIntuitive uses, why, and what you can do about it. BIntuitive is for people aged 18 and over.`,
     sections: [
       {
-        heading: "You can play without an account",
+        heading: "You need an account, and your progress stays on your device",
         paragraphs: [
-          "If you play as a guest, we do not receive any information about you. Your progress, your profile name and avatar, your favourites and your settings (language, sound, text size) are saved only in your browser or on your device, and they never leave it.",
+          "To play BIntuitive you create a free account. Your progress, your profile name and avatar, your favourites and your settings (language, sound, text size) are not part of that account: they are saved only in your browser or on your device, and we do not receive them.",
         ],
       },
       {
-        heading: "What we collect if you create an account",
+        heading: "What we collect when you create your account",
         paragraphs: ["Only what the sign-up form asks for:"],
         list: [
           "Your name, to greet you in the app.",
@@ -112,13 +112,13 @@ export const PRIVACY: Record<Language, LegalDocument> = {
     intro: `BIntuitive es un juego educativo de ${LEGAL_ENTITY} ("nosotros"). Esta política explica qué información usa BIntuitive, para qué y qué puedes hacer con ella. BIntuitive es para personas mayores de 18 años.`,
     sections: [
       {
-        heading: "Puedes jugar sin cuenta",
+        heading: "Necesitas una cuenta, y tu progreso se queda en tu dispositivo",
         paragraphs: [
-          "Si juegas como invitado, no recibimos ninguna información sobre ti. Tu progreso, tu nombre y avatar de perfil, tus favoritos y tus ajustes (idioma, sonido, tamaño de texto) se guardan solo en tu navegador o en tu dispositivo, y nunca salen de ahí.",
+          "Para jugar en BIntuitive creas una cuenta gratis. Tu progreso, tu nombre y avatar de perfil, tus favoritos y tus ajustes (idioma, sonido, tamaño de texto) no son parte de esa cuenta: se guardan solo en tu navegador o en tu dispositivo, y nosotros no los recibimos.",
         ],
       },
       {
-        heading: "Qué recogemos si creas una cuenta",
+        heading: "Qué recogemos al crear tu cuenta",
         paragraphs: ["Solo lo que pide el formulario de registro:"],
         list: [
           "Tu nombre, para saludarte en la aplicación.",
@@ -187,7 +187,7 @@ export const TERMS: Record<Language, LegalDocument> = {
       {
         heading: "Who can use BIntuitive",
         paragraphs: [
-          "BIntuitive is for people aged 18 and over. To create an account you must give your real date of birth.",
+          "BIntuitive is for people aged 18 and over. You need an account to play, and to create it you must give your real date of birth.",
         ],
       },
       {
@@ -245,7 +245,7 @@ export const TERMS: Record<Language, LegalDocument> = {
       {
         heading: "Quién puede usar BIntuitive",
         paragraphs: [
-          "BIntuitive es para personas mayores de 18 años. Para crear una cuenta tienes que dar tu fecha de nacimiento real.",
+          "BIntuitive es para personas mayores de 18 años. Para jugar necesitas una cuenta, y al crearla tienes que dar tu fecha de nacimiento real.",
         ],
       },
       {

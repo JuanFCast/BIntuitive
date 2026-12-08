@@ -21,7 +21,7 @@ import {
   verifyRecoveryCode,
   type AccountResult,
 } from "@/lib/account";
-import { AUTH_CALLBACK, EXPLORE, RESET_PASSWORD, SIGN_IN } from "@/lib/routes";
+import { AUTH_CALLBACK, LANDING, RESET_PASSWORD, SIGN_IN } from "@/lib/routes";
 
 /** Lo que tarda en dejar volver a pedir el correo: Supabase limita los envíos. */
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -51,7 +51,7 @@ const PURPOSE: Record<
     verify: verifyEmailCode,
     resend: resendConfirmation,
     next: AUTH_CALLBACK,
-    exit: { href: EXPLORE, label: "authPlayMeanwhile" },
+    exit: { href: LANDING, label: "authBackToLanding" },
   },
   recovery: {
     emoji: "🔑",

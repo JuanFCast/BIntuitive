@@ -14,9 +14,9 @@ BIntuitive is a touch-friendly educational game for adults. Players listen to or
 
 - **English-first bilingual experience:** English is the default language and Spanish is available from the `EN/ES` switch on every screen.
 - **Fully localized gameplay:** interface text, categories, instructions, hints, answers, accessibility labels, and speech all follow the selected language.
-- **A public welcome page:** the site root introduces BIntuitive and offers three doors — continue as a guest, sign in, or create an account. Playing as a guest needs nothing, so it stays the big button; once signed in, it greets you by name. Store builds (`NEXT_PUBLIC_BUILD_TARGET=store`) show the same doors, unless they are built without the Supabase variables: then they are guest-only and the account routes return 404.
+- **An account is required to play:** the welcome page at the site root offers creating a free account or signing in, and greets you by name once you are in. Every other screen except the account and legal ones sends signed-out visitors back there (`AccountGate`). Once signed in, the games also work offline.
 - **Account deletion and legal pages:** a signed-in player can delete their account for good from Profile → Account, which removes their name, date of birth, email and password. The Privacy Policy (`/privacy`) and Terms of Use (`/terms`) are linked from the welcome page, the last sign-up step and Profile, in English and Spanish; `/privacy#delete` explains how to delete an account.
-- **Accounts with Supabase:** sign-up is a four-step conversation — name, date of birth, email, password — with the BIntuitive bee asking one question at a time, honeycomb progress cells, a password-strength meter and no "repeat password" box. BIntuitive is for adults: anyone under 18 is stopped on screen and again by the database. Email confirmation and password recovery both use a 6-digit code typed in the app, so nobody is sent out to a browser; sign-in and sign-out are wired too. Without a configured Supabase project the app still works fully as a guest, and the forms say accounts are not available yet.
+- **Accounts with Supabase:** sign-up is a four-step conversation — name, date of birth, email, password — with the BIntuitive bee asking one question at a time, honeycomb progress cells, a password-strength meter and no "repeat password" box. BIntuitive is for adults: anyone under 18 is stopped on screen and again by the database. Email confirmation and password recovery both use a 6-digit code typed in the app, so nobody is sent out to a browser; sign-in and sign-out are wired too. Without a configured Supabase project there are no accounts and the app opens without asking for one, which is only meant for development.
 - **The honeycomb as the single hub:** every hexagon (lessons and games alike) is discovered and opened from the honeycomb, which lives at `/explore` and is where every house button, exit and "back to the start" inside the app leads. There is no separate games section.
 - **11 activities:** Travel, Mental Math, Shades, Visual Agility, Type Rush, Word Scramble, Word Search, Memory, Steady Hand, Coloring, and Word Bridge.
 - **Word Bridge (BIntuitive Plus):** practice the other language — Spanish when the app is in English, English when it is in Spanish. Levels 1 to 3 match words with their translation (with pictures, then without, adding verbs and adjectives); level 4 plays the word out loud and you choose what it means; level 5 builds whole sentences tile by tile, with two tiles that do not belong. It is the Plus game: locked in store builds that sell BIntuitive Plus, and open to everyone anywhere else.
@@ -35,7 +35,7 @@ BIntuitive is a touch-friendly educational game for adults. Players listen to or
 - **BIntuitive identity:** a black-and-yellow B mark with a graduation cap is used throughout the product, app icon, and navigation.
 - **Activity icons:** every honeycomb tile, game introduction and the welcome page use one flat icon per activity, kept in `public/art/hexagons/`.
 - **Social sharing:** Open Graph and Twitter cards use the official BIntuitive brand mark, with favicon and Apple touch icon support.
-- **Local profile:** a name, an avatar and the date you started, saved on the device, with or without an account. The profile screen shows them next to your stars and lessons.
+- **Local profile:** a name, an avatar and the date you started, saved on the device. The profile screen shows them next to your stars and lessons.
 - **Favourites and two views of Explore:** the honeycomb can be swapped for a list that shows each activity's description, and the choice is remembered. Activities are starred from the list — the honeycomb shows which ones are favourites but keeps its tap targets big and single-purpose — and a filter narrows Explore to them.
 - **Local progress:** total stars, recent sessions, per-category levels, every game's chosen and unlocked level with its best marks, language preference, mute preference, favourites, and the Explore view are stored in `localStorage`, each under its own key.
 - **Exit confirmation:** leaving a lesson or a game in progress asks first, so a stray tap cannot throw away the session. The introduction and the results screens leave straight away.
@@ -92,7 +92,7 @@ its redirects.
 
 ### Accounts (Supabase)
 
-The app runs without any configuration, as a guest. To turn accounts on:
+Without any configuration the app runs with no accounts, for development only. To turn them on:
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **anon / publishable key** from *Project Settings → API*. Both are public by design. Never put the `service_role` or `secret` key in the app.
@@ -305,7 +305,7 @@ tracked here.
 CloudFront delivers the application, which is a static build with no server
 of its own. Accounts use Supabase Auth directly from the browser, so the build
 needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`; without
-them it ships as guest-only. The profile, the progress and the preferences are
+them it would ship with no accounts and no gate. The profile, the progress and the preferences are
 still stored locally in the browser, each under its own key.
 
 ## Credits

@@ -15,14 +15,15 @@ const { readFileSync } = require("fs");
 const { loadEnvConfig } = require("@next/env");
 
 // Las mismas variables que va a leer Next (`.env.local` incluido). Sin las dos
-// de Supabase el build sale bien pero sin cuentas, y eso no se nota hasta
-// abrir la app: `.env.local` no viaja con git y en un computador nuevo falta.
+// de Supabase no hay cuentas y la app se abriría sin pedir ninguna, que es justo
+// lo que no puede salir publicado: `.env.local` no viaja con git.
 loadEnvConfig(process.cwd());
 if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-  console.warn(
-    "\nFaltan NEXT_PUBLIC_SUPABASE_URL o NEXT_PUBLIC_SUPABASE_ANON_KEY:" +
-      "\nesta app de tienda saldrá SIN cuentas, solo como invitado (ver .env.example).\n",
+  console.error(
+    "\nFaltan NEXT_PUBLIC_SUPABASE_URL o NEXT_PUBLIC_SUPABASE_ANON_KEY." +
+      "\nLa cuenta es obligatoria y sin ellas no hay cuentas (ver .env.example).\n",
   );
+  process.exit(1);
 }
 
 // Igual con Plus: sin la clave, la app sale con todo abierto y sin cobrar. Y con
