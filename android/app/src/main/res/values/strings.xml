@@ -5,8 +5,8 @@
     <string name="package_name">com.aumcrsp.bintuitive</string>
     <string name="custom_url_scheme">com.aumcrsp.bintuitive</string>
     <!--
-      El de PRUEBA de Google. Se cambia por el de BIntuitive (el de la virgulilla)
-      a la vez que NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL: ver scripts/buildStore.cjs.
+      BIntuitive en AdMob (el de la virgulilla). Es público y no enciende nada: los
+      anuncios dependen de NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL (ver .env.example).
     -->
-    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_app_id" translatable="false">ca-app-pub-4160460624763245~7672926010</string>
 </resources>

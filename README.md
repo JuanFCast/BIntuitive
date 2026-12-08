@@ -84,8 +84,8 @@ no Plus screen and nothing is locked.
 
 Ads (AdMob, one full-screen ad after each finished game, followed by the Plus offer; none with Plus) are only in store
 builds made with `NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL`. The AdMob app ID lives in
-`android/app/src/main/res/values/strings.xml` and must belong to the same account. Use Google's test
-unit from `.env.example` while developing.
+`android/app/src/main/res/values/strings.xml` and must belong to the same account. Always use Google's
+test unit from `.env.example` while developing; it works with any app ID.
 
 The web build does not change: without `NEXT_PUBLIC_BUILD_TARGET=store` it keeps its server and
 its redirects.

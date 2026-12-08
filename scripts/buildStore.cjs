@@ -39,6 +39,7 @@ if (!plusKey) {
 
 // Y con los anuncios. El bloque viene de las variables y el identificador de la
 // app va en el proyecto de Android: si son de cuentas distintas no sale ninguno.
+// El bloque de prueba de Google es la excepción: funciona con cualquier app.
 const adUnit = process.env.NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL ?? "";
 if (!adUnit) {
   console.warn("\nFalta NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL: esta app saldrá SIN anuncios.\n");
@@ -46,15 +47,14 @@ if (!adUnit) {
   const strings = readFileSync("android/app/src/main/res/values/strings.xml", "utf8");
   const appId = strings.match(/name="admob_app_id"[^>]*>([^<]+)</)?.[1] ?? "";
   const unitAccount = adUnit.match(/^(ca-app-pub-\d+)\/\d+$/)?.[1];
-  if (!unitAccount || !appId.startsWith(`${unitAccount}~`)) {
+  if (unitAccount === "ca-app-pub-3940256099942544") {
+    console.warn("\nLos anuncios son los de PRUEBA de Google: NO publicar esta app.\n");
+  } else if (!unitAccount || !appId.startsWith(`${unitAccount}~`)) {
     console.error(
       "\nEl bloque de anuncios y admob_app_id (strings.xml) no son de la misma cuenta de AdMob," +
         `\no alguno está mal escrito: ${adUnit} y ${appId}\n`,
     );
     process.exit(1);
-  }
-  if (unitAccount === "ca-app-pub-3940256099942544") {
-    console.warn("\nLos anuncios son los de PRUEBA de Google: NO publicar esta app.\n");
   }
 }
 if (Boolean(plusKey) !== Boolean(adUnit)) {

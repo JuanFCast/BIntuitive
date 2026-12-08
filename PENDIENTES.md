@@ -1,19 +1,29 @@
 # Pendientes antes de salir a las tiendas
 
 Lista de lo que falta para publicar BIntuitive en Google Play y el App Store.
-Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
+Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
 
 ## 🔴 Te toca a ti (no se puede hacer desde el código)
 
 - [x] **Correo de contacto**: `aumadver@gmail.com`, en Privacidad, Términos y la app. Es
       también el que se pone en la ficha de las tiendas. (6 de diciembre de 2026)
 - [x] **Cuenta de Google Play Console**: la empresa ya la tiene. (6 de diciembre de 2026)
-- [ ] **Perfil de pagos en Google Play Console**: datos fiscales y cuenta bancaria de la empresa.
-      Sin él no se puede cobrar Plus.
-- [ ] **Cuenta de AdMob** a nombre de la empresa (gratis), para los anuncios. Dentro: añadir la app
-      de Android, crear un bloque **intersticial** y el mensaje de consentimiento europeo
-      (Privacidad y mensajes). De ahí salen dos identificadores públicos, el de la app y el del
-      bloque.
+- [ ] **Perfil de pagos en Google Play Console** (Manage account → Play apps settings → Payments
+      profile). Ya existe, a nombre de AUM Creative Specialists LLC. Falta:
+      - [x] Añadir la cuenta bancaria ("Add payment method"). (8 de diciembre de 2026)
+      - [ ] Confirmar el importe del depósito de prueba de Google cuando llegue al banco, y mirar que
+            el titular de la cuenta sea la empresa.
+      - [ ] Inscribirse en la comisión del 15 % ("Manage account group").
+      - [ ] Comprobar en "Manage settings" si pide datos fiscales.
+- [ ] **Cuenta de AdMob** (gratis), para los anuncios. Creada con `aumdevel@gmail.com`; Google aún
+      tiene que aprobarla.
+      - [x] Añadir la app de Android y crear el bloque intersticial "Fin de partida". (8 de diciembre
+            de 2026)
+      - [ ] **Crear y publicar el mensaje de consentimiento europeo** (Privacy & messaging). Sin él no
+            sale **ningún** anuncio: comprobado en el emulador, Google contesta con un error y
+            la app sigue sin anuncios.
+      - [ ] Datos de cobro, como organización.
+      - [ ] Enlazar la app con su ficha de Google Play cuando esté publicada, para que la revisen.
 - [ ] **Cuenta de RevenueCat** (gratis para empezar), que lleva quién tiene Plus. En su panel: un
       *entitlement* llamado `plus` y una oferta con un paquete **mensual**. A la app solo va la
       clave pública de Android (`goog_`), en `.env.local`.
@@ -78,8 +88,13 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 6 de diciembre de 2026.
       - [x] Android: anuncio tras cada partida, oferta de Plus al cerrarlo, consentimiento y ninguno
             con Plus, apagados hasta tener los identificadores. Probados en el emulador con los de prueba de Google.
             (6 de diciembre de 2026)
-      - [ ] Poner los identificadores de verdad en `.env.local` y en `strings.xml`, y publicar el
-            archivo `app-ads.txt` que da AdMob en la web que figure en la ficha de Google Play.
+      - [x] Poner el identificador de la app en `strings.xml`. (8 de diciembre de 2026)
+      - [ ] Con el mensaje de consentimiento creado, volver a probar en el emulador con el bloque de
+            prueba de Google.
+      - [ ] Al publicar, poner el bloque de verdad en `.env.local` (está en `.env.example`): eso
+            enciende los anuncios.
+      - [ ] Publicar el archivo `app-ads.txt` que da AdMob en la web que figure en la ficha de Google
+            Play.
       - [ ] iPhone, con su permiso de seguimiento.
 - [ ] **Plus a $1,99 al mes** con 7 días gratis (RevenueCat): sin anuncios + Puente de
       palabras con candado, pantalla de suscripción y "Restaurar compras".

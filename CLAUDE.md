@@ -604,8 +604,10 @@ src/lib/
     y los Términos dicen hoy que la aplicación es gratis.
 - **Los anuncios salen entre partidas y nunca con Plus.** Todo pasa por `src/lib/ads.ts`. Reglas:
   - **Solo existen en la app de tienda con `NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL`** (`SHOWS_ADS`).
-    El identificador de la app (el de la virgulilla) va aparte, en `strings.xml`, y hoy es el de
-    prueba de Google; `build:store` no deja construir si los dos son de cuentas distintas.
+    El identificador de la app (el de la virgulilla) va aparte, en `strings.xml`, y ya es el de
+    BIntuitive; `build:store` no deja construir si los dos son de cuentas distintas, salvo con el
+    bloque de prueba de Google, que funciona con cualquier app. Los dos bloques, el de prueba y el
+    de verdad, están en `.env.example`.
   - **Salen en `ResultActions`**, donde terminan todas las partidas: uno por partida terminada y,
     al cerrarlo, la oferta de Plus (`PlusAfterAd`), que se rechaza con un toque. Lo decidió el dueño
     del proyecto; no volver a espaciarlos por cuenta propia. Salen **al pulsar** uno de los dos
