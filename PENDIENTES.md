@@ -89,7 +89,7 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
             portada. (8 de diciembre de 2026)
       - [x] Once láminas nuevas de Colorear, su icono, y pintar por números desde el primer nivel.
             (8 de diciembre de 2026)
-      - [ ] Rehacer las capturas de Google Play.
+      - [x] Rehacer las capturas de Google Play, con una de Colorear. (8 de diciembre de 2026)
       - [ ] Quitar las claves de grado escolar (`pre-k` a `grade-3`, en `src/lib/grade.ts`).
 - [ ] **Subir la app a Pruebas internas de Google Play**, con la pieza de pagos ya dentro: Google la
       pide para poder crear la suscripción.

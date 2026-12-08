@@ -123,17 +123,15 @@ Preguntas o ideas: aumadver@gmail.com
 | --- | --- |
 | Icono de 512 × 512 | `icono-512.png` |
 | Gráfico destacado de 1024 × 500 | `grafico-destacado-1024x500.png` |
-| Capturas de teléfono en inglés | `capturas/en/telefono/` (7) |
-| Capturas de teléfono en español | `capturas/es/telefono/` (7) |
-| Capturas de tableta en inglés | `capturas/en/tableta/` (5) |
-| Capturas de tableta en español | `capturas/es/tableta/` (5) |
+| Capturas de teléfono en inglés | `capturas/en/telefono/` (8) |
+| Capturas de teléfono en español | `capturas/es/telefono/` (8) |
+| Capturas de tableta en inglés | `capturas/en/tableta/` (6) |
+| Capturas de tableta en español | `capturas/es/tableta/` (6) |
 
 Las de tableta valen para los apartados de 7 y de 10 pulgadas. El orden es el del número de cada archivo.
 Son pantallas reales de la app con un progreso de ejemplo.
 
-**Hay que rehacerlas antes de subirlas**: el panal y el progreso enseñan todavía los nombres anteriores al
-8 de diciembre de 2026 (Lugares, Números, Colores, Trazos). Conviene añadir
-una de Colorear con una lámina a medio pintar (el koi o la ciudad).
+Hechas el 8 de diciembre de 2026. Ocho es el máximo que admite Google por tipo de dispositivo.
 
 **Sin dibujos de personajes**: Google rechaza las apps para adultos cuya ficha parece infantil (ver el punto 6).
 
@@ -145,12 +143,13 @@ Texto alternativo (máximo 140), para quien usa lector de pantalla:
 | 1-activities | Home screen with eleven activities arranged as a honeycomb | Pantalla de inicio con once actividades en forma de panal |
 | 2-word-bridge | Word Bridge game matching English words with their Spanish translation | Juego Puente de palabras: palabras en español unidas con su traducción al inglés |
 | 3-word-search | Word search grid with three words already found | Sopa de letras con tres palabras ya encontradas |
-| 4-type-rush | Typing game showing time, speed and accuracy above the text | Juego de escritura con el tiempo, la velocidad y la precisión sobre el texto |
-| 5-visual-agility | Two cards with nine symbols each that share a single symbol | Dos cartas de nueve símbolos que comparten uno solo |
-| 6-results | Results screen with three stars and 100% accuracy | Pantalla de resultados con tres estrellas y 100% de precisión |
-| 7-progress | Progress screen with the level reached in each activity | Pantalla de progreso con el nivel alcanzado en cada actividad |
+| 4-coloring | Paint-by-number picture of a koi fish and water lilies, partly painted | Dibujo para pintar por números de un pez koi y nenúfares, a medio pintar |
+| 5-type-rush | Typing game showing time, speed and accuracy above the text | Juego de escritura con el tiempo, la velocidad y la precisión sobre el texto |
+| 6-visual-agility | Two cards with nine symbols each that share a single symbol | Dos cartas de nueve símbolos que comparten uno solo |
+| 7-results | Results screen with three stars and 100% accuracy | Pantalla de resultados con tres estrellas y 100% de precisión |
+| 8-progress | Progress screen with the level reached in each activity | Pantalla de progreso con el nivel alcanzado en cada actividad |
 
-En tableta, `4-visual-agility` y `5-progress` llevan los textos de esas mismas pantallas.
+En tableta, `5-visual-agility` y `6-progress` llevan los textos de esas mismas pantallas.
 
 ## 5. Seguridad de los datos
 
