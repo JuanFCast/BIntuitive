@@ -12,11 +12,13 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       profile). Ya existe, a nombre de AUM Creative Specialists LLC. Falta:
       - [x] Añadir la cuenta bancaria ("Add payment method"). (8 de diciembre de 2026)
       - [x] Cuenta bancaria aceptada: figura como principal y sin avisos. (8 de diciembre de 2026)
-      - [ ] Comprobar que el titular escrito en Google coincide con el del banco: pone "Aum Developer"
-            y el perfil es de AUM Creative Specialists LLC.
-      - [ ] Inscribirse en la comisión del 15 % ("Manage account group").
+      - [x] Titular del banco: el depósito de prueba de Google llegó, así que se deja como está.
+            (8 de diciembre de 2026)
+      - [ ] Opcional: inscribirse en la comisión reducida (Associated developer accounts). A Plus no le cambia
+            nada: en Estados Unidos toda suscripción paga 10 % más 5 % por cobrar con Google Play. Serviría
+            para ventas que no sean suscripción. Pide declarar las demás cuentas de desarrollador.
       - [ ] Rellenar los datos fiscales de la empresa ("Manage settings" → "United States tax info"):
-            están vacíos.
+            están vacíos. Los firma la persona autorizada de la empresa, no otra en su nombre.
 - [ ] **Cuenta de AdMob** (gratis), para los anuncios. Creada con `aumdevel@gmail.com`; Google aún
       tiene que aprobarla.
       - [x] Añadir la app de Android y crear el bloque intersticial "Fin de partida". (8 de diciembre
@@ -41,9 +43,10 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       "Borrar mi cuenta", y comprobar que desaparece de Supabase → Authentication → Users.
 - [ ] **Probar la voz del nivel 4 de Puente de palabras** en un teléfono real (en el
       navegador de pruebas no hay audio).
-- [ ] **Pasar Supabase al plan Pro** ($25/mes) antes de lanzar: el plan gratis pausa el
-      proyecto tras 7 días sin actividad. Con la cuenta obligatoria, si se pausa **nadie nuevo puede
-      entrar**.
+- [x] **Supabase se queda en el plan gratis**: decidido, no se paga. Contra la pausa por 7 días sin uso hay
+      una llamada automática dos veces por semana (`keep-supabase-awake.yml`). (8 de diciembre de 2026)
+- [ ] **Copia de seguridad de la base**: el plan gratis no la hace. Sacar una a mano antes de lanzar y cada
+      cierto tiempo, y guardarla fuera del repositorio, porque lleva datos personales.
 - [ ] **Correos de Resend**: el plan gratis envía 100 al día y 3.000 al mes, y cada alta gasta uno. Con
       la cuenta obligatoria ese es el tope de personas nuevas al día: pasar a un plan de pago antes de
       hacer publicidad. Mirar también el límite de correos por hora en Supabase (Rate Limits).

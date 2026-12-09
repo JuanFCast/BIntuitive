@@ -65,8 +65,10 @@ dónde está cada cosa.
 - **DNS**: en **GoDaddy** (`aumcrsp.com`), no en AWS. Ahí están `bintuitive` y `beesmart`
   (CNAME a CloudFront de Amplify) y los tres de Resend (`resend._domainkey.bintuitive`,
   `send.bintuitive`, `rsend.bintuitive`). El DMARC del dominio raíz ya cubre al subdominio.
-- **Supabase**: proyecto `joczvzstbfsdhpgxeihf`, región Ohio, plan Free (se pausa tras 7 días sin
-  actividad: pasar a Pro antes de lanzar). Lo que hay aplicado en la base está en
+- **Supabase**: proyecto `joczvzstbfsdhpgxeihf`, región Ohio, plan Free, y **se queda en él**:
+  el dueño decidió el 2026-12-08 no pagar Pro, no volver a proponerlo salvo que se llegue a un límite. Se
+  pausa tras 7 días sin actividad, y `.github/workflows/keep-supabase-awake.yml` lo llama dos veces por
+  semana para evitarlo. No hace copias de seguridad: van a mano. Lo que hay aplicado en la base está en
   `supabase/migrations/` (perfiles con permisos y disparador de 18+, `delete_own_account` y `player_saves`, el progreso), y
   las plantillas de los correos de alta y de recuperar contraseña en `supabase/templates/` (se
   pegan a mano en el panel).
