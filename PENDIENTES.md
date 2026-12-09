@@ -102,12 +102,20 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
             (8 de diciembre de 2026)
       - [x] Crear la clave de verdad y construir con ella el archivo que se sube. (8 de diciembre de 2026)
       - [ ] Guardar una copia de `upload-key.jks` fuera del computador.
-      - [ ] Crear la app en Google Play Console, solo para Estados Unidos, y subir el archivo.
+      - [x] App creada en Google Play Console y versión 1 (1.0) enviada a Pruebas internas, sin anuncios ni
+            Plus. La lista de quien prueba se llama "BIntuitive testers". (8 de diciembre de 2026)
+      - [ ] Instalarla desde Google Play en un teléfono real. Enlace, solo para los correos de la lista:
+            https://play.google.com/apps/internaltest/4701671604750868817
+      - [ ] Elegir solo Estados Unidos como país, antes de abrirla al público.
+      - [ ] La próxima versión necesita `versionCode` 2. Google recomienda subir con ella los símbolos de
+            depuración, para entender los fallos.
 - [ ] **Progreso en la nube**, ligado a la cuenta.
       - [x] El código, probado con dos aparatos, dos cuentas y cortes de red contra una base falsa.
             (8 de diciembre de 2026)
       - [x] Tabla `player_saves` creada en Supabase, con los permisos probados. (8 de diciembre de 2026)
-      - [ ] Probarlo con una cuenta real en dos aparatos.
+      - [x] Probado con una cuenta real: jugar, borrar la copia del navegador y recuperarlo todo de la
+            nube. (8 de diciembre de 2026)
+      - [ ] Repetirlo con la app en un teléfono de verdad.
 - [x] **Cuenta obligatoria para jugar**, también sin conexión una vez dentro. (8 de diciembre de 2026)
 - La primera versión pública sale **con anuncios y con Plus** (decidido el 6 de diciembre de 2026),
   así que los dos puntos siguientes van antes de publicar.

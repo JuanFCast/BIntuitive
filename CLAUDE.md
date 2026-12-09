@@ -71,7 +71,7 @@ dónde está cada cosa.
   las plantillas de los correos de alta y de recuperar contraseña en `supabase/templates/` (se
   pegan a mano en el panel).
   "Email OTP Length" vale **6**, igual que `EMAIL_CODE_LENGTH`.
-- **Correo**: **Resend**, dominio `bintuitive.aumcrsp.com` verificado, remitente
+- **Correo**: **Resend**, cuenta `aumadver@gmail.com`, dominio `bintuitive.aumcrsp.com` verificado, remitente
   `no-reply@bintuitive.aumcrsp.com`, conectado a Supabase como SMTP propio.
 - **Variables locales**: `.env.local` no está en git a propósito. En un computador nuevo se
   copia `.env.example` y se rellenan la URL y la clave pública (anon/publishable) desde Supabase
