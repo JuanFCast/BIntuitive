@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import BrandMark from "./BrandMark";
 import { useAccount } from "@/lib/account";
 import { useCloudSave } from "@/lib/cloudSync";
+import { usePlusGrant } from "@/lib/plusGrant";
 import { LANDING, normalizePath, OPEN_ROUTES } from "@/lib/routes";
 
 const openRoutes = new Set<string>(OPEN_ROUTES);
@@ -31,7 +32,9 @@ export default function AccountGate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const account = useAccount();
   const { status } = account;
-  const hasSave = useCloudSave(account.status === "signed-in" ? account.user.id : null);
+  const userId = account.status === "signed-in" ? account.user.id : null;
+  const hasSave = useCloudSave(userId);
+  usePlusGrant(userId);
   const isOpen = openRoutes.has(normalizePath(usePathname()));
   const turnedAway = !isOpen && status === "signed-out";
 

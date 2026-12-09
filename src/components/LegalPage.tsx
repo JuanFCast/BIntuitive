@@ -83,6 +83,17 @@ export default function LegalPage({
                   ))}
                 </ul>
               )}
+              {section.links?.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 flex min-h-12 items-center text-base font-bold leading-snug text-ink underline underline-offset-4"
+                >
+                  {link.label}
+                </a>
+              ))}
             </section>
           ))}
         </article>

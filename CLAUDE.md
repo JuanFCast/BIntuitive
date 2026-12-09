@@ -68,8 +68,9 @@ dónde está cada cosa.
 - **Supabase**: proyecto `joczvzstbfsdhpgxeihf`, región Ohio, plan Free, y **se queda en él**:
   el dueño decidió el 2026-12-08 no pagar Pro, no volver a proponerlo salvo que se llegue a un límite. Se
   pausa tras 7 días sin actividad, y `.github/workflows/keep-supabase-awake.yml` lo llama dos veces por
-  semana para evitarlo. No hace copias de seguridad: van a mano. Lo que hay aplicado en la base está en
-  `supabase/migrations/` (perfiles con permisos y disparador de 18+, `delete_own_account` y `player_saves`, el progreso), y
+  semana para evitarlo. No hay copias de seguridad, ni automáticas ni a mano: también lo decidió él; cuidado con lo
+  que se ejecute en esa base, porque no se puede deshacer. Lo que hay aplicado en la base está en
+  `supabase/migrations/` (perfiles con permisos y disparador de 18+, `delete_own_account`, `player_saves`, el progreso, y `plus_grants`, Plus regalado), y
   las plantillas de los correos de alta y de recuperar contraseña en `supabase/templates/` (se
   pegan a mano en el panel).
   "Email OTP Length" vale **6**, igual que `EMAIL_CODE_LENGTH`.
@@ -225,6 +226,7 @@ src/lib/
   buildTarget.ts        IS_STORE_BUILD, SHOWS_PLUS y SHOWS_ADS: el build de tienda
   ads.ts                startAds, prepareAd, isAdReady, showAd: los anuncios enteros
   plus.ts               usePlus, getPlusOffer, buyPlus, restorePlus: BIntuitive Plus entero
+  plusGrant.ts          Plus regalado a una cuenta (`plus_grants`), para quien revisa la app
   storage.ts, sounds.ts, speech.ts, language.ts
 ```
 
@@ -583,10 +585,14 @@ src/lib/
   - **No se guarda quién pagó**: RevenueCat recuerda la última respuesta y funciona sin conexión.
     Tampoco se le dice quién es la persona, así que Plus va con la cuenta de Google Play y no con
     la de BIntuitive; borrar la cuenta no cancela la suscripción y el diálogo lo avisa.
+  - **Plus regalado**: una cuenta de BIntuitive que esté en `plus_grants` tiene Plus sin pagar
+    (`plusGrant.ts`). Es para quien revisa la app en la tienda, que no compra suscripciones: la
+    cuenta de revisión de Google es `aumdevel+google@gmail.com`. Las filas solo se añaden a mano en
+    Supabase; la aplicación lee la suya y nada más.
   - Un juego de Plus lleva `plus: true` en `categories.ts` **y** su ruta dentro de `<PlusGate>`:
     lo primero pinta el candado y lo segundo es lo que cierra.
-  - **No activarlo sin los anuncios ni sin cambiar `legal.ts`**: la pantalla promete "sin anuncios"
-    y los Términos dicen hoy que la aplicación es gratis.
+  - **No activarlo sin los anuncios**: la pantalla promete "sin anuncios". `legal.ts` ya cuenta las dos
+    cosas desde el 2026-12-08, y dice que solo pasan en la app de Android.
 - **Los anuncios salen entre partidas y nunca con Plus.** Todo pasa por `src/lib/ads.ts`. Reglas:
   - **Solo existen en la app de tienda con `NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL`** (`SHOWS_ADS`).
     El identificador de la app (el de la virgulilla) va aparte, en `strings.xml`, y ya es el de

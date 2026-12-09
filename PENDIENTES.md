@@ -17,8 +17,8 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [ ] Opcional: inscribirse en la comisión reducida (Associated developer accounts). A Plus no le cambia
             nada: en Estados Unidos toda suscripción paga 10 % más 5 % por cobrar con Google Play. Serviría
             para ventas que no sean suscripción. Pide declarar las demás cuentas de desarrollador.
-      - [ ] Rellenar los datos fiscales de la empresa ("Manage settings" → "United States tax info"):
-            están vacíos. Los firma la persona autorizada de la empresa, no otra en su nombre.
+      - [x] Datos fiscales: W-9 enviado por la empresa. (8 de diciembre de 2026)
+      - [ ] Que Google lo apruebe: quedó "In review".
 - [ ] **Cuenta de AdMob** (gratis), para los anuncios. Creada con `aumdevel@gmail.com`; Google aún
       tiene que aprobarla.
       - [x] Añadir la app de Android y crear el bloque intersticial "Fin de partida". (8 de diciembre
@@ -28,10 +28,20 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
             ningún anuncio. El europeo solo hace falta si algún día se publica en Europa. (8 de
             diciembre de 2026)
       - [x] Datos de cobro: AdMob los da por completos. (8 de diciembre de 2026)
-      - [ ] Enlazar la app con su ficha de Google Play cuando esté publicada, para que la revisen.
-- [ ] **Cuenta de RevenueCat** (gratis para empezar), que lleva quién tiene Plus. En su panel: un
-      *entitlement* llamado `plus` y una oferta con un paquete **mensual**. A la app solo va la
-      clave pública de Android (`goog_`), en `.env.local`.
+      - [ ] Enlazar la app con su ficha de Google Play en cuanto esté publicada. Hasta que AdMob la revise y la
+            apruebe no sale ningún anuncio de verdad, así que los primeros días irá sin ellos.
+- [ ] **RevenueCat**, que lleva quién tiene Plus. A la app solo va la clave pública de Android (`goog_`), en
+      `.env.local`.
+      - [x] Cuenta creada con `aumdevel@gmail.com` y proyecto BIntuitive. (8 de diciembre de 2026)
+      - [x] App de Google Play, producto `plus_monthly:monthly`, derecho `plus` y oferta `default` con el
+            paquete mensual. (8 de diciembre de 2026)
+      - [x] Correo de la cuenta confirmado. (8 de diciembre de 2026)
+      - [x] Cuenta de servicio `revenuecat@bintuitive.iam.gserviceaccount.com` creada en Google Cloud
+            (proyecto `bintuitive`, de `aumdevel@gmail.com`, sin facturación) y con permisos en Google Play.
+            (8 de diciembre de 2026)
+      - [x] Su llave JSON, guardada en RevenueCat. Es secreta: nunca al repositorio, y el archivo se borra del
+            computador. (8 de diciembre de 2026)
+      - [x] RevenueCat la da por válida ("Valid credentials"): ya se puede comprar. (8 de diciembre de 2026)
 - [ ] **Cuenta de Apple Developer** ($99 al año). A nombre de AUM Creative Specialists
       LLC hace falta un número **D-U-N-S** (gratis, pero tarda días). Empezar ya.
 - [ ] **Que un abogado revise** `/privacy` y `/terms` (texto en `src/data/legal.ts`).
@@ -45,8 +55,8 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       navegador de pruebas no hay audio).
 - [x] **Supabase se queda en el plan gratis**: decidido, no se paga. Contra la pausa por 7 días sin uso hay
       una llamada automática dos veces por semana (`keep-supabase-awake.yml`). (8 de diciembre de 2026)
-- [ ] **Copia de seguridad de la base**: el plan gratis no la hace. Sacar una a mano antes de lanzar y cada
-      cierto tiempo, y guardarla fuera del repositorio, porque lleva datos personales.
+- [x] **Sin copias de seguridad de la base**: decidido. El plan gratis no las hace y tampoco se sacan a mano.
+      Si se dañara la base se perderían las cuentas. (8 de diciembre de 2026)
 - [ ] **Correos de Resend**: el plan gratis envía 100 al día y 3.000 al mes, y cada alta gasta uno. Con
       la cuenta obligatoria ese es el tope de personas nuevas al día: pasar a un plan de pago antes de
       hacer publicidad. Mirar también el límite de correos por hora en Supabase (Rate Limits).
@@ -88,7 +98,17 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       lleva y el identificador de publicidad que usa AdMob.
       - [x] Google Play: textos, capturas y respuestas de los formularios en `store/play/FICHA.md`.
             (6 de diciembre de 2026)
-      - [ ] Copiarlo todo en Google Play Console y crear la cuenta de prueba para quien revisa.
+      - [x] Ficha copiada en Google Play Console, en inglés y en español de Estados Unidos (`es-US`), con icono,
+            gráfico, capturas de teléfono y de tableta; categoría Educación, contacto y Privacidad. Declarados
+            anuncios, ID de publicidad (publicidad, análisis y fraude) y "no" a gobierno, finanzas y salud.
+            (8 de diciembre de 2026)
+      - [x] Cuenta de BIntuitive para quien revisa: `aumdevel+google@gmail.com`, confirmada, con Plus regalado
+            en `plus_grants` (Google no compra Plus para revisar). Su contraseña la guarda el dueño y solo se
+            escribe en Google Play Console. (8 de diciembre de 2026)
+      - [ ] Probar en un teléfono que esa cuenta abre Puente de palabras sin pagar (va en la versión final).
+      - [ ] Cambiar el contacto (ficha, Privacidad y Términos) a `support@aumcrsp.com` cuando Mario lo tenga
+            funcionando: la empresa sacó Google Workspace.
+      - [ ] Público objetivo (pide antes lo anterior), clasificación de contenido y seguridad de los datos.
       - [ ] App Store.
 - [ ] **Adaptar el contenido a adultos**, antes de publicar. Google puede rechazar una app para mayores de
       18 que parezca infantil, y en Estados Unidos cuenta el contenido, no lo que digan los Términos. Los
@@ -107,11 +127,19 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [ ] Guardar una copia de `upload-key.jks` fuera del computador.
       - [x] App creada en Google Play Console y versión 1 (1.0) enviada a Pruebas internas, sin anuncios ni
             Plus. La lista de quien prueba se llama "BIntuitive testers". (8 de diciembre de 2026)
-      - [ ] Instalarla desde Google Play en un teléfono real. Enlace, solo para los correos de la lista:
-            https://play.google.com/apps/internaltest/4701671604750868817
+      - [x] Instalada desde Google Play y probada por el dueño: funciona bien. Enlace, solo para los correos
+            de la lista: https://play.google.com/apps/internaltest/4701671604750868817
+            (8 de diciembre de 2026)
       - [ ] Elegir solo Estados Unidos como país, antes de abrirla al público.
-      - [ ] La próxima versión necesita `versionCode` 2. Google recomienda subir con ella los símbolos de
-            depuración, para entender los fallos.
+      - [x] Versión 2 (1.1) construida y firmada, con Plus, anuncios **de prueba** y los textos legales nuevos.
+            (8 de diciembre de 2026)
+      - [x] Probados en el emulador los anuncios de prueba, el candado de Puente de palabras y Perfil, con la
+            cuenta de prueba. (8 de diciembre de 2026)
+      - [x] Compras de prueba sin cobro para la lista "BIntuitive testers" (Manage account → License testing).
+            (8 de diciembre de 2026)
+      - [ ] Subirla a Pruebas internas y ver en un teléfono real lo que el emulador no puede sin cuenta de
+            Google: el precio, la oferta de Plus después del anuncio y la compra.
+      - Los avisos de Google sobre símbolos no se pueden quitar: son de una librería ajena, ya sin ellos.
 - [ ] **Progreso en la nube**, ligado a la cuenta.
       - [x] El código, probado con dos aparatos, dos cuentas y cortes de red contra una base falsa.
             (8 de diciembre de 2026)
@@ -140,8 +168,10 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       palabras con candado, pantalla de suscripción y "Restaurar compras".
       - [x] Pantalla, candado, compra y restaurar, apagados hasta tener la clave. Probados en el
             emulador con respuestas simuladas. (6 de diciembre de 2026)
-      - [ ] Crear la suscripción en Google Play Console, conectarla con RevenueCat, poner la clave y
-            hacer una compra de prueba de verdad.
+      - [x] Suscripción `plus_monthly` creada y activa en Google Play: plan `monthly` a US$1.99 y oferta
+            `free-trial-7-days` para quien nunca la tuvo. (8 de diciembre de 2026)
+      - [ ] Ponerle el nombre y las ventajas en español, cuando la ficha tenga esa traducción.
+      - [ ] Conectarla con RevenueCat, poner la clave y hacer una compra de prueba de verdad.
 - [ ] **Actualizar Privacidad y Términos el mismo día** que entren anuncios o pagos, y mover
       `LEGAL_UPDATED`.
 - [x] **Copia de seguridad de Android**: guarda el progreso, el perfil, los favoritos y los ajustes,

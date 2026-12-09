@@ -86,7 +86,7 @@ export function PlusContent({
 
       <div className="mt-6 rounded-3xl border border-ink/10 bg-white p-5 shadow-[0_14px_40px_rgba(74,56,0,0.10)] sm:p-6">
         {plus.status === "active" ? (
-          <Active manageUrl={plus.manageUrl} />
+          <Active manageUrl={plus.granted ? null : plus.manageUrl} />
         ) : (
           <Offer initialOffer={initialOffer} />
         )}
@@ -223,7 +223,8 @@ function Offer({ initialOffer }: { initialOffer?: PlusOffer }) {
   );
 }
 
-function Active({ manageUrl }: { manageUrl: string }) {
+/** `manageUrl` es `null` con Plus regalado: no hay suscripción que gestionar. */
+function Active({ manageUrl }: { manageUrl: string | null }) {
   const { t } = useLanguage();
 
   return (
@@ -239,14 +240,16 @@ function Active({ manageUrl }: { manageUrl: string }) {
       >
         {t("plusPlayBridge")}
       </Link>
-      <a
-        href={manageUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-3 flex min-h-12 items-center justify-center text-base font-extrabold text-ink/70 underline underline-offset-4"
-      >
-        {t("plusManage")}
-      </a>
+      {manageUrl && (
+        <a
+          href={manageUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 flex min-h-12 items-center justify-center text-base font-extrabold text-ink/70 underline underline-offset-4"
+        >
+          {t("plusManage")}
+        </a>
+      )}
     </div>
   );
 }

@@ -20,6 +20,10 @@ import type { MessageKey } from "./i18n";
  * No se le dice a RevenueCat quién es la persona: la suscripción es de la cuenta
  * de la tienda, tenga o no cuenta de BIntuitive, y "Restaurar compras" la
  * encuentra en un teléfono nuevo.
+ *
+ * La otra forma de tener Plus es que la cuenta de BIntuitive esté en
+ * `plus_grants` (ver `plusGrant.ts`): es para quien revisa la app en la tienda,
+ * que no compra suscripciones.
  */
 
 /** Cómo se llama Plus en el panel de RevenueCat (Entitlements). */
@@ -36,6 +40,8 @@ export type PlusState = {
   status: "unavailable" | "loading" | "free" | "active";
   /** Dónde se cancela o se cambia la suscripción. */
   manageUrl: string;
+  /** Plus regalado a la cuenta (`plus_grants`): no hay suscripción que gestionar. */
+  granted: boolean;
 };
 
 export type PlusOffer = {
@@ -52,6 +58,7 @@ export type PlusResult = { ok: true } | { ok: false; error: MessageKey | null };
 const INITIAL: PlusState = {
   status: SHOWS_PLUS ? "loading" : "unavailable",
   manageUrl: PLAY_SUBSCRIPTIONS,
+  granted: false,
 };
 
 let state = INITIAL;
@@ -63,13 +70,27 @@ function setState(next: PlusState): void {
   listeners.forEach((listener) => listener());
 }
 
+/** Si la tienda dice que hay suscripción; `null` mientras no ha contestado. */
+let subscribed: boolean | null = null;
+let granted = false;
+
+function publish(manageUrl = state.manageUrl): void {
+  if (!SHOWS_PLUS) return;
+  const status = subscribed || granted ? "active" : subscribed === null ? "loading" : "free";
+  setState({ status, manageUrl, granted: granted && !subscribed });
+}
+
 function applyCustomer(info: CustomerInfo): boolean {
-  const active = Boolean(info.entitlements.active[ENTITLEMENT]);
-  setState({
-    status: active ? "active" : "free",
-    manageUrl: info.managementURL ?? PLAY_SUBSCRIPTIONS,
-  });
-  return active;
+  subscribed = Boolean(info.entitlements.active[ENTITLEMENT]);
+  publish(info.managementURL ?? PLAY_SUBSCRIPTIONS);
+  return subscribed;
+}
+
+/** Lo llama `plusGrant.ts` al saber si la cuenta que entró tiene Plus regalado. */
+export function setPlusGranted(next: boolean): void {
+  if (granted === next) return;
+  granted = next;
+  publish();
 }
 
 type Sdk = typeof import("@revenuecat/purchases-capacitor");
@@ -105,7 +126,10 @@ function start(): void {
     // Sin red y sin nada recordado no se sabe si pagó: se trata como gratis, y
     // al volver la conexión el aviso de RevenueCat lo corrige solo.
     .catch(() => {
-      if (state.status === "loading") setState({ ...state, status: "free" });
+      if (subscribed === null) {
+        subscribed = false;
+        publish();
+      }
     });
 }
 
