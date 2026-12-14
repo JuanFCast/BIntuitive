@@ -188,6 +188,15 @@ export const PRIVACY: Record<Language, LegalDocument> = {
         ],
       },
       {
+        heading: "If you live in Colombia",
+        paragraphs: [
+          `${LEGAL_ENTITY} is responsible for processing your personal information, under Colombian Law 1581 of 2012 and its regulations. You can contact us at ${SUPPORT_EMAIL}, which is also the channel for your requests and complaints. When you create your account, you authorize us to process your information for the purposes described in this policy: running your account, saving your progress, sending account emails, managing BIntuitive Plus and, in the Android app, showing ads.`,
+          "You have the right to know, update and correct your personal information; to ask for proof of your authorization; to be told how your information is used; to withdraw your authorization or ask us to delete your information when there is no legal or contractual duty to keep it; to access your information free of charge; and to complain to the Superintendencia de Industria y Comercio (SIC) once you have made your request to us.",
+          "We answer questions within 10 business days, which we may extend by 5 more, and complaints within 15 business days, which we may extend by 8 more. If we need more time, we will tell you why before the first deadline ends.",
+          "Your information is stored and processed in the United States by the providers listed above. By creating an account, you authorize this international transfer.",
+        ],
+      },
+      {
         heading: "Children",
         paragraphs: [
           `BIntuitive is only for adults aged 18 and over. It is not directed to children, and people under 18 may not create an account. We check age before an account is created and we do not knowingly collect information from children under 13. If we learn that someone under 18 has an account, we will close it and delete its information. If you believe a minor has given us information, write to ${SUPPORT_EMAIL}.`,
@@ -358,6 +367,15 @@ export const PRIVACY: Record<Language, LegalDocument> = {
         ],
       },
       {
+        heading: "Si vives en Colombia",
+        paragraphs: [
+          `${LEGAL_ENTITY} es la responsable del tratamiento de tus datos personales, según la Ley 1581 de 2012 de Colombia y sus decretos. Puedes contactarnos en ${SUPPORT_EMAIL}, que es también el canal para tus consultas y reclamos. Al crear tu cuenta nos autorizas a tratar tus datos para los fines que describe esta política: gestionar tu cuenta, guardar tu progreso, enviarte los correos de la cuenta, gestionar BIntuitive Plus y, en la app de Android, mostrar anuncios.`,
+          "Tienes derecho a conocer, actualizar y rectificar tus datos; a pedir prueba de tu autorización; a que te informemos cómo los usamos; a revocar la autorización o pedir que los borremos cuando no haya un deber legal o contractual de conservarlos; a acceder a ellos gratis; y a presentar quejas ante la Superintendencia de Industria y Comercio (SIC) después de habernos hecho tu petición.",
+          "Respondemos las consultas en un máximo de 10 días hábiles, prorrogables por 5 más, y los reclamos en un máximo de 15 días hábiles, prorrogables por 8 más. Si necesitamos más tiempo, te diremos por qué antes de que venza el primer plazo.",
+          "Tus datos se guardan y tratan en Estados Unidos, con los proveedores indicados arriba. Al crear tu cuenta autorizas esa transferencia internacional.",
+        ],
+      },
+      {
         heading: "Menores",
         paragraphs: [
           `BIntuitive es solo para personas adultas de 18 años o más. No está dirigida a menores, y quien tenga menos de 18 años no puede crear una cuenta. Comprobamos la edad antes de crear la cuenta y no recogemos a sabiendas información de menores de 13 años. Si sabemos que alguien menor de 18 tiene una cuenta, la cerraremos y borraremos su información. Si crees que un menor nos ha dado información, escribe a ${SUPPORT_EMAIL}.`,
@@ -430,7 +448,7 @@ export const TERMS: Record<Language, LegalDocument> = {
           "Renewal: the subscription renews automatically every month, at the price shown, until you cancel.",
           "How to cancel: you can cancel at any time in Google Play, under Payments & subscriptions, or from BIntuitive: Profile, BIntuitive Plus, \"Manage subscription\". You keep Plus until the end of the period you have already paid for.",
           "What does not cancel it: uninstalling the app or deleting your BIntuitive account does not cancel the subscription.",
-          "Refunds: Google Play handles refunds under its own refund policy. This does not limit any right to a refund that the law gives you.",
+          "Refunds: Google Play handles refunds under its own refund policy. This does not limit any right to a refund or to withdraw from the purchase that the law of your country gives you, such as the right of withdrawal (retracto) in Colombia where it applies.",
           "Changing phones: the subscription belongs to the Google Play account that bought it. On another Android phone with that account, use \"Restore purchases\".",
           "Price changes: if the price of your subscription goes up, you will be told before it applies, and you can cancel first.",
         ],
@@ -478,7 +496,7 @@ export const TERMS: Record<Language, LegalDocument> = {
       {
         heading: "Governing law and disputes",
         paragraphs: [
-          `These terms are governed by the laws of the State of Florida and the federal laws of the United States, except where the consumer protection laws of your state give you other rights. Before starting a legal claim, please write to ${SUPPORT_EMAIL} so we can try to solve the problem. Subject to your rights under the law, disputes may be brought before a competent court in Florida. Nothing here stops you from going to small claims court, filing a claim where the law allows it, or complaining to a government authority.`,
+          `These terms are governed by the laws of the State of Florida and the federal laws of the United States, except where the consumer protection laws of your state or country give you other rights. Before starting a legal claim, please write to ${SUPPORT_EMAIL} so we can try to solve the problem. Subject to your rights under the law, disputes may be brought before a competent court in Florida. Nothing here stops you from going to small claims court, filing a claim where the law allows it, or complaining to a government authority.`,
         ],
       },
       {
@@ -538,7 +556,7 @@ export const TERMS: Record<Language, LegalDocument> = {
           "Renovación: la suscripción se renueva sola cada mes, al precio indicado, hasta que canceles.",
           "Cómo cancelar: puedes cancelar cuando quieras en Google Play, en Pagos y suscripciones, o desde BIntuitive: Perfil, BIntuitive Plus, \"Gestionar suscripción\". Conservas Plus hasta el final del periodo que ya pagaste.",
           "Qué no la cancela: desinstalar la app o borrar tu cuenta de BIntuitive no cancela la suscripción.",
-          "Reembolsos: Google Play gestiona los reembolsos según su propia política. Esto no limita ningún derecho a reembolso que te dé la ley.",
+          "Reembolsos: Google Play gestiona los reembolsos según su propia política. Esto no limita ningún derecho a reembolso o a desistir de la compra que te dé la ley de tu país, como el derecho de retracto en Colombia cuando aplique.",
           "Cambio de teléfono: la suscripción es de la cuenta de Google Play que la compró. En otro teléfono Android con esa cuenta, usa \"Restaurar compras\".",
           "Cambios de precio: si sube el precio de tu suscripción, se te avisará antes de que se aplique y podrás cancelar.",
         ],
@@ -586,7 +604,7 @@ export const TERMS: Record<Language, LegalDocument> = {
       {
         heading: "Ley aplicable y disputas",
         paragraphs: [
-          `Estos términos se rigen por las leyes del estado de Florida y las leyes federales de Estados Unidos, salvo donde las leyes de protección al consumidor de tu estado te den otros derechos. Antes de iniciar una reclamación legal, escríbenos a ${SUPPORT_EMAIL} para intentar resolver el problema. Sin perjuicio de tus derechos según la ley, las disputas pueden presentarse ante un tribunal competente de Florida. Nada de esto te impide acudir a un tribunal de reclamaciones menores, presentar una reclamación donde la ley lo permita o quejarte ante una autoridad pública.`,
+          `Estos términos se rigen por las leyes del estado de Florida y las leyes federales de Estados Unidos, salvo donde las leyes de protección al consumidor de tu estado o país te den otros derechos. Antes de iniciar una reclamación legal, escríbenos a ${SUPPORT_EMAIL} para intentar resolver el problema. Sin perjuicio de tus derechos según la ley, las disputas pueden presentarse ante un tribunal competente de Florida. Nada de esto te impide acudir a un tribunal de reclamaciones menores, presentar una reclamación donde la ley lo permita o quejarte ante una autoridad pública.`,
         ],
       },
       {
