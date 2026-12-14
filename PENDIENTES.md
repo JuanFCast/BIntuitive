@@ -45,11 +45,22 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [x] RevenueCat la da por válida ("Valid credentials"): ya se puede comprar. (8 de diciembre de 2026)
 - [ ] **Cuenta de Apple Developer** ($99 al año). A nombre de AUM Creative Specialists
       LLC hace falta un número **D-U-N-S** (gratis, pero tarda días). Empezar ya.
-- [ ] **Que un abogado revise** `/privacy` y `/terms` (texto en `src/data/legal.ts`).
-      Son un punto de partida honesto, no asesoría legal. Lo que revisa es el **borrador nuevo**,
-      con anuncios y Plus, que está en un documento aparte con las preguntas para él (hay que
-      quitarle el modo invitado: desde el 8 de diciembre la cuenta es obligatoria)
-      (6 de diciembre de 2026). No se publica hasta encender las dos cosas.
+- [x] **Revisión de `/privacy` y `/terms`**: no hay dinero para un abogado, así que el dueño decidió
+      repasarlos con ChatGPT (13 de diciembre de 2026). Se aplicó lo que era texto: hash y no "cifrada",
+      datos técnicos, venta e intercambio por publicidad, cookies y Do Not Track, derechos por estado y
+      apelación, menores, borrado sin la app, incidentes, no es un producto médico, sin garantías, límite
+      de responsabilidad, ley de Florida y la LLC identificada. Lo que pide cambiar la app va abajo.
+- [ ] **Lo que la revisión legal pide a la app** (no bloquea la primera versión):
+      - [ ] Aceptar Términos y Privacidad con una casilla al registrarse, guardando versión y fecha.
+      - [ ] Guardar "mayor de edad" y la fecha de comprobación en vez de la fecha de nacimiento entera.
+      - [ ] Frecuencia de anuncios: ChatGPT advierte que AdMob desaconseja un intersticial tras cada
+            acción corta y propone uno cada 2-3 partidas o 120 s. El dueño decidió uno por partida;
+            decidirlo de nuevo si AdMob lo marca.
+      - [ ] Ligar la suscripción a la cuenta (App User ID de RevenueCat = id de Supabase) para restaurar y
+            dar soporte; hoy va con la cuenta de Google Play.
+      - [ ] Avisar en el diálogo de borrar cuenta si hay Plus activo, con enlace a Google Play.
+      - [ ] Play Age Signals (Texas y, desde enero de 2027, California): revisar si hace falta integrarla.
+      - [ ] Con Plus regalado, Perfil dice "Manage subscription" aunque no haya nada que gestionar.
 - [ ] **Probar el borrado de cuenta** con una cuenta de prueba: Perfil → Cuenta →
       "Borrar mi cuenta", y comprobar que desaparece de Supabase → Authentication → Users.
 - [ ] **Probar la voz del nivel 4 de Puente de palabras** en un teléfono real (en el
