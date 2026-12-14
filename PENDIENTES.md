@@ -29,8 +29,11 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
             ningún anuncio. El europeo solo hace falta si algún día se publica en Europa. (8 de
             diciembre de 2026)
       - [x] Datos de cobro: AdMob los da por completos. (8 de diciembre de 2026)
-      - [ ] Enlazar la app con su ficha de Google Play en cuanto esté publicada. Hasta que AdMob la revise y la
-            apruebe no sale ningún anuncio de verdad, así que los primeros días irá sin ellos.
+      - [x] App enlazada con su ficha de Google Play (diciembre de 2026). Hasta que AdMob la revise y la apruebe
+            no sale ningún anuncio de verdad.
+      - [ ] Que AdMob verifique `app-ads.txt`. Al enlazarla dijo que no coincidía, aunque el archivo es el que
+            AdMob pide y la ficha apunta a la web correcta: AdMob aún veía la app como "(unreviewed)". Volver a
+            pulsar "Check for updates" en AdMob → Apps pasado un día.
 - [ ] **RevenueCat**, que lleva quién tiene Plus. A la app solo va la clave pública de Android (`goog_`), en
       `.env.local`.
       - [x] Cuenta creada con `aumdevel@gmail.com` y proyecto BIntuitive. (8 de diciembre de 2026)
@@ -145,7 +148,12 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [x] Instalada desde Google Play y probada por el dueño: funciona bien. Enlace, solo para los correos
             de la lista: https://play.google.com/apps/internaltest/4701671604750868817
             (8 de diciembre de 2026)
-      - [ ] Elegir solo Estados Unidos como país, antes de abrirla al público.
+      - [x] Solo Estados Unidos. **Publicada en producción** con la versión 1.2: Google la aprobó y está
+            en https://play.google.com/store/apps/details?id=com.aumcrsp.bintuitive (diciembre de 2026).
+      - [ ] Google avisa que el código no está optimizado ("DEX code optimization", ofuscación 2 %) y pide
+            arreglarlo antes de febrero de 2027: activar R8 (`minifyEnabled`) en la versión de publicación
+            y probar que Capacitor, RevenueCat y AdMob siguen funcionando.
+      - [ ] Google recomienda revisar el "edge-to-edge" en Android 15.
       - [x] Versión 2 (1.1) construida y firmada, con Plus, anuncios **de prueba** y los textos legales nuevos.
             (8 de diciembre de 2026)
       - [x] Probados en el emulador los anuncios de prueba, el candado de Puente de palabras y Perfil, con la
