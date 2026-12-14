@@ -165,8 +165,8 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
             de 2026)
       - [x] Bloque de verdad en `.env.local`, dentro de la versión 1.2 (`versionCode` 3). Hasta que AdMob
             apruebe la app no sirve anuncios. No pulsar nunca uno de verdad. (13 de diciembre de 2026)
-      - [ ] Publicar el archivo `app-ads.txt` que da AdMob en la web que figure en la ficha de Google
-            Play.
+      - [x] `app-ads.txt` en `public/`, servido en https://bintuitive.aumcrsp.com/app-ads.txt (la web de la
+            ficha de Google Play). (13 de diciembre de 2026)
       - [ ] iPhone, con su permiso de seguimiento.
 - [ ] **Plus a $1,99 al mes** con 7 días gratis (RevenueCat): sin anuncios + Puente de
       palabras con candado, pantalla de suscripción y "Restaurar compras".
