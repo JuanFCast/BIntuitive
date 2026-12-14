@@ -9,6 +9,6 @@
 export const siteName = "BIntuitive";
 
 export const siteDescription =
-  "A touch-friendly educational game: tap the correct answer and learn through play.";
+  "Short word, memory and attention games for adults, in English and Spanish.";
 
 export const siteUrl = "https://bintuitive.aumcrsp.com";

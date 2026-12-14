@@ -30,7 +30,7 @@ export default function manifest(): MetadataRoute.Manifest {
     dir: "ltr",
     // La aplicación instalada entra por la misma puerta que el dominio: la
     // portada. Es una decisión de producto, no un descuido —cuesta un toque
-    // más en "Continuar como invitado" cada vez— y de momento se prefiere así,
+    // más en "Continuar" cada vez— y de momento se prefiere así,
     // para que la presentación y las puertas de cuenta se vean también desde
     // el icono. Por eso tampoco hay detección de `display-mode: standalone`
     // que salte sola a Explore: sería justo lo contrario de lo que se quiere.

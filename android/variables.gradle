@@ -13,4 +13,7 @@ ext {
     androidxJunitVersion = '1.3.0'
     androidxEspressoCoreVersion = '3.7.0'
     cordovaAndroidVersion = '14.0.1'
+    // Fijadas a mano: el plugin de AdMob pide "la última que haya" de estas dos.
+    playServicesAdsVersion = '25.4.0'
+    nativeUIEngineVersion = '1.2.0'
 }

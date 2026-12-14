@@ -796,13 +796,16 @@ button {
     margin-top: 0.75rem;
     width: min(100%, calc((100svh - 14rem) * 0.5412659));
   }
+}
 
+@media (max-height: 800px) and (max-width: 639px) {
   .hexagon-art {
     width: 38%;
   }
 
   /*
-   * Aquí la ficha mide entre 74 y 90px, y a 0.9rem fijos las palabras largas
+   * La ficha mide entre 74 y 92px hasta unos 800px de alto, no solo en las
+   * pantallas más bajas, y a 0.9rem fijos las palabras largas
    * no cabían enteras: "Scrambl / e", "Agilida / d", "Colorea / r". Una
    * palabra cortada a mitad se lee peor que una letra un poco más pequeña,
    * así que el nombre escala con la pantalla, con 0.8rem de tope, y aprovecha

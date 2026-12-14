@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { deleteAccount, signOut, useAccount } from "@/lib/account";
+import { openAdPrivacyOptions, useAdPrivacyOptions } from "@/lib/ads";
+import { useBackHandler } from "@/lib/backGesture";
+import { useIsSaved, useRemoteVersion } from "@/lib/cloudSync";
 import { useDocumentTitle } from "@/lib/documentTitle";
 import { useLanguage, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/language";
@@ -16,22 +19,21 @@ import {
   today,
   type Profile,
 } from "@/lib/profile";
-import { PRIVACY, SIGN_IN, SIGN_UP, TERMS } from "@/lib/routes";
+import { usePlus } from "@/lib/plus";
+import { PLUS, PRIVACY, TERMS } from "@/lib/routes";
 import { clearProgress, getProgress, type Progress } from "@/lib/storage";
 
 /**
- * Perfil: quién juega en este dispositivo.
+ * Perfil: quién juega.
  *
  * Aquí no hay preferencias. Idioma, sonido y tamaño de texto se editan en el
  * menú de la cabecera, que está en todas las pantallas; repetirlas aquí solo
  * las duplicaba, y una lista de solo lectura de lo que ya se ve arriba no es
  * información, es ruido.
  *
- * El nombre y el avatar de esta pantalla viven en este navegador
- * (`src/lib/profile.ts`) y el resumen sale del progreso ya guardado. La
- * cuenta va aparte, en su tarjeta: dice con qué correo se ha entrado y deja
- * cerrar la sesión, o invita a crear una. El progreso todavía no viaja con la
- * cuenta, y la tarjeta no lo promete.
+ * El nombre y el avatar de esta pantalla (`src/lib/profile.ts`) y el progreso viajan
+ * con la cuenta. Su tarjeta dice con qué correo se ha entrado, si lo último jugado ya
+ * está guardado en ella, y deja cerrar la sesión o borrarla.
  */
 export default function ProfileClient() {
   const { language, t } = useLanguage();
@@ -41,14 +43,17 @@ export default function ProfileClient() {
   const [editing, setEditing] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const editButtonRef = useRef<HTMLButtonElement>(null);
+  const adPrivacyOptions = useAdPrivacyOptions();
 
+  // Se vuelve a leer si llega algo cambiado en otro aparato.
+  const remoteVersion = useRemoteVersion();
   useEffect(() => {
     // La primera sesión guardada es anterior a esta pantalla: quien ya jugaba
     // estrena su perfil con esa fecha y no con la de hoy.
     const saved = getProgress();
     setProgress(saved);
     setProfile(ensureProfile(saved.sessions[0]?.date.slice(0, 10) ?? today()));
-  }, []);
+  }, [remoteVersion]);
 
   const commit = (next: Profile) => {
     saveProfile(next);
@@ -62,6 +67,7 @@ export default function ProfileClient() {
     setEditing(false);
     requestAnimationFrame(() => editButtonRef.current?.focus());
   };
+  useBackHandler(editing, closeEditor);
 
   if (!profile || !progress) {
     return (
@@ -138,6 +144,8 @@ export default function ProfileClient() {
         </Link>
       </Section>
 
+      <PlusSection />
+
       <Section title={t("profileAccount")} id="account-heading">
         <AccountCard />
       </Section>
@@ -167,6 +175,15 @@ export default function ProfileClient() {
           <Link href={TERMS} className="min-h-12 underline underline-offset-2">
             {t("legalTerms")}
           </Link>
+          {adPrivacyOptions && (
+            <button
+              type="button"
+              onClick={() => void openAdPrivacyOptions()}
+              className="flex min-h-12 items-start underline underline-offset-2"
+            >
+              {t("adsPrivacyOptions")}
+            </button>
+          )}
         </nav>
       </Section>
 
@@ -289,39 +306,62 @@ function ProfileEditor({
   );
 }
 
+/** La puerta a Plus, o a gestionarlo. Donde no se vende, no aparece. */
+function PlusSection() {
+  const { t } = useLanguage();
+  const { status } = usePlus();
+  if (status === "unavailable") return null;
+
+  const active = status === "active";
+  return (
+    <Section title={t("plusName")} id="plus-heading">
+      <div className="rounded-3xl border border-ink/10 bg-white p-4 shadow-sm sm:p-5">
+        <p className="text-base font-semibold leading-snug text-ink/70">
+          {t(active ? "plusActiveText" : "plusProfileText")}
+        </p>
+        <Link
+          href={PLUS}
+          className="mt-3 flex min-h-12 items-center justify-center rounded-2xl border-b-[6px] border-[#9b7600] bg-sun px-4 text-base font-extrabold text-black shadow-sm transition-transform active:scale-95 active:border-b-2"
+        >
+          {t(active ? "plusManage" : "plusSee")}
+        </Link>
+      </div>
+    </Section>
+  );
+}
+
 /**
- * La tarjeta de la cuenta, en sus tres estados.
- *
- * Con sesión: con qué correo se ha entrado y el botón de salir. Sin sesión:
- * las dos puertas de cuenta, salvo en el build de tienda, que no las enseña.
- * Sin proyecto de Supabase configurado, o en la tienda, lo que había: no hay
- * cuenta que crear y todo se guarda en este dispositivo.
+ * La tarjeta de la cuenta: con qué correo se ha entrado, salir y borrarla. Aquí
+ * solo se llega con sesión (`AccountGate`); al cerrarla o borrar la cuenta se
+ * vuelve a la portada, que es quien confirma el borrado. Sin proyecto de Supabase,
+ * en desarrollo, dice que no hay cuentas.
  */
 function AccountCard() {
   const { t } = useLanguage();
   const account = useAccount();
+  const saved = useIsSaved();
+  // La suscripción es de la tienda: borrar la cuenta no la cancela.
+  const hasPlus = usePlus().status === "active";
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<MessageKey | null>(null);
-  const [deleted, setDeleted] = useState(false);
   const card = "rounded-3xl border border-ink/10 bg-white p-4 shadow-sm sm:p-5";
   const secondary =
     "flex min-h-12 items-center justify-center rounded-2xl border-2 border-b-[6px] border-ink/15 bg-white px-4 text-base font-extrabold text-ink transition-transform active:scale-95 active:border-b-2";
 
   // Borrar la cuenta es para siempre, así que pasa por la confirmación
-  // destructiva. Al terminar la sesión se cierra sola y la tarjeta vuelve a
-  // la de invitado, con un aviso de que la cuenta ya no existe.
+  // destructiva. Al terminar, la sesión se cierra sola y se vuelve a la portada,
+  // que avisa de que la cuenta ya no existe.
   const removeAccount = async () => {
     setConfirmDelete(false);
     setDeleting(true);
     setDeleteError(null);
     const result = await deleteAccount();
     setDeleting(false);
-    if (result.ok) setDeleted(true);
-    else setDeleteError(result.error);
+    if (!result.ok) setDeleteError(result.error);
   };
 
-  if (account.status === "loading") {
+  if (account.status === "loading" || account.status === "signed-out") {
     return <div className={`${card} min-h-24`} aria-busy="true" />;
   }
 
@@ -334,6 +374,9 @@ function AccountCard() {
         </p>
         <p className="mt-1 break-words text-sm font-semibold leading-snug text-ink/70">
           {t("profileSignedInText", { email: account.user.email })}
+        </p>
+        <p role="status" className="mt-2 text-sm font-bold leading-snug text-ink/70">
+          {t(saved ? "profileSaved" : "profileNotSavedYet")}
         </p>
         <button
           type="button"
@@ -369,7 +412,11 @@ function AccountCard() {
           open={confirmDelete}
           ariaLabel={t("deleteDialogAria")}
           title={t("deleteDialogTitle")}
-          description={t("deleteDialogMessage")}
+          description={
+            hasPlus
+              ? `${t("deleteDialogMessage")} ${t("plusDeleteNote")}`
+              : t("deleteDialogMessage")
+          }
           confirmLabel={t("deleteDialogConfirm")}
           cancelLabel={t("cancel")}
           destructive
@@ -380,46 +427,10 @@ function AccountCard() {
     );
   }
 
-  if (account.status === "unavailable") {
-    return (
-      <div className={card}>
-        <p className="flex items-center gap-2 text-lg font-extrabold">
-          <span aria-hidden="true">🔒</span>
-          {t("profileAccountTitle")}
-        </p>
-        <p className="mt-1 text-sm font-semibold leading-snug text-ink/70">
-          {t("profileAccountText")}
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className={card}>
-      {deleted && (
-        <p role="status" className="mb-3 rounded-2xl bg-mintsoft px-3 py-2 text-sm font-extrabold text-[#1f7a4a]">
-          {t("profileAccountDeleted")}
-        </p>
-      )}
-      <p className="flex items-center gap-2 text-lg font-extrabold">
-        <span aria-hidden="true">🐝</span>
-        {t("profileGuestTitle")}
-      </p>
-      <p className="mt-1 text-sm font-semibold leading-snug text-ink/70">
-        {t("profileGuestText")}
-      </p>
-      <div className="mt-3 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
-        <Link
-          href={SIGN_UP}
-          className="flex min-h-12 items-center justify-center rounded-2xl border-b-[6px] border-[#9b7600] bg-sun px-4 text-base font-extrabold text-black shadow-sm transition-transform active:scale-95 active:border-b-2"
-        >
-          {t("createAccount")}
-        </Link>
-        <Link href={SIGN_IN} className={secondary}>
-          {t("signIn")}
-        </Link>
-      </div>
-    </div>
+    <p className={`${card} text-sm font-semibold leading-snug text-ink/70`}>
+      {t("accountsUnavailable")}
+    </p>
   );
 }
 

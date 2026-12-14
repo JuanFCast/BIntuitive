@@ -114,54 +114,54 @@ const PHRASES: Record<Language, string[]> = {
  */
 const SHORT_WORDS: Record<Language, string[]> = {
   en: [
-    "sun", "cat", "dog", "red", "box", "cup", "hat", "bus",
-    "egg", "fish", "tree", "star", "moon", "cake", "bird", "milk",
+    "sun", "map", "tea", "key", "bus", "cup", "road", "city",
+    "book", "time", "door", "work", "rain", "call", "desk", "home",
   ],
   es: [
-    "sol", "pan", "pez", "luz", "mar", "ojo", "oso", "rey",
-    "casa", "luna", "flor", "mesa", "nube", "gato", "pato", "niño",
+    "sol", "pan", "luz", "mar", "voz", "año", "casa", "café",
+    "mesa", "tren", "hora", "ruta", "taza", "lago", "idea", "vida",
   ],
 };
 
 const LONG_WORDS: Record<Language, string[]> = {
   en: [
-    "window", "yellow", "pencil", "rabbit", "garden", "orange",
-    "flower", "monkey", "guitar", "rocket", "forest", "butter",
+    "window", "coffee", "ticket", "garden", "orange", "office",
+    "market", "travel", "camera", "forest", "dinner", "minute",
   ],
   es: [
-    "ventana", "amarillo", "lápiz", "conejo", "jardín", "naranja",
-    "mariposa", "camión", "guitarra", "montaña", "pequeño", "cuaderno",
+    "ventana", "oficina", "lápiz", "mercado", "jardín", "naranja",
+    "reunión", "camión", "guitarra", "montaña", "mañana", "cuaderno",
   ],
 };
 
 const SHORT_PHRASES: Record<Language, string[]> = {
   en: [
-    "the cat sleeps on the bed",
-    "my dog runs in the park",
-    "we read a book together",
-    "the sun is very warm today",
-    "i like to draw and paint",
-    "the bird sings in the tree",
-    "the moon comes out at night",
-    "my sister plays with me",
-    "we walk slowly to school",
-    "the red ball rolls away",
-    "i can count to ten",
-    "the fish swims in the water",
+    "the coffee is still hot",
+    "we missed the last train",
+    "the meeting starts at nine",
+    "call me when you land",
+    "the keys are on the table",
+    "dinner will be ready soon",
+    "she works from home today",
+    "turn left at the next corner",
+    "the window seat is mine",
+    "we walked along the river",
+    "he forgot his umbrella again",
+    "the city sleeps after midnight",
   ],
   es: [
-    "el gato duerme en la cama",
-    "mi perro corre en el parque",
-    "leemos un libro juntos",
-    "hoy el sol calienta mucho",
-    "me gusta dibujar y pintar",
-    "el pájaro canta en el árbol",
-    "la luna sale por la noche",
-    "mi hermana juega conmigo",
-    "caminamos despacio al colegio",
-    "la pelota roja rueda lejos",
-    "puedo contar hasta diez",
-    "el pez nada en el agua",
+    "el café todavía está caliente",
+    "perdimos el último tren",
+    "la reunión empieza a las nueve",
+    "llámame cuando aterrices",
+    "las llaves están en la mesa",
+    "la cena estará lista pronto",
+    "hoy trabaja desde casa",
+    "gira a la izquierda en la esquina",
+    "el asiento de ventana es mío",
+    "caminamos junto al río",
+    "otra vez olvidó el paraguas",
+    "la ciudad duerme de madrugada",
   ],
 };
 

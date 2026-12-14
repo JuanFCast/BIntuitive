@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Qué copia Android 11 y anteriores en la cuenta de Google de cada persona: solo el
+  `localStorage` de la app (progreso, perfil, favoritos y ajustes). Al haber un
+  `include`, lo demás queda fuera: la sesión (ver src/lib/sessionStore.ts) y lo que
+  guardan RevenueCat y AdMob, que es de este teléfono y no de otro.
+  Lo mismo para Android 12 en adelante, en data_extraction_rules.xml.
+-->
+<full-backup-content>
+    <include domain="root" path="app_webview/Default/Local Storage" />
+</full-backup-content>

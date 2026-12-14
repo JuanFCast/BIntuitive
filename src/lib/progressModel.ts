@@ -106,15 +106,9 @@ const BEST_DIRECTION: {
   colores: { firstTryCorrect: "higher" },
   scramble: { perfectWords: "higher" },
   search: { wordsFound: "higher", fewestMisses: "lower" },
-  // Estas dos direcciones solo sirven a la proyección del puente, que junta
-  // campo a campo. Parejas no tiene campos de la versión 1, así que nunca le
-  // llegan dos fuentes que juntar: el tiempo y su nivel los escribe siempre
-  // juntos `saveMemoryResult`, que es quien sabe que van emparejados.
+  // El tiempo y su escalón van emparejados: los junta `PAIRED_BEST`, no estas dos
+  // direcciones por separado.
   memory: { accuracy: "higher", fastestMs: "lower", fastestLevel: "higher" },
-  // Como en Parejas, el tiempo y su nivel los escribe siempre juntos
-  // `saveVisualResult`, que es quien sabe que van emparejados; estas
-  // direcciones solo sirven a la proyección del puente, y Agilidad visual no
-  // tiene campos de la versión 1 que proyectar.
   visual: { fastestMs: "lower", fastestLevel: "higher", fewestMistakes: "lower" },
   typing: {
     wpm: "higher",
@@ -125,6 +119,18 @@ const BEST_DIRECTION: {
   tracing: { accuracy: "higher", completed: "higher", attempts: "higher" },
   coloring: { accuracy: "higher", pictures: "higher" },
   bridge: { accuracy: "higher", words: "higher" },
+};
+
+/**
+ * Las marcas que solo valen junto al escalón en que se hicieron. Juntarlas campo a
+ * campo inventaría un récord: el tiempo del nivel 1 con la etiqueta del nivel 5.
+ * Gana el escalón más alto y, en el mismo, la mejor marca; es la misma regla con
+ * la que cada juego guarda las suyas.
+ */
+const PAIRED_BEST: Partial<Record<GameId, { mark: string; level: string }>> = {
+  memory: { mark: "fastestMs", level: "fastestLevel" },
+  visual: { mark: "fastestMs", level: "fastestLevel" },
+  typing: { mark: "wpm", level: "wpmLevel" },
 };
 
 export type GradeProgress = Partial<{
@@ -268,6 +274,21 @@ export function mergeGameProgress<Id extends GameId>(
     ]),
   ) as BestFor<Id>;
 
+  const pair = PAIRED_BEST[id];
+  if (pair) {
+    const [a, b] = [baseBest[pair.level] ?? 0, incomingBest[pair.level] ?? 0];
+    const baseWins =
+      a === b
+        ? betterMetric(directions[pair.mark], baseBest[pair.mark], incomingBest[pair.mark]) ===
+          baseBest[pair.mark]
+        : a > b;
+    const winner = baseWins ? baseBest : incomingBest;
+    Object.assign(best, {
+      [pair.mark]: winner[pair.mark],
+      [pair.level]: winner[pair.level],
+    });
+  }
+
   const lastPlayedAt =
     base.lastPlayedAt && incoming.lastPlayedAt
       ? base.lastPlayedAt >= incoming.lastPlayedAt
@@ -283,6 +304,44 @@ export function mergeGameProgress<Id extends GameId>(
     lastPlayedAt,
     best,
   };
+}
+
+/**
+ * Junta el progreso de dos aparatos de la misma persona. En lo que es una elección
+ * —el escalón elegido— manda el aparato donde se jugó por última vez; en lo demás,
+ * las reglas de `mergeGameProgress`.
+ */
+export function mergeByGrade(a: ByGrade, b: ByGrade): ByGrade {
+  const result: ByGrade = {};
+  for (const gradeKey of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const grade = gradeKey as GradeKey;
+    const [mine, theirs] = [a[grade] ?? {}, b[grade] ?? {}];
+    const merged: GradeProgress = {};
+
+    for (const gameKey of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+      const id = gameKey as GameId;
+      const [one, other] = [readGameProgress(mine, id), readGameProgress(theirs, id)];
+      if (!one || !other) {
+        writeGameProgress(merged, id, (one ?? other)!);
+        continue;
+      }
+      const [playedOne, playedOther] = [one, other].map(
+        (game) => Date.parse(game.lastPlayedAt ?? "") || 0,
+      );
+      // En empate, el escalón más alto: así el resultado no depende del orden.
+      const oneFirst =
+        playedOne === playedOther
+          ? one.difficulty >= other.difficulty
+          : playedOne > playedOther;
+      writeGameProgress(
+        merged,
+        id,
+        oneFirst ? mergeGameProgress(id, one, other) : mergeGameProgress(id, other, one),
+      );
+    }
+    result[grade] = merged;
+  }
+  return result;
 }
 
 /* --------------------------------------------------------------------------

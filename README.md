@@ -14,32 +14,32 @@ BIntuitive is a touch-friendly educational game for adults. Players listen to or
 
 - **English-first bilingual experience:** English is the default language and Spanish is available from the `EN/ES` switch on every screen.
 - **Fully localized gameplay:** interface text, categories, instructions, hints, answers, accessibility labels, and speech all follow the selected language.
-- **A public welcome page:** the site root introduces BIntuitive and offers three doors — continue as a guest, sign in, or create an account. Playing as a guest needs nothing, so it stays the big button; once signed in, it greets you by name. Store builds (`NEXT_PUBLIC_BUILD_TARGET=store`) show the same doors, unless they are built without the Supabase variables: then they are guest-only and the account routes return 404.
+- **An account is required to play:** the welcome page at the site root offers creating a free account or signing in, and greets you by name once you are in. Every other screen except the account and legal ones sends signed-out visitors back there (`AccountGate`). Once signed in, the games also work offline.
 - **Account deletion and legal pages:** a signed-in player can delete their account for good from Profile → Account, which removes their name, date of birth, email and password. The Privacy Policy (`/privacy`) and Terms of Use (`/terms`) are linked from the welcome page, the last sign-up step and Profile, in English and Spanish; `/privacy#delete` explains how to delete an account.
-- **Accounts with Supabase:** sign-up is a four-step conversation — name, date of birth, email, password — with the BIntuitive bee asking one question at a time, honeycomb progress cells, a password-strength meter and no "repeat password" box. BIntuitive is for adults: anyone under 18 is stopped on screen and again by the database. Email confirmation and password recovery both use a 6-digit code typed in the app, so nobody is sent out to a browser; sign-in and sign-out are wired too. Without a configured Supabase project the app still works fully as a guest, and the forms say accounts are not available yet.
+- **Accounts with Supabase:** sign-up is a four-step conversation — name, date of birth, email, password — with the BIntuitive bee asking one question at a time, honeycomb progress cells, a password-strength meter and no "repeat password" box. BIntuitive is for adults: anyone under 18 is stopped on screen and again by the database. Email confirmation and password recovery both use a 6-digit code typed in the app, so nobody is sent out to a browser; sign-in and sign-out are wired too. Without a configured Supabase project there are no accounts and the app opens without asking for one, which is only meant for development.
 - **The honeycomb as the single hub:** every hexagon (lessons and games alike) is discovered and opened from the honeycomb, which lives at `/explore` and is where every house button, exit and "back to the start" inside the app leads. There is no separate games section.
-- **11 learning hexagons:** Places, Numbers, Colors, Visual Agility, Type Rush, Word Scramble, Word Search, Memory, Tracing, Coloring, and Word Bridge.
-- **Word Bridge (BIntuitive Plus):** practice the other language — Spanish when the app is in English, English when it is in Spanish. Levels 1 to 3 match words with their translation (with pictures, then without, adding verbs and adjectives); level 4 plays the word out loud and you choose what it means; level 5 builds whole sentences tile by tile, with two tiles that do not belong. It is marked as a Plus game, but everyone can play it until in-app subscriptions exist.
+- **11 activities:** Travel, Mental Math, Shades, Visual Agility, Type Rush, Word Scramble, Word Search, Memory, Steady Hand, Coloring, and Word Bridge.
+- **Word Bridge (BIntuitive Plus):** practice the other language — Spanish when the app is in English, English when it is in Spanish. Levels 1 to 3 match words with their translation (with pictures, then without, adding verbs and adjectives); level 4 plays the word out loud and you choose what it means; level 5 builds whole sentences tile by tile, with two tiles that do not belong. It is the Plus game: locked in store builds that sell BIntuitive Plus, and open to everyone anywhere else.
 - **5-round sessions:** players receive two attempts per question and a helpful hint after the first incorrect answer.
-- **Gentle adaptive difficulty in the question lessons:** the level increases after two consecutive first-try answers and decreases after a missed question, moving from 2 to 3 to 4 options. The seven standalone games work the other way round — see below.
+- **Gentle adaptive difficulty in the question lessons:** the level increases after two consecutive first-try answers and decreases after a missed question, with 3 options on the first level and 4 from the second. The seven standalone games work the other way round — see below.
 - **Difficulty is chosen, not assigned:** every standalone game opens on a five-step level picker, the chosen step stays fixed for the whole session, and two stars out of three unlock the next one. What a step changes is the mechanic, never just the size: Visual Agility goes from 4 to 12 symbols and then rotates and rescales them, Word Scramble adds letters that do not belong to the word and finally hides the picture, Word Search fills the same grid with more words and stops naming them in the list, and Type Rush starts with single lowercase words before adding capitals and punctuation.
 - **Visual Agility:** a local, touch-first matching challenge where two cards share exactly one symbol and mistakes add a one-second penalty. Cards carry 4 to 12 symbols depending on the level, laid out straight on the first step and rotated and rescaled from the fourth.
 - **Type Rush:** a typing challenge with live speed, accuracy, progress, and mistake feedback in English or Spanish. The first steps are single lowercase words for players still hunting for the keys; capitals and punctuation only arrive at level 4.
 - **Word Scramble:** a 10-word spelling challenge where players tap large letter tiles in order to build a word, with a picture clue, spoken word, and undo and clear controls. Two decoy letters join the tray at level 4 and three at level 5, where the picture is hidden and only the clue is left.
 - **Word Search:** a three-puzzle session where players trace hidden words with a finger across a generated letter grid, with words running across, down, diagonally, and backwards as the level rises. The grid never grows past ten columns: the last two steps add more words and stop naming them in the list, which only says what each one is and how many letters it has.
-- **Tracing:** five levels of dotted paths — straight, diagonal, curved, zigzag and long — traced with a finger or a mouse through pointer events. A visible tolerance lane decides how well the path was followed, stars reward the accuracy, and the word of the picture is spoken and shown with its translation.
+- **Steady Hand:** five levels of dotted paths — straight, diagonal, curved, zigzag and long — traced with a finger or a mouse through pointer events. A visible tolerance lane decides how well the path was followed, stars reward the accuracy, and the word of the picture is spoken and shown with its translation.
 - **Memory:** a vertical board of twelve cards where six pairs hide behind the honeycomb, tries and time are counted, and each pair is read out loud in the chosen language.
-- **Coloring:** twelve colouring-book pages painted with a finger or an Apple Pencil, in one of three brush sizes. Each area asks for a colour it really has — green leaves, a brown trunk, a blue sea, a rainbow in its order — and the areas come from the picture itself. The paint only takes inside the area being coloured, so going over the lines never spoils the drawing, and an area fills itself in once it is well covered. The first two levels say which area to paint and what colour; from level 3 on every area carries a number and the palette says which colour each number is.
+- **Coloring:** eleven paint-by-number pages with a stained-glass look, from about 25 areas on the first level to about 60 on the last, painted with a finger or a stylus in up to three brush sizes. Each group of areas gets a colour that makes sense for it, so the same page comes out different every time. The areas are read from the picture itself, the paint only takes inside the area being coloured, and the player paints every bit of it: nothing fills itself in.
 - **Bilingual speech:** the Web Speech API automatically selects an English or Spanish voice when available, with a button to repeat each instruction.
 - **Positive feedback:** encouraging messages, animations, confetti, and no punitive language.
 - **BIntuitive identity:** a black-and-yellow B mark with a graduation cap is used throughout the product, app icon, and navigation.
 - **Activity icons:** every honeycomb tile, game introduction and the welcome page use one flat icon per activity, kept in `public/art/hexagons/`.
 - **Social sharing:** Open Graph and Twitter cards use the official BIntuitive brand mark, with favicon and Apple touch icon support.
-- **Local profile:** a name, an avatar and the date you started, saved on the device, with or without an account. The profile screen shows them next to your stars and lessons.
+- **Player profile:** a name, an avatar and the date you started. The profile screen shows them next to your stars and lessons.
 - **Favourites and two views of Explore:** the honeycomb can be swapped for a list that shows each activity's description, and the choice is remembered. Activities are starred from the list — the honeycomb shows which ones are favourites but keeps its tap targets big and single-purpose — and a filter narrows Explore to them.
-- **Local progress:** total stars, recent sessions, per-category levels, every game's chosen and unlocked level with its best marks, language preference, mute preference, favourites, and the Explore view are stored in `localStorage`, each under its own key.
+- **Progress that follows the account:** games save on the device and a copy is kept in the account, so signing in on another device brings back levels, stars, best marks, profile and favourites. Merging two devices always keeps the best of each, playing offline syncs later, and two people can share a device without mixing. On each device, total stars, recent sessions, per-category levels, every game's chosen and unlocked level with its best marks, language preference, mute preference, favourites, and the Explore view are stored in `localStorage`, each under its own key.
 - **Exit confirmation:** leaving a lesson or a game in progress asks first, so a stray tap cannot throw away the session. The introduction and the results screens leave straight away.
-- **Privacy-friendly:** no ads, payments or analytics SDKs. Accounts store only the name, date of birth and email; progress, profile and preferences stay on the device.
+- **Privacy-friendly:** the web version has no ads, payments or analytics SDKs. Accounts store the name, date of birth, email and game progress; preferences stay on the device. The store app can include ads and a subscription, both off unless their keys are set at build time.
 
 ## Tech stack
 
@@ -70,22 +70,33 @@ Open [http://localhost:3000](http://localhost:3000).
 The store app is the same code: the store build exported as static files and wrapped by
 Capacitor, with everything bundled inside the app so it works offline.
 
-1. Install [Android Studio](https://developer.android.com/studio) (it brings Java and the
-   Android SDK).
+1. Install [Android Studio](https://developer.android.com/studio) (it brings the Android SDK) and
+   a JDK 21, such as [Temurin](https://adoptium.net/temurin/releases/?version=21). The Java bundled
+   with recent Android Studio versions is too new for this Gradle: choose the JDK 21 in
+   *Settings → Build Tools → Gradle → Gradle JDK*.
 2. `npm run app:sync` builds the store version (`out/`) and copies it into `android/`.
 3. `npm run app:android` opens the project in Android Studio; press ▶ to run it on an
    emulator or on a phone connected by USB with developer mode on.
+
+BIntuitive Plus (the monthly subscription, through Google Play and RevenueCat) is only in store
+builds made with `NEXT_PUBLIC_REVENUECAT_ANDROID_KEY`, the public `goog_` key. Without it there is
+no Plus screen and nothing is locked.
+
+Ads (AdMob, one full-screen ad after each finished game, followed by the Plus offer; none with Plus) are only in store
+builds made with `NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL`. The AdMob app ID lives in
+`android/app/src/main/res/values/strings.xml` and must belong to the same account. Always use Google's
+test unit from `.env.example` while developing; it works with any app ID.
 
 The web build does not change: without `NEXT_PUBLIC_BUILD_TARGET=store` it keeps its server and
 its redirects.
 
 ### Accounts (Supabase)
 
-The app runs without any configuration, as a guest. To turn accounts on:
+Without any configuration the app runs with no accounts, for development only. To turn them on:
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **anon / publishable key** from *Project Settings → API*. Both are public by design. Never put the `service_role` or `secret` key in the app.
-3. Run `supabase/migrations/20261115000000_profiles.sql` once in the project's *SQL Editor*. It creates the `profiles` table with row-level security, and the trigger that fills it on sign-up and rejects anyone under 18.
+3. Run the files in `supabase/migrations/` once each, in order, in the project's *SQL Editor*. They create the `profiles` table with row-level security and the trigger that rejects anyone under 18, the function that deletes your own account, and `player_saves`, where progress is stored.
 4. In *Authentication → URL Configuration*, set the Site URL to the production domain and add `http://localhost:3000/**` and the production domain with `/**` to the redirect URLs.
 5. In *Authentication → Emails → Templates*, paste `supabase/templates/confirm-signup.html` into **Confirm signup** and `supabase/templates/reset-password.html` into **Reset password** (the subject is in each file's header), and set *Email OTP Length* to 6.
 6. Restart `npm run dev`. The same two variables must be set wherever the app is built for production.
@@ -112,7 +123,8 @@ layer never labelling an option that the Spanish source leaves unlabelled. The b
 question bank, Word Scramble, Word Search, Typing, Visual and Coloring each keep their own
 shape.
 
-`npm run check:migration` proves that updating the app never loses anybody's progress, and
+`npm run check:migration` proves that updating the app never loses anybody's progress,
+`npm run check:sync` that merging the progress of two devices never takes anything away, and
 `npm run check:tracing`, `check:memory`, `check:coloring` and `check:levels` protect the rules of
 the shared difficulty scale: the level tables, the star thresholds, that two stars out of three
 unlock the next step and that nothing ever re-locks one, that a record is only compared against
@@ -143,7 +155,7 @@ src/
       word-scramble/    #   Word Scramble
       word-search/      #   Word Search
       memory/           #   Memory
-      tracing/          #   Tracing
+      tracing/          #   Steady Hand
       coloring/         #   Coloring
       word-bridge/      #   Word Bridge (BIntuitive Plus)
   components/           # Brand mark, hexagon cards, answers, feedback, results...
@@ -188,14 +200,14 @@ When adding a question:
 
 1. Add the Spanish source question and options to `src/data/questions.ts` using the `Question` type.
 2. Point each option at its drawing with `imageSrc`, filename and extension included
-   (`public/art/places/` and `public/art/colors/`). Only the thirty geometric swatches are
-   hand-written SVG, because the vector is what guarantees the exact colour being taught; the
-   fourteen Colors objects and the eleven places are 384 px PNG illustrations. Numbers keep
-   emoji, because counting apples does not depend on how a phone draws them.
-3. Leave `label` out whenever the label would be the answer — the numeral under a group to count,
-   the colour name under a colour swatch. Keep it where the name teaches vocabulary instead.
+   (`public/art/places/` and `public/art/colors/`). The swatches are hand-written SVG, because the
+   vector is what guarantees the exact shade being asked about; the five landscapes are 384 px PNG
+   illustrations. Text answers have no drawing, only a `label`.
+3. Leave `label` out whenever the label would be the answer, such as the name under a colour
+   swatch. Use three options on level 1 and four on levels 2 and 3.
 4. Add the matching English instruction and hint to `englishQuestions` in `src/data/localization.ts`.
 5. Add English option labels and accessibility descriptions to `englishOptions` when the option ID is new.
+   Figures, prices and times need none: they read the same in both languages.
    Do not add a label there if the Spanish option has none.
 6. Run `npm run validate:content`, then `npm run build` to verify the content and types.
 
@@ -237,11 +249,11 @@ away.
 
 Each hexagon type runs its own session length, defined in one place per game.
 
-### Question lessons (Places, Numbers, Colors)
+### Question lessons (Travel, Mental Math, Shades)
 
 `ROUNDS_PER_SESSION` in `src/lib/gameEngine.ts`.
 
-- Each session contains 5 unique questions, drawn from 20 per category (60 in all).
+- Each session contains 5 unique questions, drawn from 24 per category (72 in all).
 - Each question allows up to 2 attempts.
 - Correct first attempts contribute to the difficulty streak.
 - Two consecutive first-try answers increase the category level, up to level 3.
@@ -294,7 +306,7 @@ tracked here.
 CloudFront delivers the application, which is a static build with no server
 of its own. Accounts use Supabase Auth directly from the browser, so the build
 needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`; without
-them it ships as guest-only. The profile, the progress and the preferences are
+them it would ship with no accounts and no gate. The profile, the progress and the preferences are
 still stored locally in the browser, each under its own key.
 
 ## Credits

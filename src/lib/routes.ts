@@ -20,6 +20,8 @@ export const EXPLORE = "/explore";
 export const LEGACY_EXPLORE = "/hexagons";
 export const PROGRESS = "/progress";
 export const PROFILE = "/profile";
+/** BIntuitive Plus. Solo existe donde se vende: ver `SHOWS_PLUS`. */
+export const PLUS = "/plus";
 export const SIGN_IN = "/signin";
 export const SIGN_UP = "/signup";
 export const FORGOT_PASSWORD = "/forgot-password";
@@ -35,6 +37,21 @@ export const RESET_PASSWORD = "/reset-password";
  */
 export const PRIVACY = "/privacy";
 export const TERMS = "/terms";
+
+/**
+ * Las que se abren sin cuenta. Todo lo demás pide sesión (`AccountGate`), así que
+ * una pantalla nueva nace cerrada: para abrirla hay que apuntarla aquí.
+ */
+export const OPEN_ROUTES = [
+  LANDING,
+  SIGN_IN,
+  SIGN_UP,
+  FORGOT_PASSWORD,
+  AUTH_CALLBACK,
+  RESET_PASSWORD,
+  PRIVACY,
+  TERMS,
+] as const;
 
 /** Las que llevan el marco de la aplicación: cabecera y barra inferior. */
 export const APP_FRAME_ROUTES = [

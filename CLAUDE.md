@@ -7,7 +7,8 @@ Guía para trabajar en este repositorio.
 BIntuitive: juego educativo bilingüe (EN por defecto / ES), touch-first (iPad → móvil → desktop).
 Next.js 15 App Router + React 19 + TypeScript + Tailwind CSS 4. Build estático y sin servidor
 propio; las **cuentas** van con Supabase Auth desde el navegador (ver "Cuentas" más abajo) y
-todo lo demás —progreso, perfil, preferencias— sigue en `localStorage`. Sin analytics. Producción en `bintuitive.aumcrsp.com` vía AWS
+el progreso se juega y se guarda en `localStorage`, con una copia en la cuenta (ver "El progreso
+viaja con la cuenta"). Sin analytics. Producción en `bintuitive.aumcrsp.com` vía AWS
 CloudFront (el workflow de deploy vive fuera del repo).
 
 **Público y destino: adultos, en las tiendas.** BIntuitive es para personas de **18 años o
@@ -16,10 +17,14 @@ tienda. **No es una aplicación infantil y no se presenta como tal**: ni el READ
 de tienda, ni la interfaz, ni este documento hablan de niños, padres o colegios. Se dice "quien
 juega" o "quien aprende". La interfaz es amable, clara y alentadora para que sea intuitiva desde
 el primer toque, al estilo de Duolingo: sesiones cortas, una tarea a la vez, respuesta inmediata,
-estrellas y escalones que se abren. Amable no quiere decir infantil. Dos cosas del código son
-anteriores a esta decisión y hay que resolverlas antes de que el modelo llegue a una base de
-datos: las claves de grado de `grade.ts` (`pre-k` a `grade-3`) y un banco de preguntas pensado en
-origen para edades tempranas (contar manzanas, nombrar colores). Cuando haya cuentas, son de
+estrellas y escalones que se abren. Amable no quiere decir infantil: **lo
+que decide es el contenido, no el juego**. Colorear o unir parejas lo hace cualquier adulto; contar
+manzanas o "es donde está tu camita" no. El 2026-12-08 se reescribieron las lecciones, las pistas,
+las frases y la portada con ese criterio, y todo contenido nuevo lo sigue: temas de la vida adulta
+(viajes, trabajo, cocina, cultura), nada de diminutivos, onomatopeyas, colegio ni personajes de
+cuento. Ese mismo día se cambiaron las láminas y el icono de Colorear.
+Queda pendiente quitar las claves de grado de `grade.ts` (`pre-k` a `grade-3`), antes de que el
+modelo llegue a una base de datos. Cuando haya cuentas, son de
 quien juega: no hay cuenta de adulto con perfiles infantiles colgando.
 
 Comandos: `npm run dev`, `npm run build` (valida tipos), `npm start`, `npm run lint`,
@@ -27,8 +32,9 @@ Comandos: `npm run dev`, `npm run build` (valida tipos), `npm start`, `npm run l
 que actualizar la aplicación no le pierde el progreso a nadie), y `npm run check:tracing`,
 `npm run check:memory` y `npm run check:coloring` (las reglas de nivel, estrellas y desbloqueo de
 esos tres juegos) y `npm run check:levels` (las mismas reglas en los que entraron después en la
-escala compartida). No hay pruebas unitarias: esos ocho comandos son la verificación, y los seis
-últimos son las únicas pruebas automáticas.
+escala compartida). No hay pruebas unitarias: esos comandos, más `npm run check:sync` (que juntar el
+progreso de dos aparatos no le quita nada a nadie), son la verificación, y los `check:` son las
+únicas pruebas automáticas.
 
 **El linter es parte de la verificación, no un extra.** `eslint.config.mjs` extiende
 `next/core-web-vitals` y `next/typescript`, e **imports y variables sin usar son error, no
@@ -59,13 +65,16 @@ dónde está cada cosa.
 - **DNS**: en **GoDaddy** (`aumcrsp.com`), no en AWS. Ahí están `bintuitive` y `beesmart`
   (CNAME a CloudFront de Amplify) y los tres de Resend (`resend._domainkey.bintuitive`,
   `send.bintuitive`, `rsend.bintuitive`). El DMARC del dominio raíz ya cubre al subdominio.
-- **Supabase**: proyecto `joczvzstbfsdhpgxeihf`, región Ohio, plan Free (se pausa tras 7 días sin
-  actividad: pasar a Pro antes de lanzar). Lo que hay aplicado en la base está en
-  `supabase/migrations/` (perfiles con permisos y disparador de 18+, y `delete_own_account`), y
+- **Supabase**: proyecto `joczvzstbfsdhpgxeihf`, región Ohio, plan Free, y **se queda en él**:
+  el dueño decidió el 2026-12-08 no pagar Pro, no volver a proponerlo salvo que se llegue a un límite. Se
+  pausa tras 7 días sin actividad, y `.github/workflows/keep-supabase-awake.yml` lo llama dos veces por
+  semana para evitarlo. No hay copias de seguridad, ni automáticas ni a mano: también lo decidió él; cuidado con lo
+  que se ejecute en esa base, porque no se puede deshacer. Lo que hay aplicado en la base está en
+  `supabase/migrations/` (perfiles con permisos y disparador de 18+, `delete_own_account`, `player_saves`, el progreso, y `plus_grants`, Plus regalado), y
   las plantillas de los correos de alta y de recuperar contraseña en `supabase/templates/` (se
   pegan a mano en el panel).
   "Email OTP Length" vale **6**, igual que `EMAIL_CODE_LENGTH`.
-- **Correo**: **Resend**, dominio `bintuitive.aumcrsp.com` verificado, remitente
+- **Correo**: **Resend**, cuenta `aumadver@gmail.com`, dominio `bintuitive.aumcrsp.com` verificado, remitente
   `no-reply@bintuitive.aumcrsp.com`, conectado a Supabase como SMTP propio.
 - **Variables locales**: `.env.local` no está en git a propósito. En un computador nuevo se
   copia `.env.example` y se rellenan la URL y la clave pública (anon/publishable) desde Supabase
@@ -85,43 +94,57 @@ dónde está cada cosa.
 - **Recordar los pendientes.** Él pidió que no se olvide nada antes de salir a las tiendas: al
   empezar trabajo de tiendas o de lanzamiento, y siempre que pregunte "¿qué sigue?", leer
   **`PENDIENTES.md`** y recordarle los 🔴 abiertos. El contacto ya está resuelto: es
-  `aumadver@gmail.com` y no hay que volver a proponer un `support@`. Ninguna versión se
+  `aumsupport@aumcrsp.com` (Google Workspace de la empresa, desde el 2026-12-13; antes era
+  `aumadver@gmail.com`, que sigue siendo la cuenta de Resend). Ninguna versión se
   envía a una tienda con 🔴 abiertos sin decírselo.
 
 **Dónde vamos (a 2026-12-06)**
 
 - Rama de trabajo: **`app/capacitor`** (la app de Android con Capacitor; ver la convención de la
-  app de tienda). Siguiente paso: **instalar Android Studio** en el computador donde se vaya a
-  seguir, `npm install`, `npm run app:sync` y `npm run app:android` para abrirla en un emulador
-  o en un teléfono por USB. iOS va después y necesita un Mac o un servicio en la nube
-  (Codemagic) para compilar.
+  app de tienda). Ya compila y está probada en el emulador; el siguiente paso es verla en un
+  teléfono real por USB. En un computador nuevo hacen falta Android Studio **y Java 21 aparte**
+  (Temurin, descomprimido en `~/.jdks`): el Java 25 que trae Android Studio es demasiado nuevo
+  para Gradle 8.14 y Capacitor 8 pide el 21. Se compila desde `android/` con `JAVA_HOME` en ese
+  Java 21, `ANDROID_HOME` en el SDK y `gradlew assembleDebug`. El emulador se abre con
+  `-gpu host`: dibujando por software la app tarda 6 segundos en cargar y parece un fallo suyo.
+  iOS va después y necesita un Mac o un servicio en la nube (Codemagic) para compilar.
 - **La primera versión de tienda sale con cuentas** (decidido el 2026-12-06). La recuperación de
   contraseña con código está publicada en la web, con su plantilla puesta en Supabase y probada
   con un correo real.
 - Plan de pruebas: canales privados de las tiendas (Pruebas internas de Google Play y
   TestFlight) para instalar la app real sin que la vea el público, y publicación escalonada.
-- Plan de ingresos, decidido: anuncios **AdMob** al terminar cada 2 o 3 partidas, y **Plus a
+- La ficha de Google Play está escrita en **`store/play/FICHA.md`**: textos, capturas y respuestas
+  de los formularios. Describe la app con anuncios y Plus encendidos; al cambiar qué hace la app o
+  qué datos usa, se cambia también ahí. Ni capturas ni textos pueden parecer infantiles: Google
+  rechaza por eso una app declarada para mayores de 18.
+- Plan de ingresos, decidido: un anuncio **AdMob** al terminar cada partida, con la oferta
+  de Plus al cerrarlo (como Duolingo; cambiado el 2026-12-06), y **Plus a
   $1,99 al mes con 7 días gratis** (RevenueCat) que quita los anuncios y abre **Puente de
-  palabras**. Privacidad y Términos se actualizan el mismo día que entren.
+  palabras**. Privacidad y Términos se actualizan el mismo día que entren. **La primera versión
+  pública sale ya con las dos cosas** (decidido el 2026-12-06): poner después el candado a un
+  juego que salió gratis sería quitárselo a quien ya lo jugaba. El orden es teléfono real,
+  Pruebas internas con la pieza de pagos dentro (Google la pide para crear la suscripción), Plus
+  y anuncios en modo de prueba, y publicar.
 
 ## Arquitectura
 
-**La raíz (`/`) es la portada pública.** Presenta BIntuitive y ofrece tres puertas: iniciar
-sesión, crear una cuenta y continuar como invitado. Las dos primeras funcionan con Supabase
-cuando el proyecto está configurado (`.env.local`); sin configurar, los formularios validan y
-dicen que las cuentas aún no están, sin fingir ningún envío. La de invitado no pide nada y por
-eso sigue siendo la grande y la primera; las dos de cuenta van debajo, agrupadas bajo "Tu
-cuenta". Con sesión abierta, la grande saluda por el nombre y las de cuenta se cambian por
-cerrar sesión. El build de tienda (`NEXT_PUBLIC_BUILD_TARGET=store`) las enseña igual, con una
-diferencia (`SHOWS_ACCOUNTS`, en `src/lib/buildTarget.ts`): si se construye sin las variables de
-Supabase no aparecen y sus rutas dan 404, porque una función que no funciona es motivo de rechazo
-en las tiendas; `build:store` avisa cuando faltan. Lo que Apple exige para enseñarlas —poder
-borrar la cuenta desde la propia aplicación— está en Perfil → Cuenta → "Borrar mi cuenta", con
-`delete_own_account` en la base.
+**Sin cuenta no se juega** (decidido por el dueño el 2026-12-08; hasta entonces había modo
+invitado). Lo aplica `AccountGate`, que envuelve la aplicación en `layout.tsx`: sin sesión solo se
+abren las pantallas de `OPEN_ROUTES` (`routes.ts`) —portada, cuenta y legales— y cualquier otra
+devuelve a la portada. Una pantalla nueva nace cerrada. Es una regla de producto, no de seguridad.
+
+**La raíz (`/`) es la portada pública.** Sin sesión ofrece crear una cuenta y, debajo, entrar con la
+que ya se tiene; con sesión saluda por el nombre y lleva a jugar. Poder borrar la cuenta desde la
+aplicación, que exigen las tiendas, está en Perfil → Cuenta → "Borrar mi cuenta", con
+`delete_own_account` en la base; al terminar se vuelve a la portada, que lo confirma.
+
+**Ojo con iOS**: la regla 5.1.1(v) de Apple pide dejar usar sin cuenta las apps que no tengan
+funciones importantes ligadas a ella. El progreso en la nube es lo que hoy la justifica; si aun así la
+rechazan, la salida es volver a abrir la entrada sin cuenta allí.
 
 **Privacidad y términos** viven en `/privacy` y `/terms`, públicas también en el build de
 tienda, con el texto en `src/data/legal.ts` (responsable: AUM Creative Specialists LLC;
-contacto único: aumadver@gmail.com). Se enlazan desde la portada, el último paso del registro
+contacto único: aumsupport@aumcrsp.com). Se enlazan desde la portada, el último paso del registro
 y Perfil, y `/privacy#delete` es la dirección que se da a Google Play para explicar cómo borrar
 la cuenta. **Dicen lo que la aplicación hace hoy**: el día que entren anuncios, suscripción o
 cualquier dato nuevo, se cambian con ese mismo commit y se mueve `LEGAL_UPDATED`.
@@ -151,7 +174,7 @@ src/app/
   siteMetadata.ts       Nombre, descripción y URL: los comparten layout y manifest
   manifest.ts           Manifest de la app instalable (Next lo sirve y lo enlaza)
   page.tsx              Portada pública (renderiza LandingClient)
-  LandingClient.tsx     Identidad, y las tres puertas: sesión, cuenta e invitado
+  LandingClient.tsx     Identidad, y crear la cuenta o entrar con ella
   signin/, signup/, forgot-password/   Cuentas: entrar, registro en cuatro pasos, recuperar
   reset-password/       Elegir contraseña nueva tras acertar el código del correo
   auth/callback/        Adonde vuelve el enlace de confirmación del alta
@@ -165,7 +188,7 @@ src/app/
   progress/, profile/
 src/components/         BrandMark, MuteButton, HexagonCard, HexagonRow, AppShell, AppMenu, GameShell,
                         AuthShell, AuthField, BirthdateField, PasswordStrength, AuthButton,
-                        AuthAlert, LanguageSwitch, ComingSoonNotice,
+                        AuthAlert, AccountGate, LanguageSwitch, ComingSoonNotice,
                         GameIntro, GameHelp, ResultActions, ResultStat, Confetti,
                         ConfirmDialog...
 src/data/
@@ -177,7 +200,7 @@ src/lib/
   gameEngine.ts         Selección de pregunta + dificultad adaptativa (categorías)
   visualGame.ts         Lógica pura de Agilidad visual
   memoryGame.ts         Banco, tablero y estadísticas de Parejas
-  tracingGame.ts        Caminos, tolerancia, estrellas y banco de Trazos
+  tracingGame.ts        Caminos, tolerancia, estrellas y banco de Pulso (antes Trazos)
   coloringGame.ts       Láminas, zonas sacadas de la imagen y colores de verdad de Colorear
   wordBridge.ts         Parejas de idiomas, frases y escalones de Puente de palabras (Plus)
   typingGame.ts         Lógica pura de Type Rush
@@ -193,10 +216,18 @@ src/lib/
   preferences.ts        useMuted / useTextSize: lectura reactiva de las preferencias
   profile.ts            Nombre, avatar y fecha de inicio de quien juega en este dispositivo
   routes.ts             Las direcciones de la aplicación, escritas una sola vez
+  backGesture.ts        useBackHandler y nextTrail: el gesto Atrás de Android en la app de tienda
   authForm.ts           Validación de los formularios de cuenta: nombre, edad (18+), contraseña
   supabase.ts           El cliente de Supabase, o null si no hay proyecto configurado
+  cloudSave.ts          Qué viaja con la cuenta y cómo se juntan dos copias, sin red
+  cloudSync.ts          Cuándo se lee y se sube: useCloudSave, flushSave, useRemoteVersion
+  saveMeta.ts           De quién es lo guardado aquí, cuándo cambió, y los avisos de cambio
+  sessionStore.ts       Dónde va la sesión en la app de tienda, fuera de la copia de seguridad
   account.ts            useAccount, signUp, signIn, signOut, contraseña: la cuenta entera
-  buildTarget.ts        IS_STORE_BUILD y SHOWS_ACCOUNTS: qué cambia en el build de tienda
+  buildTarget.ts        IS_STORE_BUILD, SHOWS_PLUS y SHOWS_ADS: el build de tienda
+  ads.ts                startAds, prepareAd, isAdReady, showAd: los anuncios enteros
+  plus.ts               usePlus, getPlusOffer, buyPlus, restorePlus: BIntuitive Plus entero
+  plusGrant.ts          Plus regalado a una cuenta (`plus_grants`), para quien revisa la app
   storage.ts, sounds.ts, speech.ts, language.ts
 ```
 
@@ -220,35 +251,25 @@ src/lib/
   suelta a propósito: el `<title>` lo renderiza Next **dentro del `<body>`**, no en el head, y lo
   vuelve a aplicar en cualquier re-render —abrir el menú de ajustes bastaba para devolver la
   pestaña al inglés—. No sustituirlo por un `document.title =` a secas.
-- **Una opción nunca lleva escrita su respuesta**: por eso `QuestionOption.label` es opcional.
-  Un "4" debajo de cuatro manzanas convierte "¿cuál grupo tiene más?" en leer cifras, y un
-  "Verde" debajo del círculo verde convierte "toca el círculo verde" en leer palabras: en los
-  dos casos la etiqueta se omite y el dibujo es toda la opción. Donde el nombre **no** es la
-  respuesta sí se escribe, porque entonces enseña vocabulario ("Manzana" cuando se pregunta el
-  color, "Casa" cuando se pregunta dónde duermes). Si la opción no trae ni `imageSrc` ni
-  `emoji`, la etiqueta es lo único que hay que pintar —el numeral— y es obligatoria.
-  `validate:content` comprueba las tres cosas, y también que el inglés no ponga etiqueta donde
-  el español no la pone: sería regalarle la respuesta a quien juega en inglés.
-- **Los dibujos de las preguntas son propios**, en `public/art/<categoría>/`, y se enlazan con
-  `QuestionOption.imageSrc`, que lleva el **nombre de archivo con su extensión** porque no
-  todos son del mismo tipo. El emoji se quedó donde sirve —los números, porque contar manzanas
-  no depende del tono— y se fue de donde no: **Colores**, porque cada sistema dibuja sus emoji y
-  una lección que enseña colores no puede dejar el color en manos de la fuente del teléfono
-  (🌼 es amarillo en iOS y blancuzco en otros, y se llamaba "margarita blanca"); y **Lugares**,
-  porque no hay emoji de granja ni de selva y se usaban 🚜 y 🌳, así que a "dónde viven las
-  vacas y las gallinas" se respondía con un tractor. Dentro de una pregunta no se mezclan
-  dibujo y emoji: se ven como dos juegos distintos.
-- **Dos tipos de dibujo, y la razón no es estética**. Lo único que sigue siendo **SVG**
-  escrito a mano son las treinta figuras geométricas de Colores —círculo, cuadrado y corazón
-  en diez colores—: son primitivas, pesan nada, y el vector es lo que garantiza que el rojo
-  que se enseña sea exactamente el rojo que se pregunta; una imagen daría un rojo aproximado
-  y distinto en cada una. Todo lo demás —los catorce objetos de Colores y los once lugares—
-  son **PNG de 384 px**, ilustraciones generadas, porque un flamenco o una escuela escritos
-  con coordenadas a mano no parecen un flamenco ni una escuela; los primeros intentos
-  parecían cualquier otra cosa. Al sustituir uno: mantener el nombre de archivo, fondo
-  transparente, recortar el margen y reescalar a 384 px con el dibujo ocupando el 92% del
-  lado largo —si no, los objetos altos y estrechos (el flamenco, la zanahoria) se ven mucho
-  más pequeños que los redondos puestos al lado—.
+- **Las tres lecciones son Viajes, Cálculo mental y Tonos**, y Trazos se llama **Pulso** (Steady
+  Hand). Por dentro conservan sus ids y direcciones de siempre (`lugares`, `numeros`, `colores`,
+  `tracing`; `?hexagon=places`, `numbers`, `colors`): con ellos está guardado el progreso y hay
+  enlaces vivos. No renombrarlos.
+- **Una opción nunca lleva escrita su respuesta**: por eso `QuestionOption.label` es opcional. Un
+  "Turquesa" debajo del turquesa convierte "¿cuál es turquesa?" en leer palabras, así que se omite.
+  Donde el nombre **no** es la respuesta sí se escribe ("Desierto", cuando se pregunta por el
+  Sahara). Sin `imageSrc`, la etiqueta es la respuesta —una cifra, un país— y es obligatoria. Las
+  cifras, precios y horas no se traducen. `validate:content` lo comprueba, y también que el inglés no
+  ponga etiqueta donde el español no la pone.
+- **Una pregunta lleva tres opciones en el nivel 1 y cuatro en el 2 y el 3**, nunca dos: se dan dos
+  intentos y acertar estaría garantizado. Lo que sube con el nivel es lo que hay que saber. Los datos
+  de Viajes se comprueban antes de escribirlos, y se evitan los que cambian o se discuten.
+- **Los dibujos de las preguntas son propios**, en `public/art/`: cada sistema dibuja sus emoji, y una
+  lección de tonos no puede dejar el color en manos de la fuente del teléfono. Los **colores** son SVG
+  escritos a mano, para que el tono que se pregunta sea exactamente el que se ve; los **cinco
+  paisajes** son PNG de 384 px con fondo transparente y el dibujo al 92% del lado largo. Los paisajes
+  son las respuestas falsas unos de otros, así que uno nuevo se revisa en pareja con los demás. Dos
+  tonos de la misma pregunta tienen que distinguirse sin duda: nunca coral junto a salmón.
 - **Las fichas del panal tienen su propio dibujo**, en `public/art/hexagons/`, y es un estilo
   distinto a propósito: iconos planos, no ilustraciones pintadas. Una ficha es un icono que se
   reconoce de lejos y a 60 px; una opción de pregunta es un objeto que hay que mirar. Derivan
@@ -270,32 +291,22 @@ src/lib/
   rayas y vitrina, casa de una planta con tejado rojo, granja con granero y vaca; selva
   espesa frente a parque con columpios; desierto sin una gota de agua frente a playa. Un
   lugar nuevo se revisa **en pareja con sus distractores**, no suelto.
-- **Colorear crece cambiando de mecánica, no de tamaño**: los escalones 1 y 2 dicen en voz
-  alta qué zona pintar y de qué color, y van zona por zona, así que no piden leer ni cifras ni
-  palabras; del 3 al 5 cada zona lleva un número, la paleta dice qué color es cada
-  número y se pinta en el orden que se quiera. Es un solo juego con dos formas de pedir lo
-  mismo, y es lo que hace que los cinco escalones sean cinco cosas distintas.
-- **En Colorear se piden los colores de la realidad.** Cada zona declara en `colors` los
-  que puede llevar —las hojas, verdes; el tronco, café; el mar, azul; el arcoíris, en su
-  orden— y al empezar cada ronda se elige entre ellos, prefiriendo uno que no lleve
-  todavía ninguna otra zona y, si no queda, evitando el de la zona anterior salvo que la
-  realidad lo pida (el tallo y la hoja). "Pinta las hojas de amarillo" no enseña nada: el
-  color se aprende junto con lo que lleva ese color. Lo que puede ser de cualquier color
-  —una pared, una vela, un pez— sigue variando, y por eso doce láminas bastan. Lo que en
-  la realidad va igual es **una sola zona con varios pedazos** (las alas de arriba de la
-  mariposa, las ventanas de la casa, las ruedas, las torres del castillo): pedirlas de dos
-  colores no es ninguna mariposa. Las nubes del arcoíris no son zona y se quedan blancas,
-  que es lo que son; la paleta no tiene blanco ni negro a propósito. Al escribir una zona
-  hay que mirar la de al lado: la pared que rodea unas ventanas azules no lleva azul. El
-  escalón no elige colores sino cuántas fichas hay (`paletteSize`): si la lámina usa menos,
-  se completan con colores que no pinta nadie, y nunca pasan de seis
-  (`COLORING_MAX_SWATCHES`), que son las que caben en una fila de 375 px.
-  Las zonas cuyo color **no es cuestión de gusto** están escritas en `COHERENT_COLORS`, en
-  `check:coloring`: las hojas verdes, el mar azul, las ventanas azules, la vía y el cuerpo de
-  la mariposa café, el arcoíris en su orden. Ahí entra lo que la realidad decide, no lo que
-  elige quien juega; una pared o el cuerpo de un cohete **no** van en esa tabla, porque ahí
-  elegir es justo lo que se practica. Si una zona de esas se renombra, la comprobación falla
-  en vez de dejar de mirar en silencio.
+- **Colorear es pintar por números, en los cinco escalones.** Cada espacio lleva un número, la
+  paleta dice qué color es cada uno y se pinta en el orden que se quiera. Lo que crece es el
+  dibujo: de unos 25 espacios en el 1 a unos 60 en el 5, y `check:coloring` comprueba que ninguno
+  se salte el orden. Hubo un modo hablado ("pinta las hojas de verde") y se quitó: era de
+  preescolar.
+- **Una zona es un color; un espacio es lo que se pinta.** La lámina agrupa en zonas lo que va del
+  mismo color —las hojas, el cielo, el puente—, seis como mucho (`COLORING_MAX_SWATCHES`, las fichas
+  que caben en 375 px). `coloringSpaces` las parte en espacios, uno por punto de `labelAt`, y cada
+  uno se termina por su cuenta: así su número desaparece al pintarlo. Cada zona declara en `colors`
+  los que tienen sentido para ella y al empezar se elige uno que no lleve ninguna otra; las listas
+  tienen que dejar siempre uno libre. Los que no son cuestión de gusto (hojas verdes, mar azul, luna
+  amarilla) están en `COHERENT_COLORS`, en `check:coloring`.
+- **El dedo no tiene que apuntar fino.** Hay espacios de diez píxeles de ancho en un teléfono, así
+  que al empezar un trazo `coloringSpaceNear` busca el espacio del color elegido que haya al alcance
+  (`COLORING_TOUCH_SLACK`): tocar la línea o el de al lado no cuenta como error. En los espacios
+  estrechos el punto lleva `small` y su número va más pequeño.
 - **En Colorear se pinta arrastrando, con el grosor que se elija.** Un toque que
   rellenaba la zona entera convertía colorear en señalar, que es lo que ya hacen las
   lecciones de preguntas: ahora la mano trabaja, como en Trazos pero sin la exigencia de
@@ -327,9 +338,10 @@ src/lib/
   pegadas al contorno**. Hubo una versión que en vez de mirar la tinta apartaba la siembra una
   distancia fija del borde (`COLORING_SAMPLE_MARGIN`, 1,2): esa franja sin medir era justo la
   que se quedaba blanca —unos 5 px— al darse la zona por hecha, que es el mismo fallo que el
-  relleno automático tapaba. El paso (`COLORING_SAMPLE_STEP`) es otra cosa: decide **qué hueco
-  se cuela** entre dos puntos, y por eso es 1 y no 2; con 2 se colaba una franja de unos 7 px.
-  Más fino que la celda de `COLORING_GRID` no mediría pintura sino la escalera del borde.
+  relleno automático tapaba. El paso (`COLORING_SAMPLE_STEP`) decide **qué hueco se cuela** entre
+  dos puntos, y por eso es una celda de `COLORING_GRID`: con 1 quedaban rayas blancas en los espacios
+  estrechos. Y **el primer toque se dibuja como un punto**: un trazo de longitud cero no se pinta, y un
+  espacio pequeño se daba por hecho quedándose en blanco.
   El umbral sigue viviendo por nivel en `COLORING_LEVELS`, aunque hoy valga lo mismo en los
   cinco, para que ablandar los de abajo sea cambiar un número. Lo que sí cambia al subir es
   que del 4 en adelante no hay pincel grueso, que con dos pasadas tapaba casi cualquier zona.
@@ -351,28 +363,20 @@ src/lib/
   activar una zona con el teclado la pinta entera y el juego sigue siendo jugable con lector
   de pantalla. La zona enfocable se marca con un velo de relleno y no con contorno: es una
   pila de franjas de la rejilla, y su contorno dibujaría cada franja.
-- **Las láminas de Colorear son páginas de colorear, y las zonas salen de la imagen.** Son
-  PNG en `public/art/coloring/` con el `id` de la lámina por nombre: tinta negra sobre
-  transparente, cuadrados, a 1024 px y recortados con un 4 % de margen. Antes eran caminos
-  SVG escritos a mano y un árbol era un óvalo sobre un rectángulo. Al cargar cada lámina el
-  cliente lee la tinta en una rejilla de 256 (`COLORING_GRID`) y `coloringRegionCells` hace
-  el resto, sin DOM: cada zona es el espacio cerrado que contiene alguno de sus puntos
-  `labelAt`, crece dos celdas bajo la línea para que no quede un hilo blanco, y lo que no
-  contiene ningún punto es fondo. Los mismos puntos son donde se pinta el número, uno por
-  pedazo, y van en el punto más hondo de cada uno, no en el centro de su caja: en una banda
-  del arcoíris el centro cae en el hueco del arco. Si un punto cae en la línea o dos zonas
-  comparten espacio —una línea con un hueco—, el juego lo avisa en la consola. **Al
-  encargar una lámina** hay que pedir contornos cerrados, una línea donde se tocan dos
-  partes ("la prueba del bote de pintura") y nada de detalles interiores, porque cada
-  espacio cerrado es una zona; y revisarla con sus puntos antes de subirla. `validate:content`
-  comprueba que la imagen exista, que haya puntos y que estén dentro del lienzo, pero no
-  puede leer la imagen.
-- **Los colores que se enseñan no son los de la marca**: la paleta de la interfaz es pastel
-  (`sky` es un celeste, `coral` un salmón) y sirve para la interfaz. Los dibujos de la
-  categoría Colores usan colores plenos y canónicos, que viven en los propios SVG. Enseñar
-  "azul" con `sky` y preguntarlo con el azul fuerte son dos azules distintos para quien está
-  aprendiendo cuál es cuál; por eso el ejemplo de la introducción enseña el mismo archivo que
-  la lección en vez de un cuadro con una clase de Tailwind.
+- **Las láminas de Colorear son para adultos, con aire de vitral, y los espacios salen de la
+  imagen.** Son PNG en `public/art/coloring/` con el `id` por nombre: tinta oscura sobre transparente,
+  cuadrados, a 1024 px y con un 4 % de margen. Al cargar cada una, el cliente lee la tinta en una
+  rejilla de 256 (`COLORING_GRID`) y `coloringRegionCells` hace el resto, sin DOM: cada espacio es el
+  hueco cerrado que contiene su punto de `labelAt`, crece dos celdas bajo la línea para que no quede un
+  hilo blanco, y lo que no contiene ningún punto es fondo. El punto va en el sitio más lejos de las
+  líneas. Si cae en la línea o dos espacios comparten hueco, el juego lo avisa en la consola.
+  **Al encargar una lámina** hay que pedir líneas de grosor uniforme, todo cerrado (un marco lo
+  resuelve), ningún relleno negro y espacios grandes; con más de 65 espacios ya no se pinta en un
+  teléfono. Los puntos no se escriben a mano: se sacan de la imagen buscando los huecos, y se revisa
+  una muestra pintada antes de subirla. Las de hoy se generaron con ChatGPT el 2026-12-08.
+- **Los colores que se enseñan no son los de la marca**: la paleta de la interfaz es pastel (`sky` es
+  un celeste, `coral` un salmón) y sirve para la interfaz. Los de Tonos viven en sus propios SVG, y por
+  eso el ejemplo de la introducción enseña el mismo archivo que la lección.
 - **Lógica pura separada de la UI**: constantes, generación de rondas y cálculo de stats van en
   `src/lib/<juego>.ts`; el componente cliente solo orquesta fases y render.
 - **Máquina de fases**: los juegos usan `type Phase = "intro" | "playing" | "results"`
@@ -381,7 +385,7 @@ src/lib/
   pulsar Comenzar, no al montar.
 - **Instalable**: `manifest.ts` arranca en `/`, la portada, igual que el dominio. Es una
   decisión de producto tomada a propósito: la aplicación instalada enseña también la
-  presentación y las puertas de cuenta, al precio de un toque más en "Continuar como invitado"
+  presentación y las puertas de cuenta, al precio de un toque más en "Continuar"
   cada vez. Por lo mismo **no** hay detección de `display-mode: standalone` que salte sola a
   Explore; añadirla desharía la decisión. La raíz se sirve con un 200, así que el icono abre
   sin redirects, y `id` coincide con ella: cambiarlo haría que el navegador la tomara por otra
@@ -467,8 +471,8 @@ src/lib/
     (`targetLanguage`), así que sirve a los dos públicos sin un ajuste más. Una ficha que no toca
     se rechaza al momento, por eso **cada frase del banco admite un solo orden** y va sin
     puntuación ni mayúscula inicial —la pone la pantalla—; `validate:content` lo comprueba. Es
-    el juego de **BIntuitive Plus** (`plus: true` en `categories.ts`), pero hoy lo juega todo el
-    mundo: sin pagos en las tiendas no hay forma de comprar Plus, y el candado llega con ellos.
+    el juego de **BIntuitive Plus** (`plus: true` en `categories.ts`): lleva candado donde Plus se
+    vende y lo juega todo el mundo donde no (ver la convención de Plus).
     La voz dice la palabra en el idioma que se practica: `AudioButton` acepta `speechLanguage`
     y `useSpeakAfterSound` recibe ese idioma, no el de la interfaz.
 
@@ -551,10 +555,10 @@ src/lib/
   ruido, porque el menú está en todas las pantallas. La verdad sigue en `localStorage`:
   `storage.ts` avisa a quien se suscriba y `useMuted` / `useTextSize` leen con
   `useSyncExternalStore`, así que no hay un segundo estado que pueda desincronizarse.
-- **Perfil es identidad local; la cuenta va aparte**: `src/lib/profile.ts` guarda nombre, avatar
-  y fecha de inicio en su propia clave (`bintuitive-profile`), exista cuenta o no. La tarjeta de
+- **El perfil no es la cuenta, pero viaja con ella**: `src/lib/profile.ts` guarda nombre, avatar
+  y fecha de inicio en su propia clave (`bintuitive-profile`). La tarjeta de
   "Cuenta" de `Profile` es la única que sabe de la sesión: con qué correo se ha entrado y
-  cerrar sesión, o las dos puertas de cuenta para quien juega como invitado. El avatar se guarda por `id`, no por emoji: el dibujo puede cambiar y quien eligió
+  cerrar sesión o borrarla. El avatar se guarda por `id`, no por emoji: el dibujo puede cambiar y quien eligió
   zorro debe seguir teniendo zorro. `Profile` solo enseña estrellas y lecciones —las dos
   métricas globales— y enlaza a `/progress` para el detalle, en vez de copiarlo.
 - **Tamaño de texto**: escala los tokens `--text-*` de Tailwind desde `[data-text-size]` en
@@ -567,7 +571,45 @@ src/lib/
   animación, estado o UI, ni otro SDK de Supabase (`@supabase/ssr` sobra: no hay servidor).
   **Capacitor** (`@capacitor/core`, `@capacitor/android` y `@capacitor/cli`, fijados a 8.6.0)
   entró el 2026-11-22 para la app de tienda; cada plugin nativo que se añada después es una
-  dependencia más y se decide como tal.
+  dependencia más y se decide como tal. La primera es `@revenuecat/purchases-capacitor` (15.1.0,
+  fijada), que entró el 2026-12-06 para cobrar Plus, y la segunda `@capacitor-community/admob`
+  (8.5.1: la 9 pide Capacitor 9), el mismo día para los anuncios. Esta deja abiertas las versiones
+  de dos librerías de Android, que están fijadas en `android/variables.gradle`.
+- **BIntuitive Plus lo cobra la tienda y lo cuenta RevenueCat.** Todo pasa por `src/lib/plus.ts`;
+  nada más importa su paquete. Reglas:
+  - **Solo existe donde se puede comprar** (`SHOWS_PLUS`): la app de tienda construida con
+    `NEXT_PUBLIC_REVENUECAT_ANDROID_KEY` (la pública, `goog_`; nunca la `sk_`). En la web y sin la
+    clave no hay `/plus`, ni tarjeta en Perfil, ni candados.
+  - **El precio y los días gratis los dice la tienda**, nunca un texto: cambian con el país y quien
+    ya gastó su prueba no tiene otra. En el panel de RevenueCat el derecho se llama `plus` y la
+    oferta actual lleva un paquete **mensual**; con otros nombres la app no los encuentra.
+  - **No se guarda quién pagó**: RevenueCat recuerda la última respuesta y funciona sin conexión.
+    Tampoco se le dice quién es la persona, así que Plus va con la cuenta de Google Play y no con
+    la de BIntuitive; borrar la cuenta no cancela la suscripción y el diálogo lo avisa.
+  - **Plus regalado**: una cuenta de BIntuitive que esté en `plus_grants` tiene Plus sin pagar
+    (`plusGrant.ts`). Es para quien revisa la app en la tienda, que no compra suscripciones: la
+    cuenta de revisión de Google es `aumdevel+google@gmail.com`. Las filas solo se añaden a mano en
+    Supabase; la aplicación lee la suya y nada más.
+  - Un juego de Plus lleva `plus: true` en `categories.ts` **y** su ruta dentro de `<PlusGate>`:
+    lo primero pinta el candado y lo segundo es lo que cierra.
+  - **No activarlo sin los anuncios**: la pantalla promete "sin anuncios". `legal.ts` ya cuenta las dos
+    cosas desde el 2026-12-08, y dice que solo pasan en la app de Android.
+- **Los anuncios salen entre partidas y nunca con Plus.** Todo pasa por `src/lib/ads.ts`. Reglas:
+  - **Solo existen en la app de tienda con `NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL`** (`SHOWS_ADS`).
+    El identificador de la app (el de la virgulilla) va aparte, en `strings.xml`, y ya es el de
+    BIntuitive; `build:store` no deja construir si los dos son de cuentas distintas, salvo con el
+    bloque de prueba de Google, que funciona con cualquier app. Los dos bloques, el de prueba y el
+    de verdad, están en `.env.example`.
+  - **Salen en `ResultActions`**, donde terminan todas las partidas: uno por partida terminada y,
+    al cerrarlo, la oferta de Plus (`PlusAfterAd`), que se rechaza con un toque. Lo decidió el dueño
+    del proyecto; no volver a espaciarlos por cuenta propia. Salen **al pulsar** uno de los dos
+    botones, no solos sobre los resultados: un toque sin querer en un anuncio es motivo para que
+    AdMob cierre la cuenta. Abandonar una partida no cuenta.
+  - **Nadie espera por un anuncio**: se carga de antemano y, si no está listo, se sigue jugando.
+  - **El consentimiento va antes de pedir el primero** y lo gestiona Google, al llegar al panal
+    (`AdsStarter`). Donde se preguntó, Perfil ofrece cambiarlo. A quien tiene Plus no se le pregunta.
+  - **Nunca pulsar anuncios de verdad para probar**: se prueba con el bloque de prueba de Google, que
+    está en `.env.example`.
 - **La app de tienda es el build de tienda dentro de Capacitor**, en el mismo repositorio.
   `npm run build:store` (`scripts/buildStore.cjs`) pone `NEXT_PUBLIC_BUILD_TARGET=store`, y con
   esa variable `next.config.ts` exporta estático a `out/`: `output: "export"`, una carpeta por
@@ -582,16 +624,57 @@ src/lib/
   `manifest.ts`. Y por `trailingSlash`, allí `usePathname()` devuelve `/explore/`: toda
   comparación con una dirección de `routes.ts` pasa por `normalizePath`. Sin eso la app de tienda
   salía sin cabecera ni barra inferior, y en la web no se notaba.
+- **Lo que se sube a Google Play va firmado con una clave que no está en el repositorio.** Vive en
+  `~/.bintuitive` (`upload-key.jks` y `signing.properties`, con la contraseña) y la crea una sola vez
+  quien la guarda, con `node scripts/createUploadKey.cjs`. Nunca leer, enseñar ni copiar esos dos
+  archivos. En un computador nuevo se copian a mano; sin ellos todo compila, pero la versión de
+  publicación sale sin firmar y Google la rechaza. El archivo que se sube sale de `npm run app:sync`
+  y `gradlew bundleRelease` (desde `android/`), en `android/app/build/outputs/bundle/release/`.
+  **Cada subida necesita un `versionCode` mayor** que la anterior, en `android/app/build.gradle`.
+- **El gesto Atrás de Android lo contesta la página** (`backGesture.ts`, `BackGesture` y
+  `MainActivity.java`; sin plugin). Primero lo que esté abierto encima, que se apunta con
+  `useBackHandler`: los paneles con `useFocusTrap` ya lo traen, una partida pregunta si se quiere
+  salir y el registro vuelve al paso anterior. **Algo nuevo que se abra encima de una pantalla
+  tiene que apuntarse**, o Atrás se llevará la pantalla entera. Si no hay nada abierto se vuelve a
+  la pantalla anterior con `nextTrail`, que no es el historial del navegador: salir de un juego
+  navega al panal, y con el historial Atrás volvería a entrar en él. Desde la portada, la app
+  pasa a segundo plano.
+- **En la app de tienda el hueco de las barras del sistema lo deja Capacitor**, fuera de la página:
+  por eso ese build usa `viewport-fit=auto` y la web `cover`. Con `cover`, las pantallas sin
+  `AppShell` quedaban debajo de la hora y la batería. Los iconos de esas barras van siempre en
+  oscuro (`SystemBars.style`), porque la aplicación es clara también en modo noche.
 - **Cuentas con Supabase, desde el navegador**. Todo pasa por `src/lib/account.ts`; nada más
   importa el cliente para la cuenta, así que añadir Google es una función más ahí. Reglas:
-  - **Sin las dos variables la aplicación funciona entera como invitado.**
+  - **Sin las dos variables no hay cuentas y la puerta queda abierta**, solo para poder desarrollar:
+    `build:store` se niega a construir sin ellas, y en Amplify están puestas.
     `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (plantilla en `.env.example`) son
     públicas por diseño —lo que protege los datos es RLS—; la `service_role` no entra nunca en
-    la aplicación. `IS_SUPABASE_CONFIGURED` decide si los formularios envían o dicen que las
-    cuentas aún no están. Un build sin ellas (Vercel, la tienda) no se rompe.
+    la aplicación.
+  - **Sin conexión manda la sesión guardada** (`readStoredSession`). El token dura una hora, y sin red
+    el cliente de Supabase contesta "no hay sesión" aunque siga guardada: dejaría fuera a quien abre
+    la app en un avión. Si el servidor la rechaza de verdad, el cliente la borra y entonces sí se sale.
+    Por lo mismo, cerrar sesión (`closeSession`) la olvida en el dispositivo aunque el servidor no
+    conteste. Cualquier cambio aquí se prueba en modo avión con el token caducado.
   - **La sesión vive en `bintuitive-auth`**, clave propia: `clearProgress()` no la toca y
-    cerrar sesión no borra progreso, perfil ni preferencias. El progreso **todavía no viaja con
-    la cuenta**; ninguna pantalla debe prometer lo contrario.
+    cerrar sesión no borra progreso, perfil ni preferencias.
+  - **El progreso viaja con la cuenta.** Los juegos guardan en el dispositivo como siempre y no saben
+    nada de la nube: `storage.ts`, `profile.ts` y `favorites.ts` avisan por `saveMeta.ts`, y
+    `cloudSync.ts` lee la fila de `player_saves`, la junta y la sube. `cloudSave.ts` es quien junta, sin
+    red, y sus reglas son: **juntar nunca quita** (gana el nivel más alto y la mejor marca, así que da
+    igual el orden y repetirlo), una marca que va con su escalón se junta con él (`PAIRED_BEST`), y lo
+    único que sí quita es borrar el progreso a propósito, que lleva fecha (`resetAt`) para que no
+    vuelva desde otro aparato. Las preferencias y las palabras recientes son de cada aparato y no suben.
+    Lo guardado tiene dueño (`claimDevice`): si entra otra cuenta, lo de la anterior se aparta y vuelve
+    con ella. Nunca se espera por la nube para jugar, salvo unos segundos la primera vez que una cuenta
+    entra en un aparato. **Algo nuevo que deba viajar** se añade a `CloudSave`, a `mergeSaves` y a
+    `check:sync`, y se cuenta en Privacidad. Una app antigua conserva los juegos que no conoce
+    (`toUpload`) y no toca una copia con `version` mayor: subir `CLOUD_SAVE_VERSION` deja sin
+    sincronizar a quien no actualice, así que solo si cambia la forma.
+  - **En la app de tienda la sesión va en IndexedDB y no en `localStorage`** (`sessionStore.ts`),
+    para que la copia de seguridad de Android guarde el progreso sin las llaves de la cuenta:
+    copia archivos enteros y `localStorage` es uno solo. Las reglas (`res/xml/backup_rules.xml` y
+    `data_extraction_rules.xml`) incluyen **solo** `localStorage`. Nada secreto se guarda ahí, y lo
+    que deba sobrevivir a un cambio de teléfono, sí.
   - **Solo mayores de 18, dos veces.** `validateBirthdate` lo para en la pantalla; el disparador
     de `supabase/migrations/` lo vuelve a comprobar al crear la fila de `profiles`, porque la
     API de Supabase se puede llamar sin pasar por la pantalla. Un alta por Google no traerá
@@ -765,7 +848,8 @@ y la carpeta `~/.impeccable`.
   cancelar, `destructive`), con Escape y devolución del foco. `ExitDialog` es una capa fina
   sobre él, con una tabla de textos por `variant` (`lesson` y `game`) y un único destino, el
   panal. No crear un modal nuevo para la siguiente confirmación.
-- **Borrar progreso**: `clearProgress()` quita solo `bintuitive-progress`. Nunca
+- **Borrar progreso**: `clearProgress()` quita solo `bintuitive-progress` y apunta la fecha, con lo que
+  se borra también en la cuenta y en los demás aparatos. Nunca
   `localStorage.clear()`: las preferencias, el perfil, los favoritos y la vista de Explore viven
   en sus propias claves y no se tocan. Quien borra su progreso no pide cambiar de idioma, ni
   dejar de llamarse como se llama, ni perder los juegos que tenía a mano.

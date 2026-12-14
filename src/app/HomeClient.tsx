@@ -4,12 +4,13 @@ import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import HexagonCard from "@/components/HexagonCard";
 import HexagonRow from "@/components/HexagonRow";
-import { hexagons } from "@/data/categories";
+import { hexagons, type Hexagon } from "@/data/categories";
 import { honeycombLayout, HONEYCOMB_BREAKPOINTS } from "@/lib/honeycomb";
 import { useDocumentTitle } from "@/lib/documentTitle";
 import { useExploreView, setExploreView } from "@/lib/exploreView";
 import { useFavorites } from "@/lib/favorites";
 import { useLanguage } from "@/lib/i18n";
+import { usePlus } from "@/lib/plus";
 import { playTapSound } from "@/lib/sounds";
 
 /*
@@ -60,6 +61,11 @@ export default function HomeClient() {
 
   const view = useExploreView();
   const favorites = useFavorites();
+  // Solo con la respuesta en la mano: mientras carga no se enseña un candado
+  // que a quien ya paga le desaparecería delante.
+  const plusClosed = usePlus().status === "free";
+  const isLocked = (hexagon: Hexagon) =>
+    plusClosed && "plus" in hexagon && Boolean(hexagon.plus);
   /*
    * El filtro **no** se recuerda, al contrario que la vista. Volver a abrir la
    * aplicación y encontrarse solo tres fichas, sin saber por qué, es la mejor
@@ -165,6 +171,7 @@ export default function HomeClient() {
               hexagon={hexagon}
               language={language}
               favorite={favorites.includes(hexagon.id)}
+              locked={isLocked(hexagon)}
               style={cellStyleFor(layouts, index)}
             />
           ))}
@@ -180,6 +187,7 @@ export default function HomeClient() {
               hexagon={hexagon}
               language={language}
               favorite={favorites.includes(hexagon.id)}
+              locked={isLocked(hexagon)}
             />
           ))}
         </ul>

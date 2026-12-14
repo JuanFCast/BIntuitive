@@ -19,6 +19,13 @@ const config: CapacitorConfig = {
   // El crema de la aplicación detrás de todo, para que al abrir no se vea un
   // fogonazo blanco antes de que cargue la primera pantalla.
   backgroundColor: "#f5f4ee",
+  plugins: {
+    SystemBars: {
+      // Hora y batería en oscuro siempre: la aplicación es clara también cuando
+      // el teléfono está en modo noche, y en blanco no se leerían sobre el crema.
+      style: "LIGHT",
+    },
+  },
 };
 
 export default config;

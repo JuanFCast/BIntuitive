@@ -635,7 +635,7 @@ function TracingExample() {
       aria-label={t("tracingExampleAria")}
     >
       <span className="text-2xl" aria-hidden="true">
-        🐕
+        🔑
       </span>
       <svg viewBox="0 0 60 12" className="h-6 w-28" aria-hidden="true">
         <line
@@ -661,7 +661,7 @@ function TracingExample() {
         />
       </svg>
       <span className="text-2xl" aria-hidden="true">
-        🐶
+        🚪
       </span>
     </div>
   );

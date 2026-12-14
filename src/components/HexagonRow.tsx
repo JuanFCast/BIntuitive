@@ -7,11 +7,14 @@ import { toggleFavorite } from "@/lib/favorites";
 import { useLanguage } from "@/lib/i18n";
 import type { Language } from "@/lib/language";
 import { playTapSound } from "@/lib/sounds";
+import LockIcon from "./LockIcon";
 
 type HexagonRowProps = {
   hexagon: Hexagon;
   language: Language;
   favorite: boolean;
+  /** Es de Plus y quien juega no lo tiene: la fila abre la oferta. */
+  locked?: boolean;
 };
 
 /**
@@ -35,6 +38,7 @@ export default function HexagonRow({
   hexagon,
   language,
   favorite,
+  locked = false,
 }: HexagonRowProps) {
   const { t } = useLanguage();
   const localized = localizeHexagon(hexagon, language);
@@ -59,6 +63,12 @@ export default function HexagonRow({
         <span className="min-w-0 flex-1">
           <span className="block break-words text-base font-extrabold leading-snug text-ink sm:text-lg">
             {localized.name}
+            {locked && (
+              <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-sun px-2 text-sm text-black">
+                <LockIcon className="h-3 w-3" />
+                Plus
+              </span>
+            )}
           </span>
           <span className="mt-0.5 block break-words text-sm font-semibold leading-snug text-ink/60">
             {localized.description}

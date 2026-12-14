@@ -96,10 +96,10 @@ export const MEMORY_SYMBOLS: MemorySymbol[] = [
   { id: "tree", emoji: "🌳", label: { en: "Tree", es: "Árbol" } },
   { id: "car", emoji: "🚗", label: { en: "Car", es: "Carro" } },
   { id: "rocket", emoji: "🚀", label: { en: "Rocket", es: "Cohete" } },
-  { id: "ball", emoji: "⚽", label: { en: "Ball", es: "Balón" } },
-  { id: "balloon", emoji: "🎈", label: { en: "Balloon", es: "Globo" } },
+  { id: "camera", emoji: "📷", label: { en: "Camera", es: "Cámara" } },
+  { id: "coffee", emoji: "☕", label: { en: "Coffee", es: "Café" } },
   { id: "gift", emoji: "🎁", label: { en: "Gift", es: "Regalo" } },
-  { id: "drum", emoji: "🥁", label: { en: "Drum", es: "Tambor" } },
+  { id: "guitar", emoji: "🎸", label: { en: "Guitar", es: "Guitarra" } },
   { id: "umbrella", emoji: "☂️", label: { en: "Umbrella", es: "Paraguas" } },
 ];
 

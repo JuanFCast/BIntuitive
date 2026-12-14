@@ -11,17 +11,55 @@
  * proyecto de Android con Capacitor.
  */
 const { spawnSync } = require("child_process");
+const { readFileSync } = require("fs");
 const { loadEnvConfig } = require("@next/env");
 
 // Las mismas variables que va a leer Next (`.env.local` incluido). Sin las dos
-// de Supabase el build sale bien pero sin cuentas, y eso no se nota hasta
-// abrir la app: `.env.local` no viaja con git y en un computador nuevo falta.
+// de Supabase no hay cuentas y la app se abriría sin pedir ninguna, que es justo
+// lo que no puede salir publicado: `.env.local` no viaja con git.
 loadEnvConfig(process.cwd());
 if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-  console.warn(
-    "\nFaltan NEXT_PUBLIC_SUPABASE_URL o NEXT_PUBLIC_SUPABASE_ANON_KEY:" +
-      "\nesta app de tienda saldrá SIN cuentas, solo como invitado (ver .env.example).\n",
+  console.error(
+    "\nFaltan NEXT_PUBLIC_SUPABASE_URL o NEXT_PUBLIC_SUPABASE_ANON_KEY." +
+      "\nLa cuenta es obligatoria y sin ellas no hay cuentas (ver .env.example).\n",
   );
+  process.exit(1);
+}
+
+// Igual con Plus: sin la clave, la app sale con todo abierto y sin cobrar. Y con
+// la de la tienda de pruebas (`test_`) no se puede publicar: no cobra de verdad.
+const plusKey = process.env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY ?? "";
+if (!plusKey) {
+  console.warn("\nFalta NEXT_PUBLIC_REVENUECAT_ANDROID_KEY: esta app saldrá SIN Plus.\n");
+} else if (plusKey.startsWith("sk_")) {
+  console.error("\nEsa clave de RevenueCat es la SECRETA (sk_). Va la pública, goog_.\n");
+  process.exit(1);
+} else if (!plusKey.startsWith("goog_")) {
+  console.warn("\nLa clave de RevenueCat no es la de Google Play (goog_): NO publicar esta app.\n");
+}
+
+// Y con los anuncios. El bloque viene de las variables y el identificador de la
+// app va en el proyecto de Android: si son de cuentas distintas no sale ninguno.
+// El bloque de prueba de Google es la excepción: funciona con cualquier app.
+const adUnit = process.env.NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL ?? "";
+if (!adUnit) {
+  console.warn("\nFalta NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL: esta app saldrá SIN anuncios.\n");
+} else {
+  const strings = readFileSync("android/app/src/main/res/values/strings.xml", "utf8");
+  const appId = strings.match(/name="admob_app_id"[^>]*>([^<]+)</)?.[1] ?? "";
+  const unitAccount = adUnit.match(/^(ca-app-pub-\d+)\/\d+$/)?.[1];
+  if (unitAccount === "ca-app-pub-3940256099942544") {
+    console.warn("\nLos anuncios son los de PRUEBA de Google: NO publicar esta app.\n");
+  } else if (!unitAccount || !appId.startsWith(`${unitAccount}~`)) {
+    console.error(
+      "\nEl bloque de anuncios y admob_app_id (strings.xml) no son de la misma cuenta de AdMob," +
+        `\no alguno está mal escrito: ${adUnit} y ${appId}\n`,
+    );
+    process.exit(1);
+  }
+}
+if (Boolean(plusKey) !== Boolean(adUnit)) {
+  console.warn("\nPlus y anuncios van juntos: esta app lleva solo uno de los dos. NO publicarla.\n");
 }
 
 const result = spawnSync("npx", ["next", "build"], {

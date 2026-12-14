@@ -18,8 +18,12 @@ import { ROUNDS_PER_SESSION } from "@/lib/gameEngine";
 import { WORD_SCRAMBLE_MAX_LEVEL } from "@/lib/wordScramble";
 import { TRACING_MAX_LEVEL } from "@/lib/tracingGame";
 import { MEMORY_MAX_LEVEL } from "@/lib/memoryGame";
+import { COLORING_MAX_LEVEL } from "@/lib/coloringGame";
+import { TYPING_MAX_LEVEL } from "@/lib/typingGame";
+import { VISUAL_MAX_LEVEL } from "@/lib/visualGame";
 import { WORD_SEARCH_MAX_LEVEL } from "@/lib/wordSearch";
 import { WORD_BRIDGE_MAX_LEVEL } from "@/lib/wordBridge";
+import { useRemoteVersion } from "@/lib/cloudSync";
 import { useDocumentTitle } from "@/lib/documentTitle";
 import { useLanguage, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/language";
@@ -35,9 +39,11 @@ export default function ProgressClient() {
   useDocumentTitle(t("navProgress"));
   const [progress, setProgress] = useState<Progress | null>(null);
 
+  // Se vuelve a leer si llega algo jugado en otro aparato con la pantalla abierta.
+  const remoteVersion = useRemoteVersion();
   useEffect(() => {
     setProgress(getProgress());
-  }, []);
+  }, [remoteVersion]);
 
   // Vacío es no haber jugado a nada: ni lecciones, ni estrellas, ni ninguna
   // actividad con dificultad guardada. Enseñar ceros y "Nivel 1" a quien acaba
@@ -220,10 +226,9 @@ function SummaryStat({
  * compartida: mientras solo ofrezca tres, enseñar "de 5" sería prometer dos
  * que no se pueden jugar. Cuando cada juego suba su tope, esto le sigue solo.
  *
- * Devuelve `null` cuando no hay nada que contar, que ocurre en dos casos y
- * ambos se muestran igual: una actividad a la que todavía no se ha jugado, y
- * Agilidad visual y Type Rush, que todavía no guardan nada. Ninguna
- * merece una tarjeta que hable de lo que falta.
+ * Devuelve `null` solo para una actividad a la que todavía no se ha jugado: no
+ * merece una tarjeta que hable de lo que falta. Un juego nuevo necesita su caso
+ * aquí; sin él guardaría su progreso y esta pantalla diría "sigue jugando".
  */
 function readActivity(
   hexagon: Hexagon,
@@ -305,6 +310,44 @@ function readActivity(
       best: t("progressBestBridge", {
         accuracy: stored.best.accuracy ?? 0,
         words: stored.best.words ?? 0,
+      }),
+    };
+  }
+
+  // Las marcas de tiempo y de velocidad van con el escalón en que se hicieron:
+  // sin él, un récord del primero parecería mejor que una partida difícil.
+  if (hexagon.id === "visual") {
+    const { unlocked, best } = getUnassignedGameProgress(progress, "visual");
+    return {
+      level: t("progressLevel", { level: unlocked, total: VISUAL_MAX_LEVEL }),
+      best:
+        best.fastestMs !== null && best.fastestLevel !== null
+          ? t("progressBestVisual", {
+              seconds: (best.fastestMs / 1000).toFixed(1),
+              level: best.fastestLevel,
+            })
+          : undefined,
+    };
+  }
+
+  if (hexagon.id === "typing") {
+    const { unlocked, best } = getUnassignedGameProgress(progress, "typing");
+    return {
+      level: t("progressLevel", { level: unlocked, total: TYPING_MAX_LEVEL }),
+      best:
+        best.wpm !== null && best.wpmLevel !== null
+          ? t("progressBestTyping", { wpm: best.wpm, level: best.wpmLevel })
+          : undefined,
+    };
+  }
+
+  if (hexagon.id === "coloring") {
+    const { unlocked, best } = getUnassignedGameProgress(progress, "coloring");
+    return {
+      level: t("progressLevel", { level: unlocked, total: COLORING_MAX_LEVEL }),
+      best: t("progressBestColoring", {
+        accuracy: best.accuracy ?? 0,
+        pictures: best.pictures ?? 0,
       }),
     };
   }

@@ -7,6 +7,7 @@ import ExitDialog from "./ExitDialog";
 import GameHelp from "./GameHelp";
 import GameIntro, { type GameIntroContent } from "./GameIntro";
 import MuteButton from "./MuteButton";
+import { useBackHandler } from "@/lib/backGesture";
 import { useDocumentTitle } from "@/lib/documentTitle";
 import { useLanguage } from "@/lib/i18n";
 import { cancelSpeech } from "@/lib/speech";
@@ -92,6 +93,9 @@ export default function GameShell({
     setExitOpen(false);
     onOverlayOpenChange?.(false);
   }, [onOverlayOpenChange]);
+
+  // El gesto Atrás de Android pregunta igual que la casa.
+  useBackHandler(confirmExit, openExit);
 
   // Si la partida termina detrás del diálogo, ya no hay nada que confirmar.
   // Cerrarlo aquí también reanuda lo que estuviera congelado, igual que hace

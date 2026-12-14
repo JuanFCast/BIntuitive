@@ -4,6 +4,7 @@ import type { Hexagon } from "@/data/categories";
 import { localizeHexagon } from "@/data/localization";
 import type { Language } from "@/lib/language";
 import { HEXAGON_CLIP } from "@/lib/hexagon";
+import LockIcon from "./LockIcon";
 
 type HexagonCardProps = {
   hexagon: Hexagon;
@@ -15,6 +16,8 @@ type HexagonCardProps = {
    * pequeño dentro de cada una trabaja en contra de eso.
    */
   favorite?: boolean;
+  /** Es de Plus y quien juega no lo tiene: la ficha abre la oferta. */
+  locked?: boolean;
   /** Dónde cae la ficha: lo calcula `honeycomb.ts`, no el componente. */
   style?: CSSProperties;
 };
@@ -23,6 +26,7 @@ export default function HexagonCard({
   hexagon,
   language,
   favorite = false,
+  locked = false,
   style,
 }: HexagonCardProps) {
   const localizedHexagon = localizeHexagon(hexagon, language);
@@ -43,8 +47,8 @@ export default function HexagonCard({
       style={{ ...style, clipPath: HEXAGON_CLIP }}
       aria-label={
         language === "en"
-          ? `Open the ${localizedHexagon.name} hexagon${favorite ? ", a favourite" : ""}`
-          : `Abrir el hexágono ${localizedHexagon.name}${favorite ? ", favorito" : ""}`
+          ? `Open the ${localizedHexagon.name} hexagon${favorite ? ", a favourite" : ""}${locked ? ", part of BIntuitive Plus" : ""}`
+          : `Abrir el hexágono ${localizedHexagon.name}${favorite ? ", favorito" : ""}${locked ? ", de BIntuitive Plus" : ""}`
       }
     >
       <span
@@ -70,17 +74,18 @@ export default function HexagonCard({
         </span>
 
         {/*
-          La marca de favorito, arriba del todo, donde la ficha hexagonal es
-          estrecha y no hay ni dibujo ni nombre. Decorativa: lo de "favorito"
-          ya va dicho en el nombre accesible del enlace, y repetirlo aquí lo
+          Las marcas de favorito y de Plus, arriba del todo, donde la ficha hexagonal es
+          estrecha y no hay ni dibujo ni nombre. Decorativas: las dos cosas ya
+          van dichas en el nombre accesible del enlace, y repetirlas aquí las
           haría sonar dos veces con lector de pantalla.
         */}
-        {favorite && (
+        {(favorite || locked) && (
           <span
             aria-hidden="true"
-            className="absolute top-[7%] text-[clamp(0.7rem,2.4vw,1rem)] leading-none text-[#9b7600]"
+            className="absolute top-[7%] flex items-center gap-0.5 text-[clamp(0.7rem,2.4vw,1rem)] leading-none text-[#9b7600]"
           >
-            ★
+            {favorite && "★"}
+            {locked && <LockIcon className="h-[1.1em] w-[1.1em] text-ink" />}
           </span>
         )}
       </span>

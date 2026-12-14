@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import GameIntro, { type GameIntroContent } from "./GameIntro";
+import { useBackHandler } from "@/lib/backGesture";
 import { useLanguage } from "@/lib/i18n";
 import { cancelSpeech } from "@/lib/speech";
 
@@ -58,6 +59,8 @@ export default function GameHelp({
   useEffect(() => {
     if (hidden && open) close();
   }, [hidden, open, close]);
+
+  useBackHandler(open, close);
 
   useEffect(() => {
     if (!open) return;

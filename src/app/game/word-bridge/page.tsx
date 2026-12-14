@@ -1,3 +1,4 @@
+import PlusGate from "@/components/PlusGate";
 import WordBridgeGame from "./WordBridgeGame";
 
 export const metadata = {
@@ -7,5 +8,9 @@ export const metadata = {
 };
 
 export default function WordBridgeGamePage() {
-  return <WordBridgeGame />;
+  return (
+    <PlusGate>
+      <WordBridgeGame />
+    </PlusGate>
+  );
 }

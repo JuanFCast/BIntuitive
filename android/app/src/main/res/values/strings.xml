@@ -4,4 +4,9 @@
     <string name="title_activity_main">BIntuitive</string>
     <string name="package_name">com.aumcrsp.bintuitive</string>
     <string name="custom_url_scheme">com.aumcrsp.bintuitive</string>
+    <!--
+      BIntuitive en AdMob (el de la virgulilla). Es público y no enciende nada: los
+      anuncios dependen de NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL (ver .env.example).
+    -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-4160460624763245~7672926010</string>
 </resources>
