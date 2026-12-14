@@ -109,7 +109,9 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [ ] Probar en un teléfono que esa cuenta abre Puente de palabras sin pagar (va en la versión final).
       - [x] Contacto cambiado a `aumsupport@aumcrsp.com` en la ficha, Privacidad y Términos. (13 de
             diciembre de 2026)
-      - [ ] Público objetivo (pide antes lo anterior), clasificación de contenido y seguridad de los datos.
+      - [x] Público objetivo (solo 18+, con el bloqueo de menores), clasificación de contenido ("Para todos",
+            con compras) y seguridad de los datos, guardados en Google Play. (13 de diciembre de 2026)
+      - [x] Cuenta de revisión con su contraseña en Sign in details. (13 de diciembre de 2026)
       - [ ] App Store.
 - [ ] **Adaptar el contenido a adultos**, antes de publicar. Google puede rechazar una app para mayores de
       18 que parezca infantil, y en Estados Unidos cuenta el contenido, no lo que digan los Términos. Los
@@ -160,8 +162,8 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [x] Probado en el emulador con el identificador real y el bloque de prueba de Google: sale el
             anuncio al terminar, y el mensaje de privacidad simulando Estados Unidos. (8 de diciembre
             de 2026)
-      - [ ] Al publicar, poner el bloque de verdad en `.env.local` (está en `.env.example`): eso
-            enciende los anuncios.
+      - [x] Bloque de verdad en `.env.local`, dentro de la versión 1.2 (`versionCode` 3). Hasta que AdMob
+            apruebe la app no sirve anuncios. No pulsar nunca uno de verdad. (13 de diciembre de 2026)
       - [ ] Publicar el archivo `app-ads.txt` que da AdMob en la web que figure en la ficha de Google
             Play.
       - [ ] iPhone, con su permiso de seguimiento.
