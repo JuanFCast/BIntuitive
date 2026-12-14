@@ -148,6 +148,8 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [x] Instalada desde Google Play y probada por el dueño: funciona bien. Enlace, solo para los correos
             de la lista: https://play.google.com/apps/internaltest/4701671604750868817
             (8 de diciembre de 2026)
+      - [x] Colombia añadida y aprobada: Privacidad tiene su sección de la Ley 1581 y Plus cuesta COP 7.000
+            al mes (diciembre de 2026).
       - [x] Solo Estados Unidos. **Publicada en producción** con la versión 1.2: Google la aprobó y está
             en https://play.google.com/store/apps/details?id=com.aumcrsp.bintuitive (diciembre de 2026).
       - [ ] Google avisa que el código no está optimizado ("DEX code optimization", ofuscación 2 %) y pide
