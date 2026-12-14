@@ -94,7 +94,8 @@ dónde está cada cosa.
 - **Recordar los pendientes.** Él pidió que no se olvide nada antes de salir a las tiendas: al
   empezar trabajo de tiendas o de lanzamiento, y siempre que pregunte "¿qué sigue?", leer
   **`PENDIENTES.md`** y recordarle los 🔴 abiertos. El contacto ya está resuelto: es
-  `aumadver@gmail.com` y no hay que volver a proponer un `support@`. Ninguna versión se
+  `aumsupport@aumcrsp.com` (Google Workspace de la empresa, desde el 2026-12-13; antes era
+  `aumadver@gmail.com`, que sigue siendo la cuenta de Resend). Ninguna versión se
   envía a una tienda con 🔴 abiertos sin decírselo.
 
 **Dónde vamos (a 2026-12-06)**
@@ -143,7 +144,7 @@ rechazan, la salida es volver a abrir la entrada sin cuenta allí.
 
 **Privacidad y términos** viven en `/privacy` y `/terms`, públicas también en el build de
 tienda, con el texto en `src/data/legal.ts` (responsable: AUM Creative Specialists LLC;
-contacto único: aumadver@gmail.com). Se enlazan desde la portada, el último paso del registro
+contacto único: aumsupport@aumcrsp.com). Se enlazan desde la portada, el último paso del registro
 y Perfil, y `/privacy#delete` es la dirección que se da a Google Play para explicar cómo borrar
 la cuenta. **Dicen lo que la aplicación hace hoy**: el día que entren anuncios, suscripción o
 cualquier dato nuevo, se cambian con ese mismo commit y se mueve `LEGAL_UPDATED`.

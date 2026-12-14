@@ -5,8 +5,9 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
 
 ## 🔴 Te toca a ti (no se puede hacer desde el código)
 
-- [x] **Correo de contacto**: `aumadver@gmail.com`, en Privacidad, Términos y la app. Es
-      también el que se pone en la ficha de las tiendas. (6 de diciembre de 2026)
+- [x] **Correo de contacto**: `aumsupport@aumcrsp.com` (Google Workspace de la empresa), en
+      Privacidad, Términos, la app y la ficha de las tiendas. Sustituyó a `aumadver@gmail.com`.
+      (13 de diciembre de 2026)
 - [x] **Cuenta de Google Play Console**: la empresa ya la tiene. (6 de diciembre de 2026)
 - [ ] **Perfil de pagos en Google Play Console** (Manage account → Play apps settings → Payments
       profile). Ya existe, a nombre de AUM Creative Specialists LLC. Falta:
@@ -106,8 +107,8 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
             en `plus_grants` (Google no compra Plus para revisar). Su contraseña la guarda el dueño y solo se
             escribe en Google Play Console. (8 de diciembre de 2026)
       - [ ] Probar en un teléfono que esa cuenta abre Puente de palabras sin pagar (va en la versión final).
-      - [ ] Cambiar el contacto (ficha, Privacidad y Términos) a `support@aumcrsp.com` cuando Mario lo tenga
-            funcionando: la empresa sacó Google Workspace.
+      - [x] Contacto cambiado a `aumsupport@aumcrsp.com` en la ficha, Privacidad y Términos. (13 de
+            diciembre de 2026)
       - [ ] Público objetivo (pide antes lo anterior), clasificación de contenido y seguridad de los datos.
       - [ ] App Store.
 - [ ] **Adaptar el contenido a adultos**, antes de publicar. Google puede rechazar una app para mayores de

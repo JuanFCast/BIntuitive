@@ -268,7 +268,7 @@ const messages = {
       "This permanently deletes your account and everything in it: your email, password, name, date of birth and all your progress, also on this device. It cannot be undone.",
     deleteDialogConfirm: "Delete forever",
     authErrorDeleteFailed:
-      "We couldn't delete your account. Try again, or write to aumadver@gmail.com.",
+      "We couldn't delete your account. Try again, or write to aumsupport@aumcrsp.com.",
     legalPrivacy: "Privacy Policy",
     legalTerms: "Terms of Use",
     legalUpdated: "Last updated: {date}",
@@ -748,7 +748,7 @@ const messages = {
       "Esto borra para siempre tu cuenta y todo lo que tiene: tu correo, tu contraseña, tu nombre, tu fecha de nacimiento y todo tu progreso, también en este dispositivo. No se puede deshacer.",
     deleteDialogConfirm: "Borrar para siempre",
     authErrorDeleteFailed:
-      "No pudimos borrar tu cuenta. Inténtalo de nuevo o escribe a aumadver@gmail.com.",
+      "No pudimos borrar tu cuenta. Inténtalo de nuevo o escribe a aumsupport@aumcrsp.com.",
     legalPrivacy: "Política de privacidad",
     legalTerms: "Términos de uso",
     legalUpdated: "Última actualización: {date}",

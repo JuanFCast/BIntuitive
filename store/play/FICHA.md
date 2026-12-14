@@ -15,7 +15,7 @@ cambia algo de eso, se cambia aquí, en `src/data/legal.ts` y en los formularios
 | Precio | Gratis, con compras dentro de la app |
 | Idioma principal | Inglés (Estados Unidos), `en-US` |
 | Traducciones | Español (Latinoamérica), `es-419`. Se puede repetir en Español (España), `es-ES` |
-| Correo de contacto | aumadver@gmail.com |
+| Correo de contacto | aumsupport@aumcrsp.com |
 | Web | https://bintuitive.aumcrsp.com |
 | Política de privacidad | https://bintuitive.aumcrsp.com/privacy |
 
@@ -65,7 +65,7 @@ BIntuitive is for people aged 18 and over.
 
 Privacy Policy: https://bintuitive.aumcrsp.com/privacy
 Terms of Use: https://bintuitive.aumcrsp.com/terms
-Questions or ideas: aumadver@gmail.com
+Questions or ideas: aumsupport@aumcrsp.com
 ```
 
 ## 3. Textos en español
@@ -114,7 +114,7 @@ BIntuitive es para personas mayores de 18 años.
 
 Política de privacidad: https://bintuitive.aumcrsp.com/privacy
 Términos de uso: https://bintuitive.aumcrsp.com/terms
-Preguntas o ideas: aumadver@gmail.com
+Preguntas o ideas: aumsupport@aumcrsp.com
 ```
 
 ## 4. Imágenes
