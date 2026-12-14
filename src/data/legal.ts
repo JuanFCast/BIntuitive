@@ -10,8 +10,11 @@ import type { Language } from "@/lib/language";
  * anuncios y la suscripción solo existen en la app de Android, y la web comparte
  * estos textos: por eso dicen en cuál de las dos pasa cada cosa.
  *
- * Es un texto de partida escrito para la aplicación, no asesoría legal:
- * conviene que lo revise un abogado antes de publicar en las tiendas.
+ * No lo ha revisado un abogado: el 2026-12-13 se repasó con ChatGPT (leyes de
+ * privacidad de EE. UU., renovación automática, normas de Google Play) y se
+ * aplicó lo que era texto. Lo que pedía cambiar la app (aceptar los términos con
+ * una casilla, guardar solo "mayor de edad" en vez de la fecha, menos anuncios)
+ * está en PENDIENTES.md. **Solo se escribe aquí lo que la app ya hace.**
  */
 
 export const LEGAL_ENTITY = "AUM Creative Specialists LLC";
@@ -52,13 +55,19 @@ export const PRIVACY: Record<Language, LegalDocument> = {
       },
       {
         heading: "What we collect when you create your account",
-        paragraphs: ["Only what the sign-up form asks for:"],
+        paragraphs: ["When you create an account, we collect what you give us in the sign-up form:"],
         list: [
           "Your name, to greet you in the app.",
           "Your date of birth, only to confirm that you are 18 or older.",
           "Your email address, to sign you in, send you the code that activates your account and help you recover your password.",
-          "Your password, which is stored encrypted by our account provider. We never see it.",
+          "Your password. Our account provider, Supabase, stores only a secure one-way hash of it, never the password itself. We never see it.",
           "The language you used to sign up, so our emails reach you in that language.",
+        ],
+      },
+      {
+        heading: "Technical and security information",
+        paragraphs: [
+          "Our hosting, account and email providers also process technical information, such as IP addresses, the time of each request, sign-in events, email delivery status and error details. We use it to run the service, fix problems, protect accounts and prevent abuse.",
         ],
       },
       {
@@ -96,6 +105,19 @@ export const PRIVACY: Record<Language, LegalDocument> = {
         ],
       },
       {
+        heading: "Sale, sharing and targeted advertising",
+        paragraphs: [
+          "We do not sell personal information for money. However, when Google AdMob and its advertising partners collect device identifiers, IP addresses and app interactions to show personalized ads, some U.S. state privacy laws may treat this as a \"sale\", as \"sharing\" or as targeted advertising.",
+          `You can opt out in Profile, under "Ad privacy options", or by writing to ${SUPPORT_EMAIL}. If you opt out, you may still see ads that are not personalized, and advertising partners may still use limited information to deliver ads, measure them and prevent fraud. You do not need to buy BIntuitive Plus to use any of your privacy rights.`,
+        ],
+      },
+      {
+        heading: "Cookies, device storage and tracking",
+        paragraphs: [
+          "BIntuitive stores your sign-in, settings and a copy of your progress on your device so the app works, including without a connection. The website has no ads and no advertising cookies, so it does not respond differently to browser Do Not Track signals. In the Android app, advertising providers may collect information about your interactions over time and across different apps for the purposes described above.",
+        ],
+      },
+      {
         heading: "BIntuitive Plus purchases",
         paragraphs: [
           "Google Play handles the payment for BIntuitive Plus. We never see your card or bank details.",
@@ -105,7 +127,7 @@ export const PRIVACY: Record<Language, LegalDocument> = {
       {
         heading: "What we do not do",
         paragraphs: [
-          "We do not sell your information for money, and we do not use analytics tools of our own to follow what you do. Your progress is yours: other players cannot see it.",
+          "We do not run analytics or tracking tools of our own, and we do not sell personal information for money. The third-party services described in this policy, such as Google AdMob and RevenueCat, collect technical, usage, advertising and purchase information for the purposes explained here. Your progress is yours: other players cannot see it.",
         ],
       },
       {
@@ -123,10 +145,16 @@ export const PRIVACY: Record<Language, LegalDocument> = {
         links: [{ label: "Google Privacy Policy", href: "https://policies.google.com/privacy" }],
       },
       {
+        heading: "Other times we may share information",
+        paragraphs: [
+          "We may disclose limited information when it is reasonably necessary to comply with the law or a valid legal request, to protect the rights and safety of our users, to investigate fraud or security problems, or to establish or defend legal claims. If BIntuitive or our company is part of a merger, acquisition or similar transaction, information may be transferred, and this policy will keep protecting it.",
+        ],
+      },
+      {
         heading: "How long we keep it",
         paragraphs: [
-          "We keep your account information while your account exists. When you delete your account, your name, date of birth, email address, password and progress are removed from our systems right away. You can also delete only your progress, from Profile.",
-          "Purchase records are kept for as long as they are needed to manage the subscription and meet legal obligations. Google decides how long it keeps the information it collects through ads and payments.",
+          "We keep your account information while your account exists. When you delete your account, your name, date of birth, email address, password and progress are removed from our database right away. Our service providers delete the related technical records, such as email delivery logs, according to their own schedules. You can also delete only your progress, from Profile.",
+          "Purchase records are kept for as long as they are needed to manage the subscription and meet legal obligations. Google decides how long it keeps the information it collects through ads, payments and Android backups.",
         ],
       },
       {
@@ -134,25 +162,53 @@ export const PRIVACY: Record<Language, LegalDocument> = {
         heading: "Your choices and how to delete your account",
         paragraphs: [
           "You can delete your account at any time inside the app: go to Profile, then Account, and tap \"Delete my account\". It is permanent and takes effect immediately.",
+          `If you no longer have the app, you can ask us to delete your account and its information: write to ${SUPPORT_EMAIL} from the email address of your account, with the subject "Delete my BIntuitive account". We will never ask for your password. We may ask for information needed to confirm that the account is yours.`,
           "Deleting your account does not cancel BIntuitive Plus, because the subscription belongs to your Google Play account. Cancel it in Google Play.",
-          `You can also ask us to see, correct or delete your information by writing to ${SUPPORT_EMAIL} from the email address of your account. To ask about a purchase, include the order number from your Google Play receipt so that we can find it. We will answer within 30 days.`,
+          `You can also ask us to see, correct or delete your information by writing to ${SUPPORT_EMAIL} from the email address of your account. To ask about a purchase, include the order number from your Google Play receipt so that we can find it.`,
+        ],
+        links: [{ label: "Google Play subscriptions", href: "https://play.google.com/store/account/subscriptions" }],
+      },
+      {
+        heading: "Your privacy rights in the United States",
+        paragraphs: ["Depending on the state where you live, you may have the right to:"],
+        list: [
+          "Confirm whether we process your personal information, and access it.",
+          "Correct information that is wrong.",
+          "Delete your personal information.",
+          "Get a copy of your information in a portable format.",
+          "Opt out of the sale or sharing of your information and of targeted advertising.",
+          "Appeal if we turn down your request.",
+          "Use these rights without being treated differently for it.",
+        ],
+      },
+      {
+        heading: "How to use your rights",
+        paragraphs: [
+          `Write to ${SUPPORT_EMAIL}. For ad choices you can also use Profile, "Ad privacy options". We may need to confirm who you are before we act, and an authorized agent may make a request for you where the law allows it. We will answer within the time the law requires. If we turn down your request, you can appeal by writing to the same address with the subject "Privacy request appeal".`,
+        ],
+      },
+      {
+        heading: "Children",
+        paragraphs: [
+          `BIntuitive is only for adults aged 18 and over. It is not directed to children, and people under 18 may not create an account. We check age before an account is created and we do not knowingly collect information from children under 13. If we learn that someone under 18 has an account, we will close it and delete its information. If you believe a minor has given us information, write to ${SUPPORT_EMAIL}.`,
         ],
       },
       {
         heading: "Security",
         paragraphs: [
-          "BIntuitive is served only over an encrypted connection (HTTPS), and passwords are stored encrypted. No system is perfectly secure, but we only collect what the app needs, which limits what could ever be exposed.",
+          "BIntuitive is served only over an encrypted connection (HTTPS), and our account provider stores passwords as a secure one-way hash. No system is perfectly secure, but we only collect what the app needs, which limits what could ever be exposed.",
+          "If a security incident affects your personal information, we will investigate it, take steps to contain it, and notify you and the authorities where the law requires it.",
         ],
       },
       {
         heading: "Changes to this policy",
         paragraphs: [
-          "If we change how BIntuitive uses information, we will update this page and its date before the change takes effect, and we will let you know in the app if the change is important.",
+          "If we change how BIntuitive uses information, we will update this page and its date before the change takes effect, and we will let you know in the app if the change is important. Where the law requires notice or consent before a new use of your information, we will give it first.",
         ],
       },
       {
         heading: "Contact",
-        paragraphs: [`${LEGAL_ENTITY} · ${SUPPORT_EMAIL}`],
+        paragraphs: [`${LEGAL_ENTITY}, a Florida limited liability company, United States · ${SUPPORT_EMAIL}`],
       },
     ],
   },
@@ -169,13 +225,19 @@ export const PRIVACY: Record<Language, LegalDocument> = {
       },
       {
         heading: "Qué recogemos al crear tu cuenta",
-        paragraphs: ["Solo lo que pide el formulario de registro:"],
+        paragraphs: ["Al crear tu cuenta recogemos lo que nos das en el formulario de registro:"],
         list: [
           "Tu nombre, para saludarte en la aplicación.",
           "Tu fecha de nacimiento, solo para comprobar que tienes 18 años o más.",
           "Tu correo electrónico, para iniciar sesión, enviarte el código que activa tu cuenta y ayudarte a recuperar tu contraseña.",
-          "Tu contraseña, que nuestro proveedor de cuentas guarda cifrada. Nosotros nunca la vemos.",
+          "Tu contraseña. Nuestro proveedor de cuentas, Supabase, guarda solo un resumen cifrado de un solo sentido (hash), nunca la contraseña en sí. Nosotros nunca la vemos.",
           "El idioma con el que te registraste, para que nuestros correos te lleguen en ese idioma.",
+        ],
+      },
+      {
+        heading: "Información técnica y de seguridad",
+        paragraphs: [
+          "Nuestros proveedores de alojamiento, de cuentas y de correo también tratan información técnica, como direcciones IP, la hora de cada petición, los inicios de sesión, el estado de entrega de los correos y los detalles de errores. La usamos para que el servicio funcione, arreglar problemas, proteger las cuentas y evitar abusos.",
         ],
       },
       {
@@ -213,6 +275,19 @@ export const PRIVACY: Record<Language, LegalDocument> = {
         ],
       },
       {
+        heading: "Venta, intercambio y publicidad dirigida",
+        paragraphs: [
+          "No vendemos información personal por dinero. Pero cuando Google AdMob y sus socios publicitarios recogen identificadores del dispositivo, direcciones IP y el uso de la app para mostrar anuncios personalizados, algunas leyes de privacidad de estados de EE. UU. pueden considerarlo una \"venta\", un \"intercambio\" o publicidad dirigida.",
+          `Puedes oponerte en Perfil, en "Privacidad de los anuncios", o escribiendo a ${SUPPORT_EMAIL}. Si te opones, puedes seguir viendo anuncios no personalizados, y los socios publicitarios pueden seguir usando información limitada para mostrar los anuncios, medirlos y evitar fraudes. No necesitas comprar BIntuitive Plus para ejercer ninguno de tus derechos de privacidad.`,
+        ],
+      },
+      {
+        heading: "Cookies, almacenamiento en el dispositivo y seguimiento",
+        paragraphs: [
+          "BIntuitive guarda en tu dispositivo tu sesión, tus ajustes y una copia de tu progreso para que la app funcione, también sin conexión. La web no tiene anuncios ni cookies publicitarias, así que no responde de forma distinta a la señal \"Do Not Track\" del navegador. En la app de Android, los proveedores de anuncios pueden recoger información sobre cómo usas distintas apps a lo largo del tiempo, para los fines descritos arriba.",
+        ],
+      },
+      {
         heading: "Compras de BIntuitive Plus",
         paragraphs: [
           "Google Play gestiona el pago de BIntuitive Plus. Nosotros nunca vemos los datos de tu tarjeta ni de tu banco.",
@@ -222,7 +297,7 @@ export const PRIVACY: Record<Language, LegalDocument> = {
       {
         heading: "Lo que no hacemos",
         paragraphs: [
-          "No vendemos tu información por dinero y no usamos herramientas de analítica propias para seguir lo que haces. Tu progreso es tuyo: las demás personas que juegan no pueden verlo.",
+          "No usamos herramientas propias de analítica ni de seguimiento, y no vendemos información personal por dinero. Los servicios de terceros descritos en esta política, como Google AdMob y RevenueCat, recogen información técnica, de uso, de publicidad y de compras para los fines que aquí se explican. Tu progreso es tuyo: las demás personas que juegan no pueden verlo.",
         ],
       },
       {
@@ -240,10 +315,16 @@ export const PRIVACY: Record<Language, LegalDocument> = {
         links: [{ label: "Política de privacidad de Google", href: "https://policies.google.com/privacy?hl=es" }],
       },
       {
+        heading: "Otros casos en que podemos compartir información",
+        paragraphs: [
+          "Podemos revelar información limitada cuando sea razonablemente necesario para cumplir la ley o una petición legal válida, proteger los derechos y la seguridad de quienes usan BIntuitive, investigar fraudes o problemas de seguridad, o presentar o defender reclamaciones legales. Si BIntuitive o nuestra empresa forman parte de una fusión, adquisición u operación parecida, la información puede transferirse, y esta política la seguirá protegiendo.",
+        ],
+      },
+      {
         heading: "Cuánto tiempo la guardamos",
         paragraphs: [
-          "Guardamos la información de tu cuenta mientras la cuenta exista. Cuando la borras, tu nombre, tu fecha de nacimiento, tu correo, tu contraseña y tu progreso se eliminan de nuestros sistemas en el momento. También puedes borrar solo tu progreso, desde Perfil.",
-          "Los registros de compra se guardan mientras hagan falta para gestionar la suscripción y cumplir obligaciones legales. Google decide cuánto tiempo guarda la información que recoge con los anuncios y los pagos.",
+          "Guardamos la información de tu cuenta mientras la cuenta exista. Cuando la borras, tu nombre, tu fecha de nacimiento, tu correo, tu contraseña y tu progreso se eliminan de nuestra base de datos en el momento. Nuestros proveedores borran los registros técnicos relacionados, como los de entrega de correos, según sus propios plazos. También puedes borrar solo tu progreso, desde Perfil.",
+          "Los registros de compra se guardan mientras hagan falta para gestionar la suscripción y cumplir obligaciones legales. Google decide cuánto tiempo guarda la información que recoge con los anuncios, los pagos y las copias de seguridad de Android.",
         ],
       },
       {
@@ -251,25 +332,53 @@ export const PRIVACY: Record<Language, LegalDocument> = {
         heading: "Tus opciones y cómo borrar tu cuenta",
         paragraphs: [
           "Puedes borrar tu cuenta cuando quieras desde la aplicación: entra en Perfil, luego en Cuenta, y toca \"Borrar mi cuenta\". Es definitivo y se hace en el momento.",
+          `Si ya no tienes la app, puedes pedirnos que borremos tu cuenta y su información: escribe a ${SUPPORT_EMAIL} desde el correo de tu cuenta, con el asunto "Borrar mi cuenta de BIntuitive". Nunca te pediremos tu contraseña. Podemos pedirte lo necesario para confirmar que la cuenta es tuya.`,
           "Borrar tu cuenta no cancela BIntuitive Plus, porque la suscripción es de tu cuenta de Google Play. Cancélala en Google Play.",
-          `También puedes pedirnos ver, corregir o borrar tu información escribiendo a ${SUPPORT_EMAIL} desde el correo de tu cuenta. Si es sobre una compra, incluye el número de pedido del recibo de Google Play para que podamos encontrarla. Te responderemos en un plazo de 30 días.`,
+          `También puedes pedirnos ver, corregir o borrar tu información escribiendo a ${SUPPORT_EMAIL} desde el correo de tu cuenta. Si es sobre una compra, incluye el número de pedido del recibo de Google Play para que podamos encontrarla.`,
+        ],
+        links: [{ label: "Suscripciones de Google Play", href: "https://play.google.com/store/account/subscriptions" }],
+      },
+      {
+        heading: "Tus derechos de privacidad en Estados Unidos",
+        paragraphs: ["Según el estado donde vivas, puedes tener derecho a:"],
+        list: [
+          "Saber si tratamos tu información personal y acceder a ella.",
+          "Corregir la información que esté mal.",
+          "Borrar tu información personal.",
+          "Recibir una copia de tu información en un formato que puedas llevarte.",
+          "Oponerte a la venta o el intercambio de tu información y a la publicidad dirigida.",
+          "Apelar si rechazamos tu petición.",
+          "Ejercer estos derechos sin que te traten de forma distinta por ello.",
+        ],
+      },
+      {
+        heading: "Cómo ejercer tus derechos",
+        paragraphs: [
+          `Escribe a ${SUPPORT_EMAIL}. Para los anuncios también puedes usar Perfil, "Privacidad de los anuncios". Puede que necesitemos confirmar quién eres antes de actuar, y una persona autorizada puede hacer la petición por ti donde la ley lo permita. Responderemos en el plazo que exija la ley. Si rechazamos tu petición, puedes apelar escribiendo a la misma dirección con el asunto "Apelación de petición de privacidad".`,
+        ],
+      },
+      {
+        heading: "Menores",
+        paragraphs: [
+          `BIntuitive es solo para personas adultas de 18 años o más. No está dirigida a menores, y quien tenga menos de 18 años no puede crear una cuenta. Comprobamos la edad antes de crear la cuenta y no recogemos a sabiendas información de menores de 13 años. Si sabemos que alguien menor de 18 tiene una cuenta, la cerraremos y borraremos su información. Si crees que un menor nos ha dado información, escribe a ${SUPPORT_EMAIL}.`,
         ],
       },
       {
         heading: "Seguridad",
         paragraphs: [
-          "BIntuitive se sirve solo por conexión cifrada (HTTPS) y las contraseñas se guardan cifradas. Ningún sistema es totalmente seguro, pero solo recogemos lo que la aplicación necesita, y eso limita lo que podría quedar expuesto.",
+          "BIntuitive se sirve solo por conexión cifrada (HTTPS), y nuestro proveedor de cuentas guarda las contraseñas como un resumen cifrado de un solo sentido. Ningún sistema es totalmente seguro, pero solo recogemos lo que la aplicación necesita, y eso limita lo que podría quedar expuesto.",
+          "Si un incidente de seguridad afecta a tu información personal, lo investigaremos, tomaremos medidas para contenerlo y te avisaremos a ti y a las autoridades cuando la ley lo exija.",
         ],
       },
       {
         heading: "Cambios en esta política",
         paragraphs: [
-          "Si cambiamos cómo usa BIntuitive la información, actualizaremos esta página y su fecha antes de que el cambio entre en vigor, y te avisaremos en la aplicación si el cambio es importante.",
+          "Si cambiamos cómo usa BIntuitive la información, actualizaremos esta página y su fecha antes de que el cambio entre en vigor, y te avisaremos en la aplicación si el cambio es importante. Cuando la ley exija avisar o pedir consentimiento antes de un uso nuevo de tu información, lo haremos primero.",
         ],
       },
       {
         heading: "Contacto",
-        paragraphs: [`${LEGAL_ENTITY} · ${SUPPORT_EMAIL}`],
+        paragraphs: [`${LEGAL_ENTITY}, una sociedad de responsabilidad limitada de Florida, Estados Unidos · ${SUPPORT_EMAIL}`],
       },
     ],
   },
@@ -278,7 +387,7 @@ export const PRIVACY: Record<Language, LegalDocument> = {
 export const TERMS: Record<Language, LegalDocument> = {
   en: {
     title: "Terms of Use",
-    intro: `These terms apply when you use BIntuitive, an educational game made by ${LEGAL_ENTITY} ("we"). By using BIntuitive you accept them.`,
+    intro: `These terms are an agreement between you and ${LEGAL_ENTITY} ("we"), a Florida limited liability company, about your use of BIntuitive, an educational game. By creating an account or using BIntuitive you accept them. If you do not accept them, do not create an account or use BIntuitive.`,
     sections: [
       {
         heading: "Who can use BIntuitive",
@@ -295,13 +404,19 @@ export const TERMS: Record<Language, LegalDocument> = {
       {
         heading: "Using BIntuitive",
         paragraphs: [
-          "Use BIntuitive for learning and having fun. Do not try to break it, get around its limits, access other people's accounts or use it in a way that breaks the law.",
+          "Use BIntuitive for learning and having fun. Do not try to break it, get around its limits, access other people's accounts or use it in a way that breaks the law. In particular, do not get around the subscription, sign-in or age checks, use automated tools to change scores, progress or subscriptions, introduce malicious software, or copy or modify the app except where the law allows it.",
+        ],
+      },
+      {
+        heading: "For learning and entertainment",
+        paragraphs: [
+          "BIntuitive is for learning, practice and entertainment. Its games let you practice skills such as words, memory and attention, but it is not a medical device, a diagnosis, a psychological assessment or a treatment, and it is not meant to diagnose, prevent or treat any condition. Scores and statistics are for fun and are not a measure of your abilities or health. We do not promise any improvement in memory, attention, intelligence or other abilities.",
         ],
       },
       {
         heading: "Free use and ads",
         paragraphs: [
-          "You can use BIntuitive without paying. The free version of the Android app shows ads, and some activities are only for people with BIntuitive Plus. Advertisers are responsible for their ads and for what they sell.",
+          "You can use BIntuitive without paying. The free version of the Android app shows ads at natural breaks between games, and some activities are only for people with BIntuitive Plus. Advertisers are responsible for their ads and for what they sell.",
         ],
       },
       {
@@ -326,36 +441,61 @@ export const TERMS: Record<Language, LegalDocument> = {
       {
         heading: "Content",
         paragraphs: [
-          "The games, texts and drawings in BIntuitive belong to us or are used with permission. The activity icons are adapted from Twemoji, © Twitter and contributors, licensed under CC BY 4.0. You may use BIntuitive for your own learning, but not copy or resell it.",
+          "The games, texts and drawings in BIntuitive belong to us or are used with permission. The activity icons are adapted from Twemoji, © Twitter and contributors, licensed under CC BY 4.0. We give you a personal, non-exclusive, non-transferable license to use BIntuitive for your own learning, which ends if you break these terms. You may not copy, resell or commercially use BIntuitive. Third-party materials keep their own licenses, and nothing here limits the rights those licenses give you.",
         ],
       },
       {
         heading: "No guarantees",
         paragraphs: [
-          "We work to keep BIntuitive available and correct, but it is provided as it is, and we cannot promise it will always be available or free of mistakes. To the extent the law allows, we are not responsible for indirect losses that come from using it.",
+          "We work to keep BIntuitive available and correct, but to the extent the law allows it is provided \"as is\" and \"as available\", without warranties of any kind, express or implied. We cannot promise it will always be available, secure or free of mistakes. This does not limit any warranty or consumer right that the law does not allow us to exclude.",
+        ],
+      },
+      {
+        heading: "Limitation of liability",
+        paragraphs: [
+          `To the extent the law allows, ${LEGAL_ENTITY} and the people who work with it are not liable for indirect, incidental, special or consequential damages, or for lost data, progress or profits, that come from using or not being able to use BIntuitive. Our total liability for any claim about BIntuitive or these terms is limited to the greater of what you paid for BIntuitive in the twelve months before the claim, or US$100. Nothing in these terms limits liability for fraud, willful misconduct or gross negligence, or any right or remedy that the law does not allow us to limit.`,
         ],
       },
       {
         heading: "Ending your use",
         paragraphs: [
-          "You can stop using BIntuitive and delete your account whenever you want. If you have BIntuitive Plus, cancel it in Google Play as well. We may suspend an account that breaks these terms.",
+          "You can stop using BIntuitive and delete your account whenever you want. If you have BIntuitive Plus, cancel it in Google Play as well.",
+          "We may suspend or close an account if we reasonably believe it seriously broke these terms, was used for fraud, put the service at risk, or is not eligible. When we can, we will tell you first and give you a chance to fix it. If we permanently close an account with time left on a paid subscription, we will handle the remaining period and any refund through Google Play's procedures and as the law requires.",
         ],
       },
       {
-        heading: "Changes",
+        heading: "Changes to BIntuitive",
         paragraphs: [
-          "If we change these terms, we will update this page and its date. If the change is important, we will tell you in the app before it applies.",
+          "We may update, change or remove features of BIntuitive. If a change significantly affects BIntuitive Plus, we will tell you in advance where possible and respect your cancellation and refund rights.",
+        ],
+      },
+      {
+        heading: "Changes to these terms",
+        paragraphs: [
+          "If we change these terms, we will update this page and its date. If the change is important, we will tell you in the app before it applies. Changes do not take away rights you already have.",
+        ],
+      },
+      {
+        heading: "Governing law and disputes",
+        paragraphs: [
+          `These terms are governed by the laws of the State of Florida and the federal laws of the United States, except where the consumer protection laws of your state give you other rights. Before starting a legal claim, please write to ${SUPPORT_EMAIL} so we can try to solve the problem. Subject to your rights under the law, disputes may be brought before a competent court in Florida. Nothing here stops you from going to small claims court, filing a claim where the law allows it, or complaining to a government authority.`,
+        ],
+      },
+      {
+        heading: "Other terms",
+        paragraphs: [
+          "If part of these terms cannot be enforced, the rest still applies. If we do not enforce a part of these terms, we do not give up the right to do it later. These terms, together with the Privacy Policy and Google Play's purchase terms, are the whole agreement between you and us about BIntuitive.",
         ],
       },
       {
         heading: "Contact",
-        paragraphs: [`${LEGAL_ENTITY} · ${SUPPORT_EMAIL}`],
+        paragraphs: [`${LEGAL_ENTITY}, a Florida limited liability company, United States · ${SUPPORT_EMAIL}`],
       },
     ],
   },
   es: {
     title: "Términos de uso",
-    intro: `Estos términos se aplican cuando usas BIntuitive, un juego educativo de ${LEGAL_ENTITY} ("nosotros"). Al usar BIntuitive los aceptas.`,
+    intro: `Estos términos son un acuerdo entre tú y ${LEGAL_ENTITY} ("nosotros"), una sociedad de responsabilidad limitada de Florida, sobre tu uso de BIntuitive, un juego educativo. Al crear una cuenta o usar BIntuitive los aceptas. Si no los aceptas, no crees una cuenta ni uses BIntuitive.`,
     sections: [
       {
         heading: "Quién puede usar BIntuitive",
@@ -372,13 +512,19 @@ export const TERMS: Record<Language, LegalDocument> = {
       {
         heading: "Cómo usar BIntuitive",
         paragraphs: [
-          "Usa BIntuitive para aprender y divertirte. No intentes romperlo, saltarte sus límites, entrar en cuentas de otras personas ni usarlo de una forma que vaya contra la ley.",
+          "Usa BIntuitive para aprender y divertirte. No intentes romperlo, saltarte sus límites, entrar en cuentas de otras personas ni usarlo de una forma que vaya contra la ley. En particular, no te saltes la suscripción, el inicio de sesión ni la comprobación de edad, no uses herramientas automáticas para cambiar marcas, progreso o suscripciones, no metas software malicioso y no copies ni modifiques la app salvo donde la ley lo permita.",
+        ],
+      },
+      {
+        heading: "Para aprender y entretenerse",
+        paragraphs: [
+          "BIntuitive es para aprender, practicar y entretenerse. Sus juegos permiten practicar habilidades como las palabras, la memoria y la atención, pero no es un dispositivo médico, un diagnóstico, una evaluación psicológica ni un tratamiento, y no sirve para diagnosticar, prevenir ni tratar ninguna condición. Las marcas y estadísticas son un juego y no miden tus capacidades ni tu salud. No prometemos ninguna mejora de la memoria, la atención, la inteligencia ni otras capacidades.",
         ],
       },
       {
         heading: "Uso gratuito y anuncios",
         paragraphs: [
-          "Puedes usar BIntuitive sin pagar. La versión gratuita de la app de Android muestra anuncios, y algunas actividades son solo para quien tiene BIntuitive Plus. Cada anunciante responde de sus anuncios y de lo que vende.",
+          "Puedes usar BIntuitive sin pagar. La versión gratuita de la app de Android muestra anuncios en las pausas naturales entre partidas, y algunas actividades son solo para quien tiene BIntuitive Plus. Cada anunciante responde de sus anuncios y de lo que vende.",
         ],
       },
       {
@@ -403,30 +549,55 @@ export const TERMS: Record<Language, LegalDocument> = {
       {
         heading: "Contenido",
         paragraphs: [
-          "Los juegos, textos y dibujos de BIntuitive son nuestros o se usan con permiso. Los iconos de las actividades están adaptados de Twemoji, © Twitter y colaboradores, con licencia CC BY 4.0. Puedes usar BIntuitive para tu propio aprendizaje, pero no copiarlo ni revenderlo.",
+          "Los juegos, textos y dibujos de BIntuitive son nuestros o se usan con permiso. Los iconos de las actividades están adaptados de Twemoji, © Twitter y colaboradores, con licencia CC BY 4.0. Te damos una licencia personal, no exclusiva e intransferible para usar BIntuitive en tu propio aprendizaje, que termina si incumples estos términos. No puedes copiar, revender ni usar BIntuitive con fines comerciales. Los materiales de terceros conservan sus propias licencias, y nada de esto limita los derechos que esas licencias te dan.",
         ],
       },
       {
         heading: "Sin garantías",
         paragraphs: [
-          "Trabajamos para que BIntuitive esté disponible y funcione bien, pero se ofrece tal como es, y no podemos prometer que siempre esté disponible ni libre de errores. En la medida en que la ley lo permita, no respondemos por pérdidas indirectas derivadas de su uso.",
+          "Trabajamos para que BIntuitive esté disponible y funcione bien, pero, en la medida en que la ley lo permita, se ofrece \"tal cual\" y \"según disponibilidad\", sin garantías de ningún tipo, expresas ni implícitas. No podemos prometer que siempre esté disponible, que sea seguro ni que esté libre de errores. Esto no limita ninguna garantía ni derecho de consumidor que la ley no nos permita excluir.",
+        ],
+      },
+      {
+        heading: "Límite de responsabilidad",
+        paragraphs: [
+          `En la medida en que la ley lo permita, ${LEGAL_ENTITY} y las personas que trabajan con ella no responden por daños indirectos, incidentales, especiales o consecuentes, ni por la pérdida de datos, progreso o ganancias, derivados de usar o no poder usar BIntuitive. Nuestra responsabilidad total por cualquier reclamación sobre BIntuitive o estos términos se limita a lo que sea mayor: lo que pagaste por BIntuitive en los doce meses anteriores a la reclamación, o 100 dólares estadounidenses. Nada de estos términos limita la responsabilidad por fraude, dolo o negligencia grave, ni ningún derecho o recurso que la ley no nos permita limitar.`,
         ],
       },
       {
         heading: "Dejar de usarlo",
         paragraphs: [
-          "Puedes dejar de usar BIntuitive y borrar tu cuenta cuando quieras. Si tienes BIntuitive Plus, cancélalo también en Google Play. Podemos suspender una cuenta que no cumpla estos términos.",
+          "Puedes dejar de usar BIntuitive y borrar tu cuenta cuando quieras. Si tienes BIntuitive Plus, cancélalo también en Google Play.",
+          "Podemos suspender o cerrar una cuenta si creemos razonablemente que incumplió gravemente estos términos, se usó para un fraude, puso en riesgo el servicio o no cumple los requisitos. Cuando podamos, te avisaremos antes y te daremos la oportunidad de corregirlo. Si cerramos para siempre una cuenta con tiempo pendiente de una suscripción pagada, resolveremos ese periodo y cualquier reembolso por los procedimientos de Google Play y como exija la ley.",
         ],
       },
       {
-        heading: "Cambios",
+        heading: "Cambios en BIntuitive",
         paragraphs: [
-          "Si cambiamos estos términos, actualizaremos esta página y su fecha. Si el cambio es importante, te avisaremos en la aplicación antes de que se aplique.",
+          "Podemos actualizar, cambiar o quitar funciones de BIntuitive. Si un cambio afecta de forma importante a BIntuitive Plus, te avisaremos con antelación cuando sea posible y respetaremos tus derechos de cancelación y reembolso.",
+        ],
+      },
+      {
+        heading: "Cambios en estos términos",
+        paragraphs: [
+          "Si cambiamos estos términos, actualizaremos esta página y su fecha. Si el cambio es importante, te avisaremos en la aplicación antes de que se aplique. Los cambios no te quitan derechos que ya tengas.",
+        ],
+      },
+      {
+        heading: "Ley aplicable y disputas",
+        paragraphs: [
+          `Estos términos se rigen por las leyes del estado de Florida y las leyes federales de Estados Unidos, salvo donde las leyes de protección al consumidor de tu estado te den otros derechos. Antes de iniciar una reclamación legal, escríbenos a ${SUPPORT_EMAIL} para intentar resolver el problema. Sin perjuicio de tus derechos según la ley, las disputas pueden presentarse ante un tribunal competente de Florida. Nada de esto te impide acudir a un tribunal de reclamaciones menores, presentar una reclamación donde la ley lo permita o quejarte ante una autoridad pública.`,
+        ],
+      },
+      {
+        heading: "Otras condiciones",
+        paragraphs: [
+          "Si una parte de estos términos no se puede aplicar, el resto sigue vigente. Si no exigimos el cumplimiento de una parte, no renunciamos a hacerlo más adelante. Estos términos, junto con la Política de privacidad y las condiciones de compra de Google Play, son el acuerdo completo entre tú y nosotros sobre BIntuitive.",
         ],
       },
       {
         heading: "Contacto",
-        paragraphs: [`${LEGAL_ENTITY} · ${SUPPORT_EMAIL}`],
+        paragraphs: [`${LEGAL_ENTITY}, una sociedad de responsabilidad limitada de Florida, Estados Unidos · ${SUPPORT_EMAIL}`],
       },
     ],
   },
