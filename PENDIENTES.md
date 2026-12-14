@@ -106,7 +106,8 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [x] Cuenta de BIntuitive para quien revisa: `aumdevel+google@gmail.com`, confirmada, con Plus regalado
             en `plus_grants` (Google no compra Plus para revisar). Su contraseña la guarda el dueño y solo se
             escribe en Google Play Console. (8 de diciembre de 2026)
-      - [ ] Probar en un teléfono que esa cuenta abre Puente de palabras sin pagar (va en la versión final).
+      - [x] Probado en un teléfono con la versión 1.2: esa cuenta abre Puente de palabras sin pagar. (13 de
+            diciembre de 2026)
       - [x] Contacto cambiado a `aumsupport@aumcrsp.com` en la ficha, Privacidad y Términos. (13 de
             diciembre de 2026)
       - [x] Público objetivo (solo 18+, con el bloqueo de menores), clasificación de contenido ("Para todos",
