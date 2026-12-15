@@ -31,9 +31,10 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
       - [x] Datos de cobro: AdMob los da por completos. (8 de diciembre de 2026)
       - [x] App enlazada con su ficha de Google Play (diciembre de 2026). Hasta que AdMob la revise y la apruebe
             no sale ningún anuncio de verdad.
-      - [ ] Que AdMob verifique `app-ads.txt`. Al enlazarla dijo que no coincidía, aunque el archivo es el que
-            AdMob pide y la ficha apunta a la web correcta: AdMob aún veía la app como "(unreviewed)". Volver a
-            pulsar "Check for updates" en AdMob → Apps pasado un día.
+      - [x] App verificada (`app-ads.txt` incluido) con "Verify app" en AdMob → Apps → App settings. (14 de
+            diciembre de 2026)
+      - [ ] Que AdMob termine la revisión de la app (2-3 días, avisa por correo a `aumdevel@gmail.com`). Hasta
+            entonces sirve anuncios limitados.
 - [ ] **RevenueCat**, que lleva quién tiene Plus. A la app solo va la clave pública de Android (`goog_`), en
       `.env.local`.
       - [x] Cuenta creada con `aumdevel@gmail.com` y proyecto BIntuitive. (8 de diciembre de 2026)
