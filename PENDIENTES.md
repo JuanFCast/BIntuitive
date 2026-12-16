@@ -20,8 +20,8 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
             para ventas que no sean suscripción. Pide declarar las demás cuentas de desarrollador.
       - [x] Datos fiscales: W-9 enviado por la empresa. (8 de diciembre de 2026)
       - [ ] Que Google lo apruebe: quedó "In review".
-- [ ] **Cuenta de AdMob** (gratis), para los anuncios. Creada con `aumdevel@gmail.com`; Google aún
-      tiene que aprobarla.
+- [x] **Cuenta de AdMob** (gratis), para los anuncios. Creada con `aumdevel@gmail.com` y aprobada,
+      con la app sirviendo anuncios. (15 de diciembre de 2026)
       - [x] Añadir la app de Android y crear el bloque intersticial "Fin de partida". (8 de diciembre
             de 2026)
       - [x] Mensaje de privacidad de Estados Unidos, "BIntuitive US" (Privacy & messaging → US state
@@ -33,8 +33,7 @@ Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
             no sale ningún anuncio de verdad.
       - [x] App verificada (`app-ads.txt` incluido) con "Verify app" en AdMob → Apps → App settings. (14 de
             diciembre de 2026)
-      - [ ] Que AdMob termine la revisión de la app (2-3 días, avisa por correo a `aumdevel@gmail.com`). Hasta
-            entonces sirve anuncios limitados.
+      - [x] AdMob aprobó la app: "Ready", con los anuncios activados. (15 de diciembre de 2026)
 - [ ] **RevenueCat**, que lleva quién tiene Plus. A la app solo va la clave pública de Android (`goog_`), en
       `.env.local`.
       - [x] Cuenta creada con `aumdevel@gmail.com` y proyecto BIntuitive. (8 de diciembre de 2026)
