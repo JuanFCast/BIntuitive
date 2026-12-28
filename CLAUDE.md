@@ -2,6 +2,10 @@
 
 Guía para trabajar en este repositorio.
 
+**Frase clave: "hola iPhone".** Si quien escribe dice eso (o "hola Claude, iPhone", o algo parecido), está
+en un Mac y quiere seguir con la app de iPhone: leer **`IPHONE.md`** y hacer lo que dice, sin pedirle que
+explique nada más. Ahí está el plan entero, por fases, con lo que ya está hecho.
+
 ## Qué es
 
 BIntuitive: juego educativo bilingüe (EN por defecto / ES), touch-first (iPad → móvil → desktop).
@@ -107,7 +111,8 @@ dónde está cada cosa.
   para Gradle 8.14 y Capacitor 8 pide el 21. Se compila desde `android/` con `JAVA_HOME` en ese
   Java 21, `ANDROID_HOME` en el SDK y `gradlew assembleDebug`. El emulador se abre con
   `-gpu host`: dibujando por software la app tarda 6 segundos en cargar y parece un fallo suyo.
-  iOS va después y necesita un Mac o un servicio en la nube (Codemagic) para compilar.
+- **La app de Android ya está publicada** en Google Play. **Ahora toca iPhone** (27 de diciembre de 2026): se hace
+  en un Mac, en la rama `app/ios`, siguiendo `IPHONE.md`.
 - **La primera versión de tienda sale con cuentas** (decidido el 2026-12-06). La recuperación de
   contraseña con código está publicada en la web, con su plantilla puesta en Supabase y probada
   con un correo real.

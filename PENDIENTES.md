@@ -1,7 +1,9 @@
 # Pendientes antes de salir a las tiendas
 
 Lista de lo que falta para publicar BIntuitive en Google Play y el App Store.
-Se marca `[x]` al terminar cada cosa. Última revisión: 8 de diciembre de 2026.
+Se marca `[x]` al terminar cada cosa. Última revisión: 27 de diciembre de 2026.
+
+**Lo de iPhone y iPad va aparte, paso a paso, en `IPHONE.md`.**
 
 ## 🔴 Te toca a ti (no se puede hacer desde el código)
 
