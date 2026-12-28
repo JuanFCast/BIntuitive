@@ -6,7 +6,7 @@ import AccountGate from "@/components/AccountGate";
 import AdsStarter from "@/components/AdsStarter";
 import AppShell from "@/components/AppShell";
 import BackGesture from "@/components/BackGesture";
-import { IS_STORE_BUILD, SHOWS_ADS } from "@/lib/buildTarget";
+import { IS_IOS_APP, IS_STORE_BUILD, SHOWS_ADS } from "@/lib/buildTarget";
 import TextSizePreference from "@/components/TextSizePreference";
 import "./globals.css";
 
@@ -252,10 +252,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // En la app de tienda el hueco de la barra de estado y de la de gestos lo deja
+  // En la app de Android el hueco de la barra de estado y de la de gestos lo deja
   // Capacitor fuera de la página, y solo lo hace si esta no pide `cover`. Con
   // `cover`, las pantallas sin `AppShell` quedaban debajo de la hora y la batería.
-  viewportFit: IS_STORE_BUILD ? "auto" : "cover",
+  // En la de iPhone el de arriba lo deja `SafeAreaViewController` (Swift) y el de
+  // abajo lo pone la página, como en la web: por eso ahí sí pide `cover`.
+  viewportFit: IS_STORE_BUILD && !IS_IOS_APP ? "auto" : "cover",
   themeColor: "#ffc400",
 };
 

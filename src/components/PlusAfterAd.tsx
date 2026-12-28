@@ -39,7 +39,7 @@ export default function PlusAfterAd({
           tagline={t("plusAfterAdTagline")}
           initialOffer={offer}
         />
-        <div className="sticky bottom-0 -mx-4 bg-cream px-4 pb-4 pt-2">
+        <div className="sticky bottom-0 -mx-4 bg-cream px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-2">
           <button
             type="button"
             onClick={onClose}

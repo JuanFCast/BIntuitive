@@ -80,6 +80,47 @@ const OUTLINE = "#171717";
  */
 const INK_ALPHA = 102;
 
+/** Cuántas veces se vuelve a leer una lámina que llega en blanco, y cada cuánto. */
+const INK_RETRIES = 20;
+const INK_RETRY_MS = 100;
+
+/**
+ * La tinta de la lámina en la rejilla del juego.
+ *
+ * En iOS `onload` no quiere decir que la imagen se pueda dibujar ya: la primera
+ * lámina de la visita salía en blanco aunque dijera estar completa. Sin líneas
+ * todo el dibujo es un solo espacio, y pintar se salía de la zona o no hacía
+ * nada. Por eso se espera a `decode` y, si aun así no hay tinta —ninguna lámina
+ * carece de ella—, se vuelve a leer.
+ */
+async function readInk(image: HTMLImageElement): Promise<Uint8Array> {
+  // Si falla no se abandona: la lectura de abajo dice si hay dibujo o no.
+  await image.decode().catch(() => undefined);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = COLORING_GRID;
+  canvas.height = COLORING_GRID;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("sin lienzo");
+
+  const ink = new Uint8Array(COLORING_GRID * COLORING_GRID);
+  for (let attempt = 0; attempt <= INK_RETRIES; attempt += 1) {
+    if (attempt > 0) {
+      await new Promise((resolve) => setTimeout(resolve, INK_RETRY_MS));
+    }
+    ctx.clearRect(0, 0, COLORING_GRID, COLORING_GRID);
+    ctx.drawImage(image, 0, 0, COLORING_GRID, COLORING_GRID);
+    const { data } = ctx.getImageData(0, 0, COLORING_GRID, COLORING_GRID);
+    let found = false;
+    for (let cell = 0; cell < ink.length; cell += 1) {
+      ink[cell] = data[cell * 4 + 3] > INK_ALPHA ? 1 : 0;
+      if (ink[cell]) found = true;
+    }
+    if (found) return ink;
+  }
+  throw new Error(`${image.src} llega en blanco`);
+}
+
 /**
  * Una lámina ya leída: el camino de cada zona y los puntos con los que se mide
  * lo que lleva pintado, en el orden de sus zonas.
@@ -106,22 +147,7 @@ function loadPictureShapes(picture: ColoringPicture): Promise<PictureZones> {
 
   const promise = new Promise<PictureZones>((resolve, reject) => {
     const image = new Image();
-    image.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = COLORING_GRID;
-      canvas.height = COLORING_GRID;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      if (!ctx) {
-        reject(new Error("sin lienzo"));
-        return;
-      }
-      ctx.drawImage(image, 0, 0, COLORING_GRID, COLORING_GRID);
-      const { data } = ctx.getImageData(0, 0, COLORING_GRID, COLORING_GRID);
-      const ink = new Uint8Array(COLORING_GRID * COLORING_GRID);
-      for (let cell = 0; cell < ink.length; cell += 1) {
-        ink[cell] = data[cell * 4 + 3] > INK_ALPHA ? 1 : 0;
-      }
-
+    const readZones = (ink: Uint8Array) => {
       const { runs, problems } = coloringRegionCells(
         ink,
         COLORING_GRID,
@@ -140,6 +166,9 @@ function loadPictureShapes(picture: ColoringPicture): Promise<PictureZones> {
           coloringRegionSamples(zone, COLORING_GRID, ink),
         ),
       });
+    };
+    image.onload = () => {
+      readInk(image).then(readZones).catch(reject);
     };
     image.onerror = () => reject(new Error(`no carga ${picture.image}`));
     image.src = picture.image;

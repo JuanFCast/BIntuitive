@@ -29,10 +29,12 @@ Reglas que no cambian:
 
 ## Fase 0 · Preparar el Mac
 
-- [ ] macOS y Xcode. Capacitor 8 pide **Xcode 26 o superior**. Xcode 26.0 a 26.3 funciona desde macOS
+- [x] macOS y Xcode. Capacitor 8 pide **Xcode 26 o superior**. Xcode 26.0 a 26.3 funciona desde macOS
       Sequoia 15.6; Xcode 26.4.1 a 26.6, desde Tahoe 26.2; Xcode 27, desde Tahoe 26.6. Se instala desde
       la App Store y se abre una vez para que baje el simulador de iOS.
-- [ ] `xcode-select -p` tiene que señalar a Xcode.app, no solo a las Command Line Tools.
+      Hecho con macOS 15.8 y Xcode 26.3, bajado de developer.apple.com: la App Store ya solo ofrece el
+      27. (27 de diciembre de 2026)
+- [x] `xcode-select -p` tiene que señalar a Xcode.app, no solo a las Command Line Tools. (27 de diciembre de 2026)
 - [x] Node 24 (mínimo 22). CocoaPods no hace falta: Capacitor 8 usa Swift Package Manager.
       (27 de diciembre de 2026)
 - [x] `npm ci`. (27 de diciembre de 2026)
@@ -60,14 +62,24 @@ La clave de firma de Android tampoco: no copiarla al Mac.
 - [x] `Info.plist`, **antes de abrirla por primera vez**: `GADApplicationIdentifier`. Sin él, la librería de
       AdMob cierra la app al arrancar aunque no haya anuncios. De momento, el de prueba de Google para
       iOS: `ca-app-pub-3940256099942544~1458002511`. (27 de diciembre de 2026)
-- [ ] Compilar y abrir en un simulador de iPhone y en uno de iPad.
-- [ ] Icono (1024 × 1024, sin transparencia) y pantalla de arranque en crema (`#f5f4ee`), a juego con Android.
-      Imágenes hechas el 27 de diciembre de 2026; falta verlas en el simulador.
+- [ ] Compilar y abrir en un simulador de iPhone y en uno de iPad. iPhone 17 (iOS 26.3), hecho el 27 de
+      diciembre de 2026; falta el iPad. En ese simulador los emojis salen como "?": le falta el archivo
+      de la fuente de Apple, no es de la app. Comprobarlo en un aparato real.
+- [x] Icono (1024 × 1024, sin transparencia) y pantalla de arranque en crema (`#f5f4ee`), a juego con Android.
+      Vistos en el iPhone 17. El arranque salía **negro**: iOS no dibuja una imagen de arranque de más de
+      25 MB en memoria, y la de 2732 × 2732 ocupaba 30. Ahora el crema lo pone `LaunchScreen.storyboard` y la
+      imagen es solo el logo. iOS guarda el fallo: tras cambiarla, reiniciar el simulador. (27 de diciembre de 2026)
 - [ ] Bordes de la pantalla: hora, isla dinámica y barra de inicio. El build de tienda usa
       `viewport-fit=auto` porque en Android el hueco lo deja Capacitor (`layout.tsx`); **en iOS hay que
       comprobarlo**, en las pantallas con `AppShell` y en las que no lo tienen.
+      No lo dejaba: ahora lo de arriba lo aparta `SafeAreaViewController` (`SceneDelegate.swift`) y la
+      página pide `cover` para lo de abajo. En el iPhone 17, bien en portada, registro, panal, progreso,
+      perfil y juegos, y en horizontal en una lección. Falta el iPad.
 - [ ] Recorrerla entera: entrar, jugar a cada juego, teclado del registro, girar el iPad, cerrar y volver
       a abrir con la sesión puesta, y jugar sin conexión.
+      En el iPhone 17 (27 de diciembre de 2026): entrar, teclado, cerrar y volver a abrir, y los juegos menos
+      Viajes y Cálculo mental (mismo motor que Tonos) y Agilidad visual (se abre, pero sus símbolos son emojis).
+      Colorear pintaba fuera de su zona: corregido en `ColoringGame.tsx` (`readInk`). Faltan sin conexión y el iPad.
 - [ ] Voz y sonido, pintar con el dedo en Colorear y Pulso, y arrastrar en Sopa de letras. El simulador
       no basta: se repite en un aparato real en la fase 4.
 

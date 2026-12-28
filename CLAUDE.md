@@ -375,6 +375,8 @@ src/lib/
   hueco cerrado que contiene su punto de `labelAt`, crece dos celdas bajo la línea para que no quede un
   hilo blanco, y lo que no contiene ningún punto es fondo. El punto va en el sitio más lejos de las
   líneas. Si cae en la línea o dos espacios comparten hueco, el juego lo avisa en la consola.
+  La tinta se lee con `readInk`, que espera a `decode()` y repite si sale vacía: en iPhone, `onload` puede
+  llegar antes de que la imagen se pueda dibujar, y sin tinta toda la lámina era una sola zona.
   **Al encargar una lámina** hay que pedir líneas de grosor uniforme, todo cerrado (un marco lo
   resuelve), ningún relleno negro y espacios grandes; con más de 65 espacios ya no se pinta en un
   teléfono. Los puntos no se escriben a mano: se sacan de la imagen buscando los huecos, y se revisa
@@ -650,7 +652,9 @@ src/lib/
   pasa a segundo plano.
 - **En la app de tienda el hueco de las barras del sistema lo deja Capacitor**, fuera de la página:
   por eso ese build usa `viewport-fit=auto` y la web `cover`. Con `cover`, las pantallas sin
-  `AppShell` quedaban debajo de la hora y la batería. Los iconos de esas barras van siempre en
+  `AppShell` quedaban debajo de la hora y la batería. En iPhone Capacitor no lo hace: lo de arriba y los
+  lados los aparta `SafeAreaViewController` (`SceneDelegate.swift`), y ese build sí pide `cover` para
+  dejar el hueco de abajo con `env(safe-area-inset-bottom)`. Los iconos de esas barras van siempre en
   oscuro (`SystemBars.style`), porque la aplicación es clara también en modo noche.
 - **Cuentas con Supabase, desde el navegador**. Todo pasa por `src/lib/account.ts`; nada más
   importa el cliente para la cuenta, así que añadir Google es una función más ahí. Reglas:
