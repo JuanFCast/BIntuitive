@@ -45,12 +45,23 @@ class SafeAreaViewController: UIViewController {
         view.addSubview(bridge.view)
         let safeArea = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
-            bridge.view.topAnchor.constraint(equalTo: safeArea.topAnchor),
+            bridge.view.topAnchor.constraint(equalTo: topGuide.topAnchor),
             bridge.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             bridge.view.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
             bridge.view.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor)
         ])
         bridge.didMove(toParent: self)
+    }
+
+    /// En el iPad la app puede ir en una ventana, y desde iPadOS 26 sus botones de
+    /// cerrar y minimizar flotan sobre la esquina de arriba, donde los juegos tienen
+    /// el botón de salir. Esta guía baja lo justo para dejarlos libres; a pantalla
+    /// completa no hay botones y es la zona segura de siempre.
+    private var topGuide: UILayoutGuide {
+        if #available(iOS 26.0, *), UIDevice.current.userInterfaceIdiom == .pad {
+            return view.layoutGuide(for: .safeArea(cornerAdaptation: .vertical))
+        }
+        return view.safeAreaLayoutGuide
     }
 
     // El color de la hora y la batería lo decide Capacitor (`SystemBars`).
