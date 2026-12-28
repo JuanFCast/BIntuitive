@@ -76,13 +76,16 @@ La clave de firma de Android tampoco: no copiarla al Mac.
       página pide `cover` para lo de abajo. Bien en el iPhone 17 y en el iPad (A16), en vertical y en
       horizontal. En el iPad, con la app en una ventana, los botones de cerrar y minimizar tapaban el de salir
       de los juegos: ahora se les deja su franja (`topGuide`). (27 de diciembre de 2026)
-- [ ] Recorrerla entera: entrar, jugar a cada juego, teclado del registro, girar el iPad, cerrar y volver
+- [x] Recorrerla entera: entrar, jugar a cada juego, teclado del registro, girar el iPad, cerrar y volver
       a abrir con la sesión puesta, y jugar sin conexión.
       En el iPhone 17 (27 de diciembre de 2026): entrar, teclado, cerrar y volver a abrir, y los juegos menos
       Viajes y Cálculo mental (mismo motor que Tonos) y Agilidad visual (se abre, pero sus símbolos son emojis).
-      Colorear pintaba fuera de su zona: corregido en `ColoringGame.tsx` (`readInk`). Falta sin conexión.
-      En el iPad (A16), el mismo día: diez de los once hexágonos, casi todos también en horizontal, girando a mitad de
-      partida sin perder nada, y la sesión sigue al reabrir. Tonos no se abrió, pero es el motor de Viajes.
+      Colorear pintaba fuera de su zona: corregido en `ColoringGame.tsx` (`readInk`).
+      En el iPad (A16), el mismo día: los once hexágonos, casi todos también en horizontal, girando a mitad de
+      partida sin perder nada, y la sesión sigue al reabrir.
+      Sin conexión, en el iPad: se abre con la sesión puesta, también caducada (reloj de la página adelantado dos
+      horas); una lección de Tonos entera se guarda, sigue al reabrir y sube a la cuenta al volver la red. Se cortó
+      solo el tráfico de la página, así que el modo avión se repite en un aparato real en la fase 4.
       Por mejorar, también en la web: en horizontal la lámina de Colorear se queda a la mitad con hueco a los
       lados (Sopa de letras ya pone su lista al lado), y para empezar un juego hay que deslizar un poco.
 - [ ] Voz y sonido, pintar con el dedo en Colorear y Pulso, y arrastrar en Sopa de letras. El simulador
