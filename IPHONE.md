@@ -33,14 +33,17 @@ Reglas que no cambian:
       Sequoia 15.6; Xcode 26.4.1 a 26.6, desde Tahoe 26.2; Xcode 27, desde Tahoe 26.6. Se instala desde
       la App Store y se abre una vez para que baje el simulador de iOS.
 - [ ] `xcode-select -p` tiene que señalar a Xcode.app, no solo a las Command Line Tools.
-- [ ] Node 24 (mínimo 22). CocoaPods no hace falta: Capacitor 8 usa Swift Package Manager.
-- [ ] `npm ci`.
+- [x] Node 24 (mínimo 22). CocoaPods no hace falta: Capacitor 8 usa Swift Package Manager.
+      (27 de diciembre de 2026)
+- [x] `npm ci`. (27 de diciembre de 2026)
 - [ ] GitHub: la persona entra con su cuenta (`gh auth login`), que necesita permiso de escritura.
 - [ ] Identidad de git según CLAUDE.md: preguntar si los commits van a nombre de JuanFCast o de quien
       usa el Mac, y configurarla solo en este repositorio (sin `--global`).
-- [ ] `.env.local`, copiado de `.env.example`, con **solo las dos de Supabase**. La persona pega los valores.
+- [x] `.env.local`, copiado de `.env.example`, con **solo las dos de Supabase**. La persona pega los valores.
       Las de RevenueCat y AdMob de Android se dejan **vacías**: hoy el código las usaría también en iPhone.
-- [ ] Comprobar que todo parte bien: `npm run lint`, `npm run build` y `npm run build:store`.
+      (27 de diciembre de 2026)
+- [x] Comprobar que todo parte bien: `npm run lint`, `npm run build` y `npm run build:store`.
+      (27 de diciembre de 2026)
 
 En el Mac, `.claude/launch.json` llama a `python` en `bintuitive-store`; allí suele ser `python3`.
 Las skills de diseño (`.claude/skills/`) no viajan con git y para esto no hacen falta.
@@ -48,14 +51,14 @@ La clave de firma de Android tampoco: no copiarla al Mac.
 
 ## Fase 1 · Que se abra en el simulador (no necesita cuenta de Apple)
 
-- [ ] `npm install --save-exact @capacitor/ios@8.6.0`.
-- [ ] En `package.json`, junto a los de Android y sin cambiarlos: `app:sync:ios`
-      (`npm run build:store && cap sync ios`) y `app:ios` (`cap open ios`).
-- [ ] `npm run build:store` y `npx cap add ios`. La carpeta `ios/` va en git; sus copias de `out/` y lo
-      compilado, no. Revisar `.gitignore` y que ESLint no entre ahí.
-- [ ] `Info.plist`, **antes de abrirla por primera vez**: `GADApplicationIdentifier`. Sin él, la librería de
+- [x] `npm install --save-exact @capacitor/ios@8.6.0`. (27 de diciembre de 2026)
+- [x] En `package.json`, junto a los de Android y sin cambiarlos: `app:sync:ios`
+      (`npm run build:store && cap sync ios`) y `app:ios` (`cap open ios`). (27 de diciembre de 2026)
+- [x] `npm run build:store` y `npx cap add ios`. La carpeta `ios/` va en git; sus copias de `out/` y lo
+      compilado, no. Revisar `.gitignore` y que ESLint no entre ahí. (27 de diciembre de 2026)
+- [x] `Info.plist`, **antes de abrirla por primera vez**: `GADApplicationIdentifier`. Sin él, la librería de
       AdMob cierra la app al arrancar aunque no haya anuncios. De momento, el de prueba de Google para
-      iOS: `ca-app-pub-3940256099942544~1458002511`.
+      iOS: `ca-app-pub-3940256099942544~1458002511`. (27 de diciembre de 2026)
 - [ ] Compilar y abrir en un simulador de iPhone y en uno de iPad.
 - [ ] Icono (1024 × 1024, sin transparencia) y pantalla de arranque en crema (`#f5f4ee`), a juego con Android.
 - [ ] Bordes de la pantalla: hora, isla dinámica y barra de inicio. El build de tienda usa
