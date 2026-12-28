@@ -36,9 +36,10 @@ Reglas que no cambian:
 - [x] Node 24 (mínimo 22). CocoaPods no hace falta: Capacitor 8 usa Swift Package Manager.
       (27 de diciembre de 2026)
 - [x] `npm ci`. (27 de diciembre de 2026)
-- [ ] GitHub: la persona entra con su cuenta (`gh auth login`), que necesita permiso de escritura.
-- [ ] Identidad de git según CLAUDE.md: preguntar si los commits van a nombre de JuanFCast o de quien
+- [x] GitHub: la persona entra con su cuenta (`gh auth login`), que necesita permiso de escritura. (27 de diciembre de 2026)
+- [x] Identidad de git según CLAUDE.md: preguntar si los commits van a nombre de JuanFCast o de quien
       usa el Mac, y configurarla solo en este repositorio (sin `--global`).
+      Queda a nombre de JuanFCast. (27 de diciembre de 2026)
 - [x] `.env.local`, copiado de `.env.example`, con **solo las dos de Supabase**. La persona pega los valores.
       Las de RevenueCat y AdMob de Android se dejan **vacías**: hoy el código las usaría también en iPhone.
       (27 de diciembre de 2026)
@@ -61,6 +62,7 @@ La clave de firma de Android tampoco: no copiarla al Mac.
       iOS: `ca-app-pub-3940256099942544~1458002511`. (27 de diciembre de 2026)
 - [ ] Compilar y abrir en un simulador de iPhone y en uno de iPad.
 - [ ] Icono (1024 × 1024, sin transparencia) y pantalla de arranque en crema (`#f5f4ee`), a juego con Android.
+      Imágenes hechas el 27 de diciembre de 2026; falta verlas en el simulador.
 - [ ] Bordes de la pantalla: hora, isla dinámica y barra de inicio. El build de tienda usa
       `viewport-fit=auto` porque en Android el hueco lo deja Capacitor (`layout.tsx`); **en iOS hay que
       comprobarlo**, en las pantallas con `AppShell` y en las que no lo tienen.
