@@ -1,0 +1,2 @@
+/* El permiso de seguimiento de Apple (ver src/lib/ads.ts). */
+"NSUserTrackingUsageDescription" = "BIntuitive uses this to show you ads that fit you better. If you say no, you can play just the same.";

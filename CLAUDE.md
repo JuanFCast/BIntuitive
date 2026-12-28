@@ -582,6 +582,10 @@ src/lib/
   de dos librerías de Android, que están fijadas en `android/variables.gradle`.
 - **BIntuitive Plus lo cobra la tienda y lo cuenta RevenueCat.** Todo pasa por `src/lib/plus.ts`;
   nada más importa su paquete. Reglas:
+  - **Cada tienda tiene su build**: `npm run build:store` es Android y `npm run build:store -- ios` es
+    iPhone (`IS_IOS_APP`), con sus claves (`NEXT_PUBLIC_REVENUECAT_IOS_KEY`, `appl_`, y
+    `NEXT_PUBLIC_ADMOB_IOS_INTERSTITIAL`). Un `out/` no vale para las dos. Un texto que nombre Google
+    Play necesita su versión en `iosMessages` (`i18n.tsx`): Apple rechaza la app si no.
   - **Solo existe donde se puede comprar** (`SHOWS_PLUS`): la app de tienda construida con
     `NEXT_PUBLIC_REVENUECAT_ANDROID_KEY` (la pública, `goog_`; nunca la `sk_`). En la web y sin la
     clave no hay `/plus`, ni tarjeta en Perfil, ni candados.

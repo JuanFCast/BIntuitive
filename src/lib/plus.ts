@@ -5,13 +5,13 @@ import type {
   CustomerInfo,
   PurchasesPackage,
 } from "@revenuecat/purchases-capacitor";
-import { REVENUECAT_KEY, SHOWS_PLUS } from "./buildTarget";
+import { IS_IOS_APP, REVENUECAT_KEY, SHOWS_PLUS } from "./buildTarget";
 import type { MessageKey } from "./i18n";
 
 /**
  * BIntuitive Plus: quién lo tiene, cuánto cuesta, comprarlo y restaurarlo.
  *
- * Cobra la tienda (Google Play) y quien lleva la cuenta de las suscripciones es
+ * Cobra la tienda (Google Play o el App Store) y quien lleva la cuenta de las suscripciones es
  * RevenueCat. Todo pasa por aquí y nada más importa su paquete, igual que
  * `account.ts` con Supabase. Aquí no se guarda quién ha pagado: RevenueCat ya
  * recuerda en el teléfono la última respuesta, así que Plus sigue abierto sin
@@ -29,8 +29,10 @@ import type { MessageKey } from "./i18n";
 /** Cómo se llama Plus en el panel de RevenueCat (Entitlements). */
 const ENTITLEMENT = "plus";
 
-/** Donde Google Play deja cancelar, si RevenueCat no da una dirección mejor. */
-const PLAY_SUBSCRIPTIONS = "https://play.google.com/store/account/subscriptions";
+/** Donde la tienda deja cancelar, si RevenueCat no da una dirección mejor. */
+const STORE_SUBSCRIPTIONS = IS_IOS_APP
+  ? "https://apps.apple.com/account/subscriptions"
+  : "https://play.google.com/store/account/subscriptions";
 
 export type PlusState = {
   /**
@@ -57,7 +59,7 @@ export type PlusResult = { ok: true } | { ok: false; error: MessageKey | null };
 
 const INITIAL: PlusState = {
   status: SHOWS_PLUS ? "loading" : "unavailable",
-  manageUrl: PLAY_SUBSCRIPTIONS,
+  manageUrl: STORE_SUBSCRIPTIONS,
   granted: false,
 };
 
@@ -82,7 +84,7 @@ function publish(manageUrl = state.manageUrl): void {
 
 function applyCustomer(info: CustomerInfo): boolean {
   subscribed = Boolean(info.entitlements.active[ENTITLEMENT]);
-  publish(info.managementURL ?? PLAY_SUBSCRIPTIONS);
+  publish(info.managementURL ?? STORE_SUBSCRIPTIONS);
   return subscribed;
 }
 
@@ -152,18 +154,42 @@ export function usePlus(): PlusState {
 
 const DAYS_PER_UNIT: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30 };
 
+/** Los días gratis que le tocan a esta persona; 0 si no le tocan o no se sabe. */
+async function getTrialDays({ Purchases, INTRO_ELIGIBILITY_STATUS }: Sdk, item: PurchasesPackage) {
+  const { product } = item;
+  if (!IS_IOS_APP) {
+    // Google solo manda la prueba gratis a quien todavía tiene derecho a ella.
+    const trial = product.defaultOption?.freePhase?.billingPeriod;
+    return trial ? trial.value * (DAYS_PER_UNIT[trial.unit] ?? 0) : 0;
+  }
+
+  // Apple la manda siempre, le toque o no, así que hay que preguntarlo aparte. Y
+  // una oferta de entrada también puede ser un precio rebajado: gratis es 0.
+  const intro = product.introPrice;
+  if (!intro || intro.price !== 0) return 0;
+  try {
+    const id = product.identifier;
+    const answer = await Purchases.checkTrialOrIntroductoryPriceEligibility({
+      productIdentifiers: [id],
+    });
+    if (answer[id]?.status !== INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE) return 0;
+  } catch {
+    // Sin saberlo no se promete: Apple enseña la prueba en su hoja si le toca.
+    return 0;
+  }
+  return intro.cycles * intro.periodNumberOfUnits * (DAYS_PER_UNIT[intro.periodUnit] ?? 0);
+}
+
 /** La suscripción mensual que está a la venta, o `null` si no se pudo leer. */
 export async function getPlusOffer(): Promise<PlusOffer | null> {
   try {
-    const { Purchases } = await loadSdk();
-    const item = (await Purchases.getOfferings()).current?.monthly;
+    const loaded = await loadSdk();
+    const item = (await loaded.Purchases.getOfferings()).current?.monthly;
     if (!item) return null;
 
-    // Google solo manda la prueba gratis a quien todavía tiene derecho a ella.
-    const trial = item.product.defaultOption?.freePhase?.billingPeriod;
     return {
       price: item.product.priceString,
-      trialDays: trial ? trial.value * (DAYS_PER_UNIT[trial.unit] ?? 0) : 0,
+      trialDays: await getTrialDays(loaded, item),
       item,
     };
   } catch {

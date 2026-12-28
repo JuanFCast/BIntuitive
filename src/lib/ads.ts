@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { ADMOB_INTERSTITIAL, SHOWS_ADS } from "./buildTarget";
+import { ADMOB_INTERSTITIAL, IS_IOS_APP, SHOWS_ADS } from "./buildTarget";
 import { isMuted } from "./storage";
 
 /**
@@ -18,7 +18,8 @@ import { isMuted } from "./storage";
  * - **Nadie espera por un anuncio.** Se carga de antemano; si al pulsar no está
  *   listo, se sigue jugando y ya saldrá en la siguiente.
  * - **Antes de pedir el primero va el consentimiento.** Lo gestiona Google (UMP):
- *   decide según el país si hay que preguntar, y pregunta él.
+ *   decide según el país si hay que preguntar, y pregunta él. En iPhone va después
+ *   el permiso de seguimiento de Apple, y decir que no deja jugar igual.
  */
 
 /** Google da por caducado un anuncio a la hora de cargarlo. */
@@ -54,6 +55,7 @@ export async function startAds(): Promise<void> {
     privacyOptions = String(consent.privacyOptionsRequirementStatus) === "REQUIRED";
     listeners.forEach((listener) => listener());
     if (!consent.canRequestAds) return;
+    if (IS_IOS_APP) await askTracking(loaded);
 
     // Es para mayores de 18, pero una aplicación de aprender no enseña anuncios
     // de apuestas ni de alcohol entre partida y partida.
@@ -64,6 +66,19 @@ export async function startAds(): Promise<void> {
     // Sin anuncios hasta el próximo intento: jugar no depende de esto.
   } finally {
     starting = false;
+  }
+}
+
+/**
+ * El permiso de seguimiento de Apple (ATT). Solo se pregunta la primera vez: iOS
+ * no deja repetirlo. Diga lo que diga hay anuncios; sin permiso, no personalizados.
+ */
+async function askTracking({ AdMob }: Sdk): Promise<void> {
+  try {
+    const { status } = await AdMob.trackingAuthorizationStatus();
+    if (status === "notDetermined") await AdMob.requestTrackingAuthorization();
+  } catch {
+    // Sin respuesta es como un no: el identificador de publicidad no se lee.
   }
 }
 

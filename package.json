@@ -9,7 +9,7 @@
     "build:store": "node scripts/buildStore.cjs",
     "app:sync": "npm run build:store && cap sync android",
     "app:android": "cap open android",
-    "app:sync:ios": "npm run build:store && cap sync ios",
+    "app:sync:ios": "npm run build:store -- ios && cap sync ios",
     "app:ios": "cap open ios",
     "lint": "eslint .",
     "validate:content": "tsc -p tsconfig.validate.json && node -r ./scripts/resolveAlias.cjs .content-check/scripts/validateContent.js",

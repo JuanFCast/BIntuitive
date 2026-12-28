@@ -7,8 +7,10 @@
  * lanza el build de Next, que con ella exporta la app estática en `out/`
  * (ver `next.config.ts`).
  *
- * Se usa con `npm run build:store`; `npm run app:sync` además copia `out/` al
- * proyecto de Android con Capacitor.
+ * Se usa con `npm run build:store` para Android y `npm run build:store -- ios`
+ * para iPhone; `npm run app:sync` y `npm run app:sync:ios` además copian `out/` a
+ * su proyecto nativo. **`out/` no vale para las dos tiendas**: cada una lleva sus
+ * claves y sus textos.
  */
 const { spawnSync } = require("child_process");
 const { readFileSync } = require("fs");
@@ -26,34 +28,62 @@ if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_A
   process.exit(1);
 }
 
+// Lo que cambia de una tienda a otra. Sin decir nada se construye la de Android.
+const STORES = {
+  android: {
+    store: "Google Play",
+    plusVariable: "NEXT_PUBLIC_REVENUECAT_ANDROID_KEY",
+    plusPrefix: "goog_",
+    adVariable: "NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL",
+    appIdFile: "android/app/src/main/res/values/strings.xml",
+    appIdPattern: /name="admob_app_id"[^>]*>([^<]+)</,
+  },
+  ios: {
+    store: "App Store",
+    plusVariable: "NEXT_PUBLIC_REVENUECAT_IOS_KEY",
+    plusPrefix: "appl_",
+    adVariable: "NEXT_PUBLIC_ADMOB_IOS_INTERSTITIAL",
+    appIdFile: "ios/App/App/Info.plist",
+    appIdPattern: /<key>GADApplicationIdentifier<\/key>\s*<string>([^<]+)</,
+  },
+};
+const platform = process.argv[2] ?? "android";
+if (!Object.hasOwn(STORES, platform)) {
+  console.error(`\nNo conozco la plataforma "${platform}": es android o ios.\n`);
+  process.exit(1);
+}
+const target = STORES[platform];
+console.log(`\nBuild de tienda para ${target.store}.`);
+
 // Igual con Plus: sin la clave, la app sale con todo abierto y sin cobrar. Y con
 // la de la tienda de pruebas (`test_`) no se puede publicar: no cobra de verdad.
-const plusKey = process.env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY ?? "";
+const plusKey = process.env[target.plusVariable] ?? "";
 if (!plusKey) {
-  console.warn("\nFalta NEXT_PUBLIC_REVENUECAT_ANDROID_KEY: esta app saldrá SIN Plus.\n");
+  console.warn(`\nFalta ${target.plusVariable}: esta app saldrá SIN Plus.\n`);
 } else if (plusKey.startsWith("sk_")) {
-  console.error("\nEsa clave de RevenueCat es la SECRETA (sk_). Va la pública, goog_.\n");
+  console.error(`\nEsa clave de RevenueCat es la SECRETA (sk_). Va la pública, ${target.plusPrefix}.\n`);
   process.exit(1);
-} else if (!plusKey.startsWith("goog_")) {
-  console.warn("\nLa clave de RevenueCat no es la de Google Play (goog_): NO publicar esta app.\n");
+} else if (!plusKey.startsWith(target.plusPrefix)) {
+  console.warn(
+    `\nLa clave de RevenueCat no es la de ${target.store} (${target.plusPrefix}): NO publicar esta app.\n`,
+  );
 }
 
 // Y con los anuncios. El bloque viene de las variables y el identificador de la
-// app va en el proyecto de Android: si son de cuentas distintas no sale ninguno.
+// app va en el proyecto nativo: si son de cuentas distintas no sale ninguno.
 // El bloque de prueba de Google es la excepción: funciona con cualquier app.
-const adUnit = process.env.NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL ?? "";
+const adUnit = process.env[target.adVariable] ?? "";
 if (!adUnit) {
-  console.warn("\nFalta NEXT_PUBLIC_ADMOB_ANDROID_INTERSTITIAL: esta app saldrá SIN anuncios.\n");
+  console.warn(`\nFalta ${target.adVariable}: esta app saldrá SIN anuncios.\n`);
 } else {
-  const strings = readFileSync("android/app/src/main/res/values/strings.xml", "utf8");
-  const appId = strings.match(/name="admob_app_id"[^>]*>([^<]+)</)?.[1] ?? "";
+  const appId = readFileSync(target.appIdFile, "utf8").match(target.appIdPattern)?.[1] ?? "";
   const unitAccount = adUnit.match(/^(ca-app-pub-\d+)\/\d+$/)?.[1];
   if (unitAccount === "ca-app-pub-3940256099942544") {
     console.warn("\nLos anuncios son los de PRUEBA de Google: NO publicar esta app.\n");
   } else if (!unitAccount || !appId.startsWith(`${unitAccount}~`)) {
     console.error(
-      "\nEl bloque de anuncios y admob_app_id (strings.xml) no son de la misma cuenta de AdMob," +
-        `\no alguno está mal escrito: ${adUnit} y ${appId}\n`,
+      `\nEl bloque de anuncios y el identificador de la app (${target.appIdFile}) no son de la` +
+        `\nmisma cuenta de AdMob, o alguno está mal escrito: ${adUnit} y ${appId}\n`,
     );
     process.exit(1);
   }
@@ -65,7 +95,7 @@ if (Boolean(plusKey) !== Boolean(adUnit)) {
 const result = spawnSync("npx", ["next", "build"], {
   stdio: "inherit",
   shell: true,
-  env: { ...process.env, NEXT_PUBLIC_BUILD_TARGET: "store" },
+  env: { ...process.env, NEXT_PUBLIC_BUILD_TARGET: "store", NEXT_PUBLIC_STORE_PLATFORM: platform },
 });
 
 process.exit(result.status ?? 1);

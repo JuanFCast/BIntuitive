@@ -54,7 +54,7 @@ La clave de firma de Android tampoco: no copiarla al Mac.
 
 - [x] `npm install --save-exact @capacitor/ios@8.6.0`. (27 de diciembre de 2026)
 - [x] En `package.json`, junto a los de Android y sin cambiarlos: `app:sync:ios`
-      (`npm run build:store && cap sync ios`) y `app:ios` (`cap open ios`). (27 de diciembre de 2026)
+      (`npm run build:store -- ios && cap sync ios`) y `app:ios` (`cap open ios`). (27 de diciembre de 2026)
 - [x] `npm run build:store` y `npx cap add ios`. La carpeta `ios/` va en git; sus copias de `out/` y lo
       compilado, no. Revisar `.gitignore` y que ESLint no entre ahí. (27 de diciembre de 2026)
 - [x] `Info.plist`, **antes de abrirla por primera vez**: `GADApplicationIdentifier`. Sin él, la librería de
@@ -73,27 +73,30 @@ La clave de firma de Android tampoco: no copiarla al Mac.
 
 ## Fase 2 · Código de Plus y anuncios para iPhone (tampoco necesita la cuenta)
 
-- [ ] `src/lib/buildTarget.ts`: hoy `REVENUECAT_KEY` y `ADMOB_INTERSTITIAL` leen solo las variables de Android.
+- [x] `src/lib/buildTarget.ts`: hoy `REVENUECAT_KEY` y `ADMOB_INTERSTITIAL` leen solo las variables de Android.
       Añadir `NEXT_PUBLIC_REVENUECAT_IOS_KEY` (empieza por `appl_`) y `NEXT_PUBLIC_ADMOB_IOS_INTERSTITIAL`,
       y elegir según la plataforma. `out/` es el mismo para las dos: o se decide al abrir la app
       (`Capacitor.getPlatform()`) o cada build lleva solo las suyas. Cuidado con `SHOWS_PLUS` y `SHOWS_ADS`,
       que se usan al dibujar la página exportada: no puede haber un desajuste al hidratar.
-- [ ] `scripts/buildStore.cjs`: valida `goog_` y el `strings.xml` de Android. Hacer lo mismo con las de iOS
-      y su `Info.plist`, sin aflojar lo de Android. Añadir las variables nuevas a `.env.example`.
-- [ ] `src/lib/plus.ts`:
+      Decidido: cada build lleva solo lo suyo (`IS_IOS_APP`, con `npm run build:store -- ios`). (27 de diciembre de 2026)
+- [x] `scripts/buildStore.cjs`: valida `goog_` y el `strings.xml` de Android. Hacer lo mismo con las de iOS
+      y su `Info.plist`, sin aflojar lo de Android. Añadir las variables nuevas a `.env.example`. (27 de diciembre de 2026)
+- [x] `src/lib/plus.ts`, probado con respuestas simuladas; falta con Apple de verdad (fase 4) (27 de diciembre de 2026):
       - Los días gratis salen de `defaultOption.freePhase`, que **solo existe en Google Play**. En iOS
         están en `introPrice`, y si a la persona le tocan se pregunta con
         `checkTrialOrIntroductoryPriceEligibility`. Sin esto la pantalla no anunciaría la prueba.
       - `PLAY_SUBSCRIPTIONS` es la dirección de Google; la de Apple es
         `https://apps.apple.com/account/subscriptions`.
-- [ ] Textos: las claves `plus*` de `src/lib/i18n.tsx` nombran Google Play en los dos idiomas (precio,
+- [x] Textos: las claves `plus*` de `src/lib/i18n.tsx` nombran Google Play en los dos idiomas (precio,
       cancelar, comprar, errores, borrar cuenta). En iPhone tienen que decir App Store o Apple: **Apple
       rechaza una app que nombre la tienda de la competencia**. Buscar "Google Play" y "Android" en `src/`.
-- [ ] `src/lib/ads.ts`: el permiso de seguimiento de Apple (ATT), después del consentimiento de Google y
+      Están en `iosMessages` (`i18n.tsx`); queda `legal.ts`, más abajo. (27 de diciembre de 2026)
+- [x] `src/lib/ads.ts`: el permiso de seguimiento de Apple (ATT), después del consentimiento de Google y
       antes del primer anuncio, con `trackingAuthorizationStatus` y `requestTrackingAuthorization` del
       mismo plugin. Decir que no tiene que dejar jugar igual, y con Plus no se pregunta.
-- [ ] `Info.plist`: `NSUserTrackingUsageDescription` en inglés y español, y `SKAdNetworkItems` con la lista
-      actual de Google.
+      Escrito el 27 de diciembre de 2026; falta verlo en el simulador.
+- [x] `Info.plist`: `NSUserTrackingUsageDescription` en inglés y español, y `SKAdNetworkItems` con la lista
+      actual de Google. El español está en `es.lproj/InfoPlist.strings`. (27 de diciembre de 2026)
 - [ ] Probar con el bloque de prueba de Google para iOS, `ca-app-pub-3940256099942544/4411468910`. **Nunca
       pulsar un anuncio de verdad.**
 - [ ] `src/data/legal.ts`: habla de "la app de Android" en anuncios, Plus, copias de seguridad e

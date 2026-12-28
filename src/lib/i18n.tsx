@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { IS_IOS_APP } from "./buildTarget";
 import type { Language } from "./language";
 
 const LANGUAGE_KEY = "bintuitive-language";
@@ -984,6 +985,44 @@ const messages = {
 export type MessageKey = keyof (typeof messages)["en"];
 type MessageParams = Record<string, string | number>;
 
+/**
+ * Los textos que en iPhone dicen otra cosa: quien cobra es Apple, y Apple rechaza
+ * una app que nombre la tienda de la competencia. Todo texto nuevo de `messages`
+ * que nombre Google Play necesita el suyo aquí; `build:store -- ios` no comprueba esto.
+ */
+const iosMessages: Record<Language, Partial<Record<MessageKey, string>>> = {
+  en: {
+    plusTerms:
+      "Apple charges {price} to your Apple Account every month until you cancel. It renews automatically unless you cancel at least 24 hours before the month ends.",
+    plusTermsTrial:
+      "You pay nothing today. After {days} days, Apple charges {price} to your Apple Account every month until you cancel. It renews automatically unless you cancel at least 24 hours before the period ends.",
+    plusCancelHow:
+      "You can cancel at any time in Settings: tap your name, then Subscriptions.",
+    plusBuying: "Opening the App Store…",
+    plusRestoreNone: "We didn't find a Plus subscription on this Apple Account.",
+    plusErrorPending: "Your payment is pending. Plus opens as soon as the App Store confirms it.",
+    plusErrorOwned: "This Apple Account already has Plus. Tap Restore purchases.",
+    plusErrorGeneric: "The App Store couldn't finish this. Try again in a moment.",
+    plusDeleteNote:
+      "This does not cancel Plus: cancel it in Settings, under your name and Subscriptions.",
+  },
+  es: {
+    plusTerms:
+      "Apple cobra {price} en tu cuenta de Apple cada mes hasta que canceles. Se renueva sola si no cancelas al menos 24 horas antes de que termine el mes.",
+    plusTermsTrial:
+      "Hoy no pagas nada. Pasados los {days} días, Apple cobra {price} en tu cuenta de Apple cada mes hasta que canceles. Se renueva sola si no cancelas al menos 24 horas antes de que termine el periodo.",
+    plusCancelHow:
+      "Puedes cancelar cuando quieras en Ajustes: toca tu nombre y luego Suscripciones.",
+    plusBuying: "Abriendo el App Store…",
+    plusRestoreNone: "No encontramos una suscripción a Plus en esta cuenta de Apple.",
+    plusErrorPending: "Tu pago está pendiente. Plus se abre en cuanto el App Store lo confirme.",
+    plusErrorOwned: "Esta cuenta de Apple ya tiene Plus. Toca Restaurar compras.",
+    plusErrorGeneric: "El App Store no pudo terminar esto. Inténtalo en un momento.",
+    plusDeleteNote:
+      "Esto no cancela Plus: cancélalo en Ajustes, en tu nombre y Suscripciones.",
+  },
+};
+
 type LanguageContextValue = {
   language: Language;
   setLanguage: (language: Language) => void;
@@ -1026,7 +1065,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback(
     (key: MessageKey, params: MessageParams = {}) => {
-      let result: string = messages[language][key];
+      let result: string =
+        (IS_IOS_APP ? iosMessages[language][key] : undefined) ?? messages[language][key];
       Object.entries(params).forEach(([name, value]) => {
         result = result.replaceAll(`{${name}}`, String(value));
       });
